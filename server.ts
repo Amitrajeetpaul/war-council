@@ -5,6 +5,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { GoogleGenAI, Type } from '@google/genai';
 import { createApiRouter } from './server/routes.ts';
+import { runAdkAttackCouncil } from './server/adkCouncil.ts';
 import { rateLimit } from './server/auth.ts';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -271,6 +272,36 @@ export async function startServer() {
       return res.json({ agentId, task, ...out });
     } catch (err) {
       return res.status(500).json({ error: err instanceof Error ? err.message : 'Agent call failed.', agentId: req.body?.agentId });
+    }
+  });
+
+  // 2b. ADK ATTACK COUNCIL (Google Agent Development Kit): streams the debate as server-sent events.
+  app.post('/api/council/adk', async (req, res) => {
+    const { scoutReport, playerData, knowledgeBase, village, knowledgeByAgent } = req.body ?? {};
+    if (!scoutReport || !playerData) {
+      return res.status(400).json({ error: 'Scout report and player data are required.' });
+    }
+    const apiKey = process.env.GEMINI_API_KEY;
+    if (!apiKey || apiKey === 'MY_GEMINI_API_KEY') {
+      return res.status(500).json({ error: 'GEMINI_API_KEY is not configured on the server.' });
+    }
+    res.writeHead(200, {
+      'Content-Type': 'text/event-stream',
+      'Cache-Control': 'no-cache, no-transform',
+      Connection: 'keep-alive',
+      'X-Accel-Buffering': 'no',
+    });
+    const send = (e: Record<string, unknown>) => res.write(`data: ${JSON.stringify(e)}\n\n`);
+    try {
+      await runAdkAttackCouncil(
+        { scoutReport, playerData, knowledgeBase: knowledgeBase ?? [], village, knowledgeByAgent: knowledgeByAgent ?? {} },
+        send,
+        apiKey
+      );
+    } catch (err) {
+      send({ type: 'error', error: err instanceof Error ? err.message : 'ADK council failed.' });
+    } finally {
+      res.end();
     }
   });
 

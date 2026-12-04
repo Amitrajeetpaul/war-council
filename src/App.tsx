@@ -53,7 +53,7 @@ import {
   validateCitations,
 } from './utils/retrieval';
 import { runTortoiseAttackChecks } from './utils/tortoiseChecks';
-import { normalizeAttackPlanFromApi, runAttackCouncilStage, runCouncilAgent, type AgentTurn } from './utils/api';
+import { normalizeAttackPlanFromApi, runAttackCouncilStage, runCouncilAgent, streamAdkCouncil, type AgentTurn } from './utils/api';
 import { warAudio } from './utils/audio';
 
 const INITIAL_LAYERS: TableLayerState = {
@@ -415,6 +415,121 @@ export default function App() {
 
       const allProvidedKb = Object.values(kbByAgent).flat();
 
+      // ---- PRIMARY: Google ADK council (server-side agents: Parallel -> Sequential -> Loop) ----
+      let plan!: AttackPlan;
+      const stream: CouncilMessage[] = [];
+      let tCheck!: TortoiseCheckResult;
+      let falconMsg = 'Timed callouts and emergency backups are armed for Live Raid.';
+      let falconWhy = '';
+      let adkDone = false;
+
+      if (!new URLSearchParams(window.location.search).has('legacy')) {
+        try {
+          const GENERALS = ['hawk', 'fox', 'owl', 'lion', 'jackal', 'porcupine', 'tortoise', 'falcon'];
+          const adkScout = {
+            markers: scoutReport.markers,
+            weakSides: scoutReport.weakSides,
+            unclearAreas: scoutReport.unclearAreas,
+          };
+          let lastRiskZones: Array<{ x: number; y: number; radius: number; label: string }> = [];
+          let accused: AgentId = 'fox';
+          let revisions = 0;
+          let rejectedOnce = false;
+          let lastRejectReason = '';
+          let planRaw: Record<string, unknown> = {};
+          let falconData: Record<string, any> = {};
+          const push = (agentId: AgentId, stage: CouncilMessage['stage'], d: Record<string, any>, contribution?: string) => {
+            const cites = validateCitations(Array.isArray(d.citations) ? d.citations : [], allProvidedKb);
+            stream.push({
+              id: `msg-adk-${agentId}-${stream.length}-${Date.now()}`,
+              agentId,
+              stage,
+              text: String(d.text || ''),
+              reasoningSummary: String(d.reasoningSummary || ''),
+              contribution: String(contribution ?? d.contribution ?? ''),
+              citations: cites.valid,
+              rejectedCitations: cites.rejected,
+              statusAfter: /object|disagree|reject/i.test(String(d.stance || d.decision || '')) ? 'Objects' : 'Agrees',
+              focusMarkerId: scoutReport.markers[stream.length % Math.max(1, scoutReport.markers.length)]?.id,
+              timestamp: new Date().toISOString(),
+            });
+            setCouncilMessages([...stream]);
+          };
+
+          setCouncilProgress('The council is convening...');
+          await streamAdkCouncil(
+            {
+              scoutReport: adkScout,
+              playerData,
+              knowledgeBase: knowledgeBase.filter((e) => !e.demoOnly),
+              village: villageData,
+              knowledgeByAgent: kbByAgent,
+            },
+            (e) => {
+              if (e.type === 'progress') setCouncilProgress(String(e.text));
+              else if (e.type === 'agent') {
+                const author = String(e.author);
+                const id = author.split('_')[0];
+                const d = e.data ?? {};
+                if (author.endsWith('_propose') && GENERALS.includes(id)) push(id as AgentId, 'specialists', d);
+                else if (author.endsWith('_respond') && GENERALS.includes(id))
+                  push(id as AgentId, /object|disagree/i.test(String(d.stance)) ? 'disagreement' : 'specialists', d);
+                else if (author === 'jackal_plan') push('jackal', 'plan', d);
+                else if (author === 'porcupine') {
+                  const rejected = String(d.decision || '').toUpperCase() === 'REJECT';
+                  lastRiskZones = Array.isArray(d.riskZones) ? d.riskZones : [];
+                  if (rejected) {
+                    lastRejectReason = (d.reasons ?? []).join(' ');
+                    accused = (GENERALS.includes(String(d.responsibleAgent)) ? d.responsibleAgent : 'fox') as AgentId;
+                    if (!rejectedOnce) {
+                      rejectedOnce = true;
+                      setShowSandstorm(true);
+                      warAudio.playReject();
+                      window.setTimeout(() => setShowSandstorm(false), 1600);
+                    }
+                  }
+                  push('porcupine', 'critique', d, rejected ? `Rejected plan: ${lastRejectReason}` : 'Approved funnel and risk profile.');
+                } else if (author === 'defender') push(accused, 'disagreement', d);
+                else if (author === 'jackal_revise') {
+                  revisions += 1;
+                  push('jackal', 'revision', d, `Delivered revision ${revisions}.`);
+                } else if (author === 'falcon') falconData = d;
+              } else if (e.type === 'done') {
+                planRaw = e.plan ?? {};
+                falconData = e.falcon ?? falconData;
+              }
+            }
+          );
+
+          plan = normalizeAttackPlanFromApi(
+            planRaw,
+            `plan-v${revisions + 1}-${Date.now()}`,
+            revisions > 0 ? 'Revised Battle Plan' : 'Final Battle Plan'
+          );
+          plan.riskZones = lastRiskZones;
+          if (rejectedOnce) plan.criticReason = lastRejectReason;
+          plan.callouts = Array.isArray(falconData.callouts) ? falconData.callouts : [];
+          if (falconData.emergencies) {
+            const em = falconData.emergencies;
+            plan.emergencies = {
+              'Funnel Failed': em.funnelFailed || plan.emergencies['Funnel Failed'],
+              'Hero in Danger': em.heroInDanger || plan.emergencies['Hero in Danger'],
+              'Troops Drifting': em.troopsDrifting || plan.emergencies['Troops Drifting'],
+              'Time Running Low': em.timeRunningLow || plan.emergencies['Time Running Low'],
+            };
+          }
+          falconMsg = String(falconData.text || falconMsg);
+          falconWhy = String(falconData.reasoningSummary || '');
+          adkDone = true;
+        } catch (adkErr) {
+          // ADK path failed: fall back to the direct-API council below (nothing is faked).
+          console.warn('ADK council failed, falling back:', adkErr);
+          stream.length = 0;
+          setCouncilMessages([]);
+        }
+      }
+
+      if (!adkDone) {
       // Stage 1: REAL DEBATE. Each general is a separate, independent model call.
       const scoutPayload = {
         markers: scoutReport.markers,
@@ -422,7 +537,6 @@ export default function App() {
         unclearAreas: scoutReport.unclearAreas,
       };
       const debaters = ['fox', 'owl', 'lion'] as const;
-      const stream: CouncilMessage[] = [];
       const toMessage = (
         t: AgentTurn,
         stage: CouncilMessage['stage'],
@@ -520,7 +634,7 @@ export default function App() {
         debate: { proposals, rebuttals },
       });
 
-      let plan = normalizeAttackPlanFromApi(
+      plan = normalizeAttackPlanFromApi(
         stage1.plan ?? {},
         `plan-v1-${Date.now()}`,
         'Initial Combined Plan'
@@ -555,7 +669,7 @@ export default function App() {
           knowledgeByAgent: { porcupine: kbByAgent.porcupine },
         });
 
-      let tCheck = runTortoiseAttackChecks({
+      tCheck = runTortoiseAttackChecks({
         plan,
         player: playerData,
         knowledgeBase,
@@ -670,8 +784,6 @@ export default function App() {
 
       // FALCON: a separate agent that only reads the final plan and prepares the raid script.
       setCouncilProgress('Falcon prepares the live raid callouts...');
-      let falconMsg = 'Timed callouts and emergency backups are armed for Live Raid.';
-      let falconWhy = '';
       try {
         const f = await runAttackCouncilStage({
           stage: 'falcon_callouts',
@@ -694,6 +806,8 @@ export default function App() {
       } catch (e) {
         falconMsg = 'I could not prepare callouts this time; use the plan steps and retry.';
         falconWhy = e instanceof Error ? e.message : 'Falcon call failed.';
+      }
+
       }
 
       // Final Deterministic Tortoise Verification (cannot override failed checks)

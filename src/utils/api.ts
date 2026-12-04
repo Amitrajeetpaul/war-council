@@ -214,3 +214,39 @@ export async function runCouncilAgent(payload: Record<string, unknown>): Promise
   if (!res.ok) throw new Error((data as any).error || 'Agent call failed.');
   return data as AgentTurn;
 }
+
+/** Streams the ADK-powered attack council (server-sent events). Throws if it fails before finishing. */
+export async function streamAdkCouncil(
+  payload: Record<string, unknown>,
+  onEvent: (e: Record<string, any>) => void
+): Promise<void> {
+  const res = await safeFetch('/api/council/adk', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok || !res.body) {
+    const data = await res.json().catch(() => ({}));
+    throw new Error((data as any).error || `ADK council failed (${res.status}).`);
+  }
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let buf = '';
+  let finished = false;
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    buf += decoder.decode(value, { stream: true });
+    let i: number;
+    while ((i = buf.indexOf('\n\n')) >= 0) {
+      const chunk = buf.slice(0, i);
+      buf = buf.slice(i + 2);
+      if (!chunk.startsWith('data: ')) continue;
+      const e = JSON.parse(chunk.slice(6));
+      if (e.type === 'error') throw new Error(e.error || 'ADK council failed.');
+      if (e.type === 'done') finished = true;
+      onEvent(e);
+    }
+  }
+  if (!finished) throw new Error('The council connection ended early.');
+}
