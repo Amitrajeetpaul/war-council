@@ -60,9 +60,11 @@ export interface AdkCouncilInput {
 
 export type AdkEmit = (e: Record<string, unknown>) => void;
 
-const RETRYABLE = /\b(429|500|503|504)\b|UNAVAILABLE|RESOURCE_EXHAUSTED|overloaded|high demand|NOT_FOUND/i;
+/** Models known to be out of quota / overloaded, shared across requests so we don't keep retrying them. */
+const coolDown = new Map<string, number>();
+const PER_CALL_TIMEOUT_MS = 40_000;
 
-/** Gemini model that walks a chain of models when one is overloaded or out of quota. */
+/** Gemini model that walks a chain of models when one is overloaded, slow or out of quota. */
 class ChainGemini extends Gemini {
   private readonly chain: Gemini[];
   constructor(models: string[], apiKey: string) {
@@ -78,21 +80,36 @@ class ChainGemini extends Gemini {
     this.chain = models.map(make);
   }
   async *generateContentAsync(req: any, stream?: boolean, signal?: AbortSignal): AsyncGenerator<any, void> {
+    const now = Date.now();
+    const live = this.chain.filter((g) => (coolDown.get(g.model) ?? 0) <= now);
+    const order = live.length ? live : this.chain; // if everything is cooling down, try anyway
     let last: unknown;
-    for (let i = 0; i < this.chain.length; i++) {
-      const g = this.chain[i];
+    for (const g of order) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), PER_CALL_TIMEOUT_MS);
+      signal?.addEventListener('abort', () => ctrl.abort(), { once: true });
       try {
         req.model = g.model;
         let yielded = false;
-        for await (const r of g.generateContentAsync(req, stream, signal)) {
+        for await (const r of g.generateContentAsync(req, stream, ctrl.signal)) {
           yielded = true;
           yield r;
         }
+        clearTimeout(timer);
         if (yielded) return;
       } catch (e) {
+        clearTimeout(timer);
         last = e;
         const msg = e instanceof Error ? e.message : String(e);
-        if (!RETRYABLE.test(msg)) throw e;
+        if (ctrl.signal.aborted && !signal?.aborted) {
+          coolDown.set(g.model, Date.now() + 60_000); // too slow right now
+        } else if (/\b429\b|RESOURCE_EXHAUSTED/i.test(msg)) {
+          coolDown.set(g.model, Date.now() + 15 * 60_000); // quota: stay away for a while
+        } else if (/\b(500|503|504)\b|UNAVAILABLE|overloaded|high demand|NOT_FOUND/i.test(msg)) {
+          coolDown.set(g.model, Date.now() + 60_000);
+        } else {
+          throw e;
+        }
       }
     }
     throw last ?? new Error('All Gemini models failed.');
@@ -137,9 +154,9 @@ export async function runAdkAttackCouncil(input: AdkCouncilInput, emit: AdkEmit,
     new Set([
       primary,
       process.env.GEMINI_FALLBACK_MODEL || 'gemini-3.6-flash',
+      'gemini-3.5-flash-lite',
       'gemini-3.7-flash',
       'gemini-3.8-flash',
-      'gemini-3.5-flash-lite',
       'gemini-3.1-flash-lite',
       'gemini-4-hydrogen',
     ])

@@ -292,6 +292,7 @@ export async function startServer() {
       'X-Accel-Buffering': 'no',
     });
     const send = (e: Record<string, unknown>) => res.write(`data: ${JSON.stringify(e)}\n\n`);
+    const ping = setInterval(() => res.write(': ping\n\n'), 15000);
     try {
       await runAdkAttackCouncil(
         { scoutReport, playerData, knowledgeBase: knowledgeBase ?? [], village, knowledgeByAgent: knowledgeByAgent ?? {} },
@@ -301,6 +302,7 @@ export async function startServer() {
     } catch (err) {
       send({ type: 'error', error: err instanceof Error ? err.message : 'ADK council failed.' });
     } finally {
+      clearInterval(ping);
       res.end();
     }
   });
