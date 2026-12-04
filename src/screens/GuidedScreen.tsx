@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import {
   Upload, ScanSearch, Check, ChevronRight, Trash2, Loader2, AlertTriangle, Swords,
   Radio, ShieldCheck, ShieldAlert, RefreshCw, ChevronDown, Info,
@@ -14,7 +14,31 @@ import { fileToCompressedDataUrl } from '../utils/image';
 import { runHawkScout } from '../utils/scout';
 import { warAudio } from '../utils/audio';
 
+const Plan3D = lazy(() => import('../components/Plan3D'));
+
+const canUseWebGL = (): boolean => {
+  try {
+    const c = document.createElement('canvas');
+    return Boolean(c.getContext('webgl2') || c.getContext('webgl'));
+  } catch {
+    return false;
+  }
+};
+
+/** 2D / 3D switch for the base picture. */
+const ViewToggle: React.FC<{ is3d: boolean; onChange: (v: boolean) => void }> = ({ is3d, onChange }) => (
+  <div role="group" aria-label="View mode" className="inline-flex rounded-lg border-2 border-[#D9C7AE] overflow-hidden text-xs font-bold">
+    {[{ label: '2D map', v: false }, { label: '3D view', v: true }].map((o) => (
+      <button key={o.label} type="button" aria-pressed={is3d === o.v} onClick={() => onChange(o.v)} className={`px-3 py-1.5 ${is3d === o.v ? 'bg-[#1A1C30] text-white' : 'bg-[#FFFBF4] text-[#59473A]'}`}>
+        {o.label}
+      </button>
+    ))}
+  </div>
+);
+
 interface Props {
+  reducedMotion?: boolean;
+  lowGraphics?: boolean;
   mode: 'my' | 'demo';
   playerData: PlayerData;
   onUpdateTownHall?: (th: number | null) => void;
@@ -37,6 +61,15 @@ interface Props {
 
 const glossary = (t: string) =>
   MARKER_GLOSSARY[t] ?? { code: t.slice(0, 2).toUpperCase(), full: t, meaning: 'A building the scout found.' };
+
+/** On phones the main action sticks above the tab bar so it is never lost below a big image. */
+const ActionBar: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+  <div className="fixed bottom-16 inset-x-0 z-20 px-3 py-2.5 bg-[#F6EFE4]/95 backdrop-blur border-t-2 border-[#D9C7AE] pb-[calc(0.625rem+env(safe-area-inset-bottom))] md:static md:z-auto md:p-0 md:bg-transparent md:backdrop-blur-none md:border-0 md:pb-0">
+    {children}
+  </div>
+);
+
+const STEP_LABELS = ['Show the base', 'Check what we found', 'Get your plan'];
 
 const Stepper: React.FC<{ step: 1 | 2 | 3 }> = ({ step }) => {
   const items = ['Show the base', 'Check what we found', 'Get your plan'];
@@ -70,6 +103,8 @@ export const GuidedScreen: React.FC<Props> = (p) => {
   const [localError, setLocalError] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
   const [showReasoning, setShowReasoning] = useState(false);
+  const [is3d, setIs3d] = useState(false);
+  const webgl = React.useMemo(() => canUseWebGL() && !p.lowGraphics, [p.lowGraphics]);
   const [planRequested, setPlanRequested] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -173,7 +208,7 @@ export const GuidedScreen: React.FC<Props> = (p) => {
     : null;
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 space-y-5">
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-6 pb-28 md:pb-8 space-y-5">
       {/* Header */}
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
@@ -197,6 +232,9 @@ export const GuidedScreen: React.FC<Props> = (p) => {
       </div>
 
       <Stepper step={step} />
+      <p className="sm:hidden -mt-2 text-sm font-bold text-[#1A1C30]">
+        Step {step} of 3: {STEP_LABELS[step - 1]}
+      </p>
 
       {err && (
         <div role="alert" className="p-3 rounded-xl bg-[#FEE2E2] text-[#B93829] text-sm font-semibold flex items-start gap-2">
@@ -264,6 +302,7 @@ export const GuidedScreen: React.FC<Props> = (p) => {
                 </span>
               </label>
             )}
+            <ActionBar>
             <button
               type="button" onClick={scan} disabled={!image || scanning}
               className="canyon-btn w-full px-5 py-3.5 rounded-2xl bg-[#C8553D] hover:bg-[#B24731] disabled:opacity-50 text-white font-display font-bold flex items-center justify-center gap-2 shadow-[0_4px_0_#7F2B1B]"
@@ -271,6 +310,7 @@ export const GuidedScreen: React.FC<Props> = (p) => {
               {scanning ? <Loader2 className="w-5 h-5 animate-spin" /> : <ScanSearch className="w-5 h-5" />}
               {scanning ? 'Scanning...' : 'Scan this base'}
             </button>
+            </ActionBar>
             <p className="text-xs text-[#59473A] flex gap-1.5"><Info className="w-4 h-4 shrink-0" /> This is advice only. The app never touches or automates the game.</p>
           </div>
         </section>
@@ -282,11 +322,17 @@ export const GuidedScreen: React.FC<Props> = (p) => {
           <div className="lg:col-span-3 ceramic-panel rounded-2xl p-5 space-y-3">
             <h2 className="font-display text-lg font-bold">2. Check what we found</h2>
             <p className="text-sm text-[#59473A]">Each numbered circle is a building the scout spotted. If one is wrong, remove it in the list.</p>
-            <div className="relative rounded-xl overflow-hidden bg-[#232642]">
-              <img src={p.report.imageDataUrl} alt="Enemy base with detected buildings" className="w-full max-h-[460px] object-contain" />
-              {/* Overlay positioned against the rendered image box */}
-              <Overlay report={p.report} />
-            </div>
+            {webgl && <ViewToggle is3d={is3d} onChange={setIs3d} />}
+            {is3d && webgl ? (
+              <Suspense fallback={<div className="h-[420px] rounded-xl bg-[#1A1C30] flex items-center justify-center text-[#F6EFE4] text-sm">Loading 3D view...</div>}>
+                <Plan3D report={p.report} reducedMotion={p.reducedMotion} />
+              </Suspense>
+            ) : (
+              <div className="relative rounded-xl overflow-hidden bg-[#232642]">
+                <img src={p.report.imageDataUrl} alt="Enemy base with detected buildings" className="w-full max-h-[460px] object-contain" />
+                <Overlay report={p.report} />
+              </div>
+            )}
           </div>
           <div className="lg:col-span-2 space-y-4">
             <div className="ceramic-panel rounded-2xl p-5 space-y-3">
@@ -318,12 +364,14 @@ export const GuidedScreen: React.FC<Props> = (p) => {
                 <div className="text-xs text-[#59473A]"><b>Hard to see:</b> {p.report.unclearAreas.join('; ')}</div>
               )}
             </div>
+            <ActionBar>
             <div className="flex gap-2">
               <button type="button" onClick={restart} className="px-4 py-3 rounded-2xl bg-[#FFFBF4] border-2 border-[#D9C7AE] font-bold text-sm">Start over</button>
               <button type="button" onClick={makePlan} disabled={p.report.markers.length === 0} className="canyon-btn flex-1 px-5 py-3.5 rounded-2xl bg-[#1A8885] hover:bg-[#14706D] disabled:opacity-50 text-white font-display font-bold flex items-center justify-center gap-2 shadow-[0_4px_0_#0D4E4C]">
                 Looks right, make my plan <ChevronRight className="w-5 h-5" />
               </button>
             </div>
+            </ActionBar>
           </div>
         </section>
       )}
@@ -342,15 +390,22 @@ export const GuidedScreen: React.FC<Props> = (p) => {
 
           {p.plan && !p.isRunning && (
             <div className="grid lg:grid-cols-5 gap-5">
-              <div className="lg:col-span-3 ceramic-panel rounded-2xl p-5 space-y-3">
+              <div className="lg:col-span-3 order-2 lg:order-1 ceramic-panel rounded-2xl p-5 space-y-3">
                 <h2 className="font-display text-lg font-bold">3. Your attack plan</h2>
-                <div className="relative rounded-xl overflow-hidden bg-[#232642]">
-                  <img src={p.report.imageDataUrl} alt="Enemy base with attack plan drawn on it" className="w-full max-h-[460px] object-contain" />
-                  <Overlay report={p.report} plan={p.plan} />
-                </div>
+                {webgl && <ViewToggle is3d={is3d} onChange={setIs3d} />}
+                {is3d && webgl ? (
+                  <Suspense fallback={<div className="h-[420px] rounded-xl bg-[#1A1C30] flex items-center justify-center text-[#F6EFE4] text-sm">Loading 3D view...</div>}>
+                    <Plan3D report={p.report} plan={p.plan} reducedMotion={p.reducedMotion} />
+                  </Suspense>
+                ) : (
+                  <div className="relative rounded-xl overflow-hidden bg-[#232642]">
+                    <img src={p.report.imageDataUrl} alt="Enemy base with attack plan drawn on it" className="w-full max-h-[460px] object-contain" />
+                    <Overlay report={p.report} plan={p.plan} />
+                  </div>
+                )}
                 <PlanLegend />
               </div>
-              <div className="lg:col-span-2 space-y-4">
+              <div className="lg:col-span-2 order-1 lg:order-2 space-y-4">
                 {verdictUi && (
                   <div className={`border-2 rounded-xl p-3 text-sm font-semibold flex gap-2 ${verdictUi.cls}`}>{verdictUi.icon}<span>{verdictUi.text}</span></div>
                 )}
@@ -444,7 +499,7 @@ const Overlay: React.FC<{ report: ScoutReport; plan?: AttackPlan }> = ({ report,
               <polyline points={toPts(plan.paths.eastFunnel)} fill="none" stroke="#F2B154" strokeWidth="0.9" strokeDasharray="2 1.5" />
               <polyline points={toPts(plan.paths.main)} fill="none" stroke="#2BB3A9" strokeWidth="1.2" />
               {plan.spellDrops?.map((s, i) => <circle key={i} cx={s.x * 100} cy={s.y * 100} r="2.4" fill="#8B5CF6" fillOpacity="0.45" stroke="#8B5CF6" strokeWidth="0.5" />)}
-              {plan.riskZones?.map((r, i) => <circle key={i} cx={r.x * 100} cy={r.y * 100} r={Math.max(2, r.radius * 100)} fill="#C8553D" fillOpacity="0.18" stroke="#C8553D" strokeDasharray="1.5 1" strokeWidth="0.4" />)}
+              {plan.riskZones?.map((r, i) => <circle key={i} cx={r.x * 100} cy={r.y * 100} r={Math.min(18, Math.max(4, (Number(r.radius) || 0.08) * 100))} fill="#C8553D" fillOpacity="0.18" stroke="#C8553D" strokeDasharray="1.5 1" strokeWidth="0.4" />)}
             </>
           )}
         </svg>

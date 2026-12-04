@@ -1054,13 +1054,23 @@ export default function App() {
               Try My Base
             </button>
           ) : (
-            <button
-              type="button"
-              onClick={() => openGuided('demo')}
-              className="canyon-btn px-4 py-2 rounded-xl bg-[#1A8885] hover:bg-[#14706D] text-white text-xs font-bold whitespace-nowrap shrink-0"
-            >
-              Live Demo
-            </button>
+            screen === 'guided' && guidedMode === 'demo' ? (
+              <button
+                type="button"
+                onClick={() => openGuided('my')}
+                className="canyon-btn px-4 py-2 rounded-xl bg-[#C8553D] text-white text-xs font-bold whitespace-nowrap shrink-0"
+              >
+                Use my own base
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => openGuided('demo')}
+                className="canyon-btn px-4 py-2 rounded-xl bg-[#1A8885] hover:bg-[#14706D] text-white text-xs font-bold whitespace-nowrap shrink-0"
+              >
+                Live Demo
+              </button>
+            )
           )}
         </div>
       </header>
@@ -1110,6 +1120,8 @@ export default function App() {
 
         {screen === 'guided' && (
           <GuidedScreen
+            reducedMotion={reducedMotion}
+            lowGraphics={lowGraphics}
             mode={guidedMode}
             playerData={guidedMode === 'demo' ? DEMO_TH5_PLAYER : playerData}
             onUpdateTownHall={(th) => setPlayerData({ ...playerData, townHall: th })}

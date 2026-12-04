@@ -266,7 +266,7 @@ export async function runAdkAttackCouncil(input: AdkCouncilInput, emit: AdkEmit,
         wrap('currentPlan', parseJson(s.plan_current).plan),
         wrap('markers', s.scout?.markers),
         wrap('yourKnowledge', s.knowledge?.porcupine ?? []),
-        'Reply with ONLY JSON: {"decision": "REJECT"|"APPROVE", "responsibleAgent": "fox"|"owl"|"lion"|"jackal", "text": string, "reasoningSummary": string, "reasons": string[], "riskZones": [{"x","y","radius","label"}], "citations": string[]}',
+        'Reply with ONLY JSON: {"decision": "REJECT"|"APPROVE", "responsibleAgent": "fox"|"owl"|"lion"|"jackal", "text": string, "reasoningSummary": string, "reasons": string[], "riskZones": [{"x","y","radius","label"}] (x, y and radius are fractions of the image, radius between 0.03 and 0.15), "citations": string[]}',
       ].join('\n\n');
     },
   });

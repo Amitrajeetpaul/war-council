@@ -480,7 +480,7 @@ export async function startServer() {
           'You are PORCUPINE, the War Council Critic.',
           'Scrutinize Jackal\'s plan for likely trap zones, pathing drift, weak funnels, poor spell timing, or unsupported assumptions.',
           'Never claim to see hidden traps — label likely trap zones as Estimated risk zones.',
-          'Return decision "REJECT" (with concrete reasons and responsibleAgent) or "APPROVE". Max 2 short sentences in text.',
+          'Return decision "REJECT" (with concrete reasons and responsibleAgent) or "APPROVE". Max 2 short sentences in text. For riskZones, x, y and radius are fractions of the image width (radius between 0.03 and 0.15).',
           wrapUntrustedData('plan', previousPlan),
           wrapUntrustedData('markers', scoutReport.markers),
           wrapUntrustedData('porcupineKnowledge', knowledgeByAgent?.porcupine ?? []),
