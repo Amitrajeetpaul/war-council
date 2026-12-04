@@ -62,7 +62,7 @@ export type AdkEmit = (e: Record<string, unknown>) => void;
 
 /** Models known to be out of quota / overloaded, shared across requests so we don't keep retrying them. */
 const coolDown = new Map<string, number>();
-const PER_CALL_TIMEOUT_MS = 40_000;
+const PER_CALL_TIMEOUT_MS = 100_000;
 
 /** Gemini model that walks a chain of models when one is overloaded, slow or out of quota. */
 class ChainGemini extends Gemini {
