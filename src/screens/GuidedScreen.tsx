@@ -1,0 +1,466 @@
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  Upload, ScanSearch, Check, ChevronRight, Trash2, Loader2, AlertTriangle, Swords,
+  Radio, ShieldCheck, ShieldAlert, RefreshCw, ChevronDown, Info,
+} from 'lucide-react';
+import type {
+  AttackPlan, CouncilMessage, KnowledgeEntry, PlayerData, ScoutReport, TortoiseCheckResult,
+} from '../types/warCouncil';
+import { AgentAvatar } from '../components/AgentAvatar';
+import { AGENTS } from '../data/agents';
+import { DEMO_BASE_IMAGE } from '../data/demoPlayer';
+import { CONFIDENCE_PLAIN, MARKER_GLOSSARY } from '../data/markerGlossary';
+import { fileToCompressedDataUrl } from '../utils/image';
+import { runHawkScout } from '../utils/scout';
+import { warAudio } from '../utils/audio';
+
+interface Props {
+  mode: 'my' | 'demo';
+  playerData: PlayerData;
+  onUpdateTownHall?: (th: number | null) => void;
+  knowledgeBase: KnowledgeEntry[];
+  report: ScoutReport | null;
+  onReport: (r: ScoutReport | null) => void;
+  onRunCouncil: (opts: { player: PlayerData; report: ScoutReport }) => Promise<void>;
+  isRunning: boolean;
+  progress: string;
+  error: string | null;
+  plan: AttackPlan | null;
+  tortoise: TortoiseCheckResult | null;
+  messages: CouncilMessage[];
+  visibleMessageCount: number;
+  onOpenWarRoom: () => void;
+  onOpenLiveRaid: () => void;
+  onStartTour: () => void;
+  onSwitchMode: (m: 'my' | 'demo') => void;
+}
+
+const glossary = (t: string) =>
+  MARKER_GLOSSARY[t] ?? { code: t.slice(0, 2).toUpperCase(), full: t, meaning: 'A building the scout found.' };
+
+const Stepper: React.FC<{ step: 1 | 2 | 3 }> = ({ step }) => {
+  const items = ['Show the base', 'Check what we found', 'Get your plan'];
+  return (
+    <ol className="flex items-center gap-2 text-xs font-bold" aria-label="Progress">
+      {items.map((label, i) => {
+        const n = i + 1;
+        const done = n < step;
+        const active = n === step;
+        return (
+          <li key={label} className="flex items-center gap-2" aria-current={active ? 'step' : undefined}>
+            <span
+              className={`w-7 h-7 rounded-full flex items-center justify-center border-2 ${
+                done ? 'bg-[#1A8885] border-[#1A8885] text-white' : active ? 'bg-[#C8553D] border-[#C8553D] text-white' : 'bg-white border-[#D9C7AE] text-[#59473A]'
+              }`}
+            >
+              {done ? <Check className="w-4 h-4" /> : n}
+            </span>
+            <span className={`hidden sm:inline ${active ? 'text-[#1A1C30]' : 'text-[#59473A]'}`}>{label}</span>
+            {n < 3 && <span className="w-6 sm:w-10 h-0.5 bg-[#D9C7AE]" />}
+          </li>
+        );
+      })}
+    </ol>
+  );
+};
+
+export const GuidedScreen: React.FC<Props> = (p) => {
+  const [image, setImage] = useState<{ url: string; w: number; h: number } | null>(null);
+  const [scanning, setScanning] = useState(false);
+  const [localError, setLocalError] = useState<string | null>(null);
+  const [dragging, setDragging] = useState(false);
+  const [showReasoning, setShowReasoning] = useState(false);
+  const [planRequested, setPlanRequested] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  const player = p.playerData;
+  const step: 1 | 2 | 3 = !p.report ? 1 : planRequested || p.plan ? 3 : 2;
+
+  const loadFile = useCallback(async (file: File | Blob) => {
+    try {
+      setLocalError(null);
+      const url = await fileToCompressedDataUrl(file as File);
+      const img = new Image();
+      img.onload = () => setImage({ url, w: img.naturalWidth || 1200, h: img.naturalHeight || 900 });
+      img.src = url;
+    } catch (e) {
+      setLocalError(e instanceof Error ? e.message : 'Could not read that image.');
+    }
+  }, []);
+
+  // Demo mode: the sample base is already "uploaded".
+  useEffect(() => {
+    if (p.mode !== 'demo' || p.report) return;
+    let cancelled = false;
+    fetch(DEMO_BASE_IMAGE)
+      .then((r) => r.blob())
+      .then(async (b) => {
+        if (!cancelled) await loadFile(new File([b], 'demo-base.jpg', { type: b.type || 'image/jpeg' }));
+      })
+      .catch(() => !cancelled && setLocalError('Could not load the demo base image.'));
+    return () => {
+      cancelled = true;
+    };
+  }, [p.mode, p.report, loadFile]);
+
+  // When a report is restored (e.g. coming back from War Room), show its image.
+  useEffect(() => {
+    if (p.report && !image) setImage({ url: p.report.imageDataUrl, w: p.report.imageWidth, h: p.report.imageHeight });
+  }, [p.report, image]);
+
+  useEffect(() => {
+    const onPaste = (e: ClipboardEvent) => {
+      if (p.mode !== 'my' || p.report) return;
+      const f = Array.from(e.clipboardData?.files ?? []).find((x) => x.type.startsWith('image/'));
+      if (f) loadFile(f);
+    };
+    window.addEventListener('paste', onPaste);
+    return () => window.removeEventListener('paste', onPaste);
+  }, [p.mode, p.report, loadFile]);
+
+  const scan = async () => {
+    if (!image) return;
+    warAudio.playClick();
+    setScanning(true);
+    setLocalError(null);
+    try {
+      const r = await runHawkScout({
+        imageDataUrl: image.url,
+        imageWidth: image.w,
+        imageHeight: image.h,
+        playerData: player,
+        knowledgeBase: p.knowledgeBase,
+      });
+      warAudio.playApprove();
+      p.onReport(r);
+    } catch (e) {
+      warAudio.playReject();
+      setLocalError(e instanceof Error ? e.message : 'The scan failed. Please try again.');
+    } finally {
+      setScanning(false);
+    }
+  };
+
+  const makePlan = async () => {
+    if (!p.report) return;
+    warAudio.playClick();
+    setPlanRequested(true);
+    await p.onRunCouncil({ player, report: { ...p.report, confirmedByUser: true } });
+  };
+
+  const restart = () => {
+    setPlanRequested(false);
+    setImage(null);
+    p.onReport(null);
+  };
+
+  const err = localError || p.error;
+  const visibleMsgs = p.messages.slice(0, Math.max(p.visibleMessageCount, p.isRunning ? p.messages.length : 0));
+
+  const verdictUi = p.tortoise
+    ? p.tortoise.verdict === 'APPROVED'
+      ? { icon: <ShieldCheck className="w-5 h-5" />, text: 'Checked: this plan passes the rules check', cls: 'bg-[#1A8885]/10 text-[#0D4E4C] border-[#1A8885]/40' }
+      : p.tortoise.verdict === 'NOT APPROVED'
+      ? { icon: <ShieldAlert className="w-5 h-5" />, text: 'Problems found: read the warnings before you attack', cls: 'bg-[#C8553D]/10 text-[#7F2B1B] border-[#C8553D]/40' }
+      : { icon: <ShieldAlert className="w-5 h-5" />, text: 'Checked with warnings: a few things could not be verified', cls: 'bg-[#F2B154]/20 text-[#7A4A06] border-[#F2B154]' }
+    : null;
+
+  return (
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 space-y-5">
+      {/* Header */}
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="font-display text-2xl sm:text-3xl font-extrabold">
+            {p.mode === 'demo' ? 'Live demo: a real attack plan in 3 steps' : 'Plan your attack in 3 steps'}
+          </h1>
+          <p className="text-sm text-[#59473A] mt-1 max-w-2xl">
+            {p.mode === 'demo'
+              ? 'A sample enemy base is already loaded. Click through each step and the AI generals really analyse it. Nothing here is a recording.'
+              : 'Show us the enemy base, check what we found, and get a simple plan you can follow.'}
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <button type="button" onClick={() => p.onSwitchMode(p.mode === 'demo' ? 'my' : 'demo')} className="canyon-btn px-3 py-2 rounded-xl bg-[#FFFBF4] border-2 border-[#D9C7AE] text-xs font-bold">
+            {p.mode === 'demo' ? 'Use my own base instead' : 'Try the demo base'}
+          </button>
+          <button type="button" onClick={p.onStartTour} className="canyon-btn px-3 py-2 rounded-xl bg-[#FFFBF4] border-2 border-[#D9C7AE] text-xs font-bold">
+            Watch the scripted tour
+          </button>
+        </div>
+      </div>
+
+      <Stepper step={step} />
+
+      {err && (
+        <div role="alert" className="p-3 rounded-xl bg-[#FEE2E2] text-[#B93829] text-sm font-semibold flex items-start gap-2">
+          <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0" />
+          <div className="space-y-1">
+            <div>{err}</div>
+            <div className="text-xs font-medium">Nothing was faked. {step === 1 ? 'Press the scan button again.' : 'Press the button again to retry.'}</div>
+          </div>
+        </div>
+      )}
+
+      {/* STEP 1 */}
+      {step === 1 && (
+        <section className="grid lg:grid-cols-5 gap-5">
+          <div className="lg:col-span-3 ceramic-panel rounded-2xl p-5 space-y-3">
+            <h2 className="font-display text-lg font-bold">1. Show the enemy base</h2>
+            <div
+              onDragEnter={(e) => { e.preventDefault(); setDragging(true); }}
+              onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
+              onDragLeave={() => setDragging(false)}
+              onDrop={(e) => { e.preventDefault(); setDragging(false); if (p.mode === 'my') loadFile(e.dataTransfer.files[0]); }}
+              onClick={() => !image && p.mode === 'my' && fileRef.current?.click()}
+              className={`relative rounded-xl border-2 border-dashed min-h-[260px] flex items-center justify-center bg-[#232642] overflow-hidden ${dragging ? 'border-[#2BB3A9] ring-4 ring-[#2BB3A9]/30' : 'border-[#CEB898]'} ${!image && p.mode === 'my' ? 'cursor-pointer' : ''}`}
+            >
+              {image ? (
+                <img src={image.url} alt="Enemy base to analyse" className="max-h-[380px] w-full object-contain" />
+              ) : (
+                <div className="text-center p-8 space-y-2 text-[#F6EFE4]">
+                  <Upload className="w-9 h-9 mx-auto text-[#F2B154]" />
+                  <p className="font-semibold">Drop a screenshot here, click to choose, or paste it</p>
+                  <p className="text-xs text-[#C9C1B2]">PNG, JPG or WebP</p>
+                </div>
+              )}
+              {scanning && (
+                <div className="absolute inset-0 bg-[#1A1C30]/60 flex items-center justify-center">
+                  <div className="px-4 py-2 rounded-xl bg-[#1A1C30] text-[#2BB3A9] font-bold flex items-center gap-2">
+                    <Loader2 className="w-4 h-4 animate-spin" /> The scout is looking at the base...
+                  </div>
+                </div>
+              )}
+            </div>
+            <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp" className="hidden" onChange={(e) => { if (e.target.files?.[0]) loadFile(e.target.files[0]); e.target.value = ''; }} />
+            {image && p.mode === 'my' && (
+              <button type="button" onClick={() => fileRef.current?.click()} className="text-xs font-bold underline text-[#59473A]">Choose a different screenshot</button>
+            )}
+          </div>
+
+          <div className="lg:col-span-2 ceramic-panel rounded-2xl p-5 space-y-4">
+            <h2 className="font-display text-lg font-bold">Your Town Hall level</h2>
+            {p.mode === 'demo' ? (
+              <p className="text-sm text-[#59473A]">
+                The demo uses a <b>Town Hall 5</b> sample army (Barbarians, Archers, Giants, Wall Breakers, Goblins, Balloons). Your real data is not touched.
+              </p>
+            ) : (
+              <label className="block text-sm font-semibold">
+                Town Hall level
+                <input
+                  type="number" min={1} max={18}
+                  value={typeof player.townHall === 'number' ? player.townHall : ''}
+                  onChange={(e) => p.onUpdateTownHall?.(e.target.value ? Number(e.target.value) : null)}
+                  className="mt-1 w-28 rounded-xl border-2 border-[#D9C7AE] bg-white px-3 py-2"
+                />
+                <span className="block text-xs font-normal text-[#59473A] mt-1">
+                  Add your troop levels later in the advanced Scout screen for a more exact plan.
+                </span>
+              </label>
+            )}
+            <button
+              type="button" onClick={scan} disabled={!image || scanning}
+              className="canyon-btn w-full px-5 py-3.5 rounded-2xl bg-[#C8553D] hover:bg-[#B24731] disabled:opacity-50 text-white font-display font-bold flex items-center justify-center gap-2 shadow-[0_4px_0_#7F2B1B]"
+            >
+              {scanning ? <Loader2 className="w-5 h-5 animate-spin" /> : <ScanSearch className="w-5 h-5" />}
+              {scanning ? 'Scanning...' : 'Scan this base'}
+            </button>
+            <p className="text-xs text-[#59473A] flex gap-1.5"><Info className="w-4 h-4 shrink-0" /> This is advice only. The app never touches or automates the game.</p>
+          </div>
+        </section>
+      )}
+
+      {/* STEP 2 */}
+      {step === 2 && p.report && (
+        <section className="grid lg:grid-cols-5 gap-5">
+          <div className="lg:col-span-3 ceramic-panel rounded-2xl p-5 space-y-3">
+            <h2 className="font-display text-lg font-bold">2. Check what we found</h2>
+            <p className="text-sm text-[#59473A]">Each numbered circle is a building the scout spotted. If one is wrong, remove it in the list.</p>
+            <div className="relative rounded-xl overflow-hidden bg-[#232642]">
+              <img src={p.report.imageDataUrl} alt="Enemy base with detected buildings" className="w-full max-h-[460px] object-contain" />
+              {/* Overlay positioned against the rendered image box */}
+              <Overlay report={p.report} />
+            </div>
+          </div>
+          <div className="lg:col-span-2 space-y-4">
+            <div className="ceramic-panel rounded-2xl p-5 space-y-3">
+              <h3 className="font-display font-bold">What the scout found ({p.report.markers.length})</h3>
+              <ul className="space-y-2 max-h-[300px] overflow-y-auto pr-1">
+                {p.report.markers.map((m, i) => {
+                  const g = glossary(String(m.type));
+                  return (
+                    <li key={m.id} className="flex gap-2 text-sm">
+                      <span className="w-6 h-6 shrink-0 rounded-full bg-[#1A1C30] text-white text-[11px] font-bold flex items-center justify-center">{i + 1}</span>
+                      <div className="flex-1">
+                        <div className="font-bold">{g.full} <span className="font-mono text-[11px] text-[#59473A]">({g.code})</span></div>
+                        <div className="text-xs text-[#59473A]">{g.meaning}</div>
+                        <div className="text-[11px] font-semibold text-[#9D3B27]">{CONFIDENCE_PLAIN[m.confidence] ?? m.confidence}</div>
+                      </div>
+                      <button type="button" aria-label={`Remove ${g.full}`} onClick={() => p.onReport({ ...p.report!, markers: p.report!.markers.filter((x) => x.id !== m.id) })} className="p-1 h-fit rounded hover:bg-[#EFE3D0]">
+                        <Trash2 className="w-4 h-4 text-[#B93829]" />
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+              {p.report.weakSides.length > 0 && (
+                <div className="text-sm"><b>Where it looks weakest:</b>
+                  <ul className="list-disc ml-5 text-[#59473A]">{p.report.weakSides.map((w) => <li key={w}>{w}</li>)}</ul>
+                </div>
+              )}
+              {p.report.unclearAreas.length > 0 && (
+                <div className="text-xs text-[#59473A]"><b>Hard to see:</b> {p.report.unclearAreas.join('; ')}</div>
+              )}
+            </div>
+            <div className="flex gap-2">
+              <button type="button" onClick={restart} className="px-4 py-3 rounded-2xl bg-[#FFFBF4] border-2 border-[#D9C7AE] font-bold text-sm">Start over</button>
+              <button type="button" onClick={makePlan} disabled={p.report.markers.length === 0} className="canyon-btn flex-1 px-5 py-3.5 rounded-2xl bg-[#1A8885] hover:bg-[#14706D] disabled:opacity-50 text-white font-display font-bold flex items-center justify-center gap-2 shadow-[0_4px_0_#0D4E4C]">
+                Looks right, make my plan <ChevronRight className="w-5 h-5" />
+              </button>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* STEP 3 */}
+      {step === 3 && p.report && (
+        <section className="space-y-5">
+          {p.isRunning && (
+            <div className="ceramic-panel rounded-2xl p-5">
+              <div className="flex items-center gap-2 font-display font-bold text-lg">
+                <Loader2 className="w-5 h-5 animate-spin text-[#1A8885]" /> The generals are working on it...
+              </div>
+              <p className="text-sm text-[#59473A] mt-1" role="status">{p.progress || 'Starting the council...'}</p>
+            </div>
+          )}
+
+          {p.plan && !p.isRunning && (
+            <div className="grid lg:grid-cols-5 gap-5">
+              <div className="lg:col-span-3 ceramic-panel rounded-2xl p-5 space-y-3">
+                <h2 className="font-display text-lg font-bold">3. Your attack plan</h2>
+                <div className="relative rounded-xl overflow-hidden bg-[#232642]">
+                  <img src={p.report.imageDataUrl} alt="Enemy base with attack plan drawn on it" className="w-full max-h-[460px] object-contain" />
+                  <Overlay report={p.report} plan={p.plan} />
+                </div>
+                <PlanLegend />
+              </div>
+              <div className="lg:col-span-2 space-y-4">
+                {verdictUi && (
+                  <div className={`border-2 rounded-xl p-3 text-sm font-semibold flex gap-2 ${verdictUi.cls}`}>{verdictUi.icon}<span>{verdictUi.text}</span></div>
+                )}
+                <div className="ceramic-panel rounded-2xl p-5 space-y-3">
+                  <div>
+                    <div className="text-xs font-bold uppercase tracking-wide text-[#9D3B27]">Attack from</div>
+                    <div className="font-display text-xl font-extrabold">{p.plan.entry || 'See the map'}</div>
+                  </div>
+                  <p className="text-sm text-[#1A1C30]">{p.plan.summary}</p>
+                  <div>
+                    <div className="text-xs font-bold uppercase tracking-wide text-[#9D3B27]">Bring</div>
+                    <ul className="text-sm">
+                      {[...p.plan.army, ...p.plan.spells].map((u) => (
+                        <li key={`${u.name}-${u.unit}`}>{u.count} × {u.name}{u.level ? ` (level ${u.level})` : ''}</li>
+                      ))}
+                    </ul>
+                    {p.plan.siegeMachine && <div className="text-sm">Siege: {p.plan.siegeMachine}</div>}
+                    {p.plan.clanCastleTroops && <div className="text-sm">Clan Castle: {p.plan.clanCastleTroops}</div>}
+                  </div>
+                  {p.plan.callouts.length > 0 && (
+                    <div>
+                      <div className="text-xs font-bold uppercase tracking-wide text-[#9D3B27]">Do this, in order</div>
+                      <ol className="list-decimal ml-5 text-sm space-y-0.5">
+                        {[...p.plan.callouts].sort((a, b) => a.t - b.t).map((c, i) => <li key={i}><span className="font-mono text-[11px] text-[#59473A]">{Math.round(c.t)}s</span> {c.say}</li>)}
+                      </ol>
+                    </div>
+                  )}
+                  {(p.plan.backupPlan || (p.plan.riskZones?.length ?? 0) > 0) && (
+                    <div className="text-sm bg-[#F2B154]/15 border border-[#F2B154] rounded-lg p-2.5">
+                      <b>Watch out:</b> {p.plan.riskZones?.map((r) => r.label).join('; ')} {p.plan.backupPlan ? `Backup: ${p.plan.backupPlan}` : ''}
+                    </div>
+                  )}
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <button type="button" onClick={p.onOpenLiveRaid} className="canyon-btn px-4 py-3 rounded-2xl bg-[#C8553D] text-white font-display font-bold text-sm flex items-center gap-2"><Radio className="w-4 h-4" /> Practice in Live Raid</button>
+                  <button type="button" onClick={p.onOpenWarRoom} className="canyon-btn px-4 py-3 rounded-2xl bg-[#FFFBF4] border-2 border-[#D9C7AE] font-bold text-sm flex items-center gap-2"><Swords className="w-4 h-4" /> Full war room</button>
+                  <button type="button" onClick={restart} className="px-4 py-3 rounded-2xl bg-[#FFFBF4] border-2 border-[#D9C7AE] font-bold text-sm flex items-center gap-2"><RefreshCw className="w-4 h-4" /> New base</button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {!p.isRunning && !p.plan && (
+            <div className="ceramic-panel rounded-2xl p-5 flex items-center justify-between gap-3">
+              <span className="text-sm">No plan yet.</span>
+              <button type="button" onClick={makePlan} className="canyon-btn px-4 py-2.5 rounded-xl bg-[#1A8885] text-white font-bold text-sm">Try again</button>
+            </div>
+          )}
+
+          {/* The debate, in plain view */}
+          {visibleMsgs.length > 0 && (
+            <div className="ceramic-panel rounded-2xl p-5">
+              <button type="button" onClick={() => setShowReasoning((s) => !s)} className="w-full flex items-center justify-between font-display font-bold text-left" aria-expanded={showReasoning || p.isRunning}>
+                How the generals argued ({visibleMsgs.length} messages)
+                <ChevronDown className={`w-5 h-5 transition-transform ${showReasoning || p.isRunning ? 'rotate-180' : ''}`} />
+              </button>
+              {(showReasoning || p.isRunning) && (
+                <ul className="mt-3 space-y-2.5">
+                  {visibleMsgs.map((m) => (
+                    <li key={m.id} className="flex gap-2.5 items-start">
+                      <AgentAvatar agentId={m.agentId} size={34} />
+                      <div className="text-sm">
+                        <div className="font-bold">
+                          {AGENTS[m.agentId].name} <span className="font-normal text-xs text-[#59473A]">· {AGENTS[m.agentId].title}</span>
+                          {m.statusAfter === 'Objects' && <span className="ml-2 text-[11px] font-bold text-[#B93829]">disagrees</span>}
+                        </div>
+                        <div>{m.text}</div>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
+        </section>
+      )}
+    </div>
+  );
+};
+
+/** Draws markers (and optionally the plan) over an image rendered with object-contain. */
+const Overlay: React.FC<{ report: ScoutReport; plan?: AttackPlan }> = ({ report, plan }) => {
+  const toPts = (arr?: Array<[number, number]>) => (arr ?? []).map(([x, y]) => `${x * 100},${y * 100}`).join(' ');
+  return (
+    <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+      <div className="relative max-h-full max-w-full h-full" style={{ aspectRatio: `${report.imageWidth} / ${report.imageHeight}` }}>
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 w-full h-full">
+          {plan && (
+            <>
+              <polyline points={toPts(plan.paths.westFunnel)} fill="none" stroke="#F2B154" strokeWidth="0.9" strokeDasharray="2 1.5" />
+              <polyline points={toPts(plan.paths.eastFunnel)} fill="none" stroke="#F2B154" strokeWidth="0.9" strokeDasharray="2 1.5" />
+              <polyline points={toPts(plan.paths.main)} fill="none" stroke="#2BB3A9" strokeWidth="1.2" />
+              {plan.spellDrops?.map((s, i) => <circle key={i} cx={s.x * 100} cy={s.y * 100} r="2.4" fill="#8B5CF6" fillOpacity="0.45" stroke="#8B5CF6" strokeWidth="0.5" />)}
+              {plan.riskZones?.map((r, i) => <circle key={i} cx={r.x * 100} cy={r.y * 100} r={Math.max(2, r.radius * 100)} fill="#C8553D" fillOpacity="0.18" stroke="#C8553D" strokeDasharray="1.5 1" strokeWidth="0.4" />)}
+            </>
+          )}
+        </svg>
+        {report.markers.map((m, i) => (
+          <span
+            key={m.id}
+            className="absolute -translate-x-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-[#1A1C30]/90 text-white border-2 border-[#FFFBF4] text-[11px] font-bold flex items-center justify-center shadow"
+            style={{ left: `${m.x * 100}%`, top: `${m.y * 100}%` }}
+            title={String(m.type)}
+          >
+            {i + 1}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+const PlanLegend: React.FC = () => (
+  <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-[#59473A]">
+    <li><span className="inline-block w-4 h-0.5 bg-[#2BB3A9] align-middle mr-1" />Main army path</li>
+    <li><span className="inline-block w-4 border-t-2 border-dashed border-[#F2B154] align-middle mr-1" />Funnel (clear the sides first)</li>
+    <li><span className="inline-block w-3 h-3 rounded-full bg-[#8B5CF6]/50 align-middle mr-1" />Spell drop</li>
+    <li><span className="inline-block w-3 h-3 rounded-full bg-[#C8553D]/30 border border-dashed border-[#C8553D] align-middle mr-1" />Risky area</li>
+  </ul>
+);

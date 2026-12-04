@@ -16,6 +16,8 @@ import { warAudio } from '../utils/audio';
 interface WarCampScreenProps {
   onNavigate: (screen: ScreenId) => void;
   onStartDemo: () => void;
+  onStartGuided: () => void;
+  onStartLiveDemo: () => void;
   lowGraphics: boolean;
   reducedMotion: boolean;
 }
@@ -23,6 +25,8 @@ interface WarCampScreenProps {
 export const WarCampScreen: React.FC<WarCampScreenProps> = ({
   onNavigate,
   onStartDemo,
+  onStartGuided,
+  onStartLiveDemo,
   lowGraphics,
   reducedMotion,
 }) => {
@@ -63,23 +67,38 @@ export const WarCampScreen: React.FC<WarCampScreenProps> = ({
         <div className="flex flex-wrap items-center gap-3">
           <button
             type="button"
-            onClick={() => go('scout')}
+            onClick={() => {
+              warAudio.playClick();
+              onStartGuided();
+            }}
             className="canyon-btn px-6 py-3.5 rounded-2xl bg-[#C8553D] hover:bg-[#B24731] text-[#FFFBF4] font-display font-bold text-base shadow-[0_4px_0_#7F2B1B] flex items-center gap-2.5 whitespace-nowrap"
           >
             <Crosshair className="w-5 h-5" />
-            Plan Attack
+            Plan My Attack (3 steps)
           </button>
 
           <button
             type="button"
             onClick={() => {
               warAudio.playApprove();
-              onStartDemo();
+              onStartLiveDemo();
             }}
             className="canyon-btn px-6 py-3.5 rounded-2xl bg-[#1A8885] hover:bg-[#14706D] text-[#FFFBF4] font-display font-bold text-base shadow-[0_4px_0_#0D4E4C] flex items-center gap-2.5 whitespace-nowrap"
           >
             <PlayCircle className="w-5 h-5" />
-            Full Demo (17 Scenes)
+            Live Demo (try a sample base)
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              warAudio.playClick();
+              onStartDemo();
+            }}
+            className="canyon-btn px-5 py-3.5 rounded-2xl bg-[#FFFBF4] hover:bg-[#F6EFE4] text-[#1A1C30] font-display font-bold text-sm border-2 border-[#D9C7AE] shadow-[0_4px_0_#A68F72] flex items-center gap-2 whitespace-nowrap"
+          >
+            <PlayCircle className="w-4 h-4 text-[#1A8885]" />
+            Scripted Tour
           </button>
 
           <button

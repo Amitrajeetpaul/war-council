@@ -3,6 +3,8 @@ import { Volume2, VolumeX, Sparkles, Monitor, Cloud, CloudOff, LogOut, Loader2, 
 import { AuthModal } from './components/AuthModal';
 import { useCloudSync } from './hooks/useCloudSync';
 import { WarCampScreen } from './screens/WarCampScreen';
+import { GuidedScreen } from './screens/GuidedScreen';
+import { DEMO_TH5_PLAYER } from './data/demoPlayer';
 import { ScoutingScreen } from './screens/ScoutingScreen';
 import { ConfirmScoutScreen } from './screens/ConfirmScoutScreen';
 import { WarRoomScreen } from './screens/WarRoomScreen';
@@ -329,7 +331,12 @@ export default function App() {
   };
 
   // Real Attack Council Orchestrator (batched specialists -> Jackal -> Porcupine -> revision -> Tortoise -> Falcon)
-  const handleRunRealAttackCouncil = async () => {
+  const realPlayerData = playerData;
+  const realScoutReport = scoutReport;
+  const handleRunRealAttackCouncil = async (opts?: { player?: PlayerData; report?: ScoutReport }) => {
+    // Guided mode (and the live demo base) pass their own report/player so nothing stale is read.
+    const playerData = opts?.player ?? realPlayerData;
+    const scoutReport = opts?.report ?? realScoutReport;
     if (!scoutReport || isDemoMode) return;
     setIsRunningCouncil(true);
     setCouncilError(null);
@@ -747,6 +754,28 @@ export default function App() {
     }
   };
 
+  const [guidedMode, setGuidedMode] = useState<'my' | 'demo'>('my');
+
+  const resetCouncilState = () => {
+    setScoutReport(null);
+    setActivePlan(null);
+    setPreviousPlan(null);
+    setTortoiseAttackResult(null);
+    setCouncilMessages([]);
+    setVisibleMessageCount(0);
+    setCouncilError(null);
+    setShowSandstorm(false);
+    setShowApprovalBurst(false);
+  };
+
+  const openGuided = (mode: 'my' | 'demo') => {
+    if (isDemoMode) setIsDemoMode(false);
+    if (mode !== guidedMode || mode === 'demo') resetCouncilState();
+    setGuidedMode(mode);
+    setScreen('guided');
+    window.scrollTo({ top: 0 });
+  };
+
   const handleOpenCitation = (entryId: string) => {
     warAudio.playClick();
     setHighlightedEntryId(entryId);
@@ -754,6 +783,7 @@ export default function App() {
   };
 
   const navItems: Array<{ id: ScreenId; label: string; icon: React.ReactNode }> = [
+    { id: 'guided', label: 'Plan', icon: <Crosshair className="w-5 h-5" /> },
     { id: 'scout', label: 'Scout', icon: <Crosshair className="w-5 h-5" /> },
     { id: 'warroom', label: 'War Room', icon: <Swords className="w-5 h-5" /> },
     { id: 'liveraid', label: 'Live Raid', icon: <Radio className="w-5 h-5" /> },
@@ -763,6 +793,7 @@ export default function App() {
 
   const isActiveNav = (id: ScreenId) =>
     screen === id ||
+    (id === 'guided' && screen === 'guided') ||
     (id === 'scout' && screen === 'confirm') ||
     (id === 'warroom' && screen === 'replay');
 
@@ -864,10 +895,10 @@ export default function App() {
           ) : (
             <button
               type="button"
-              onClick={handleStartDemo}
+              onClick={() => openGuided('demo')}
               className="canyon-btn px-4 py-2 rounded-xl bg-[#1A8885] hover:bg-[#14706D] text-white text-xs font-bold whitespace-nowrap shrink-0"
             >
-              Full Demo
+              Live Demo
             </button>
           )}
         </div>
@@ -877,7 +908,7 @@ export default function App() {
       {!isDemoMode && (
         <nav
           aria-label="Primary mobile"
-          className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-[#FFFBF4] border-t-2 border-[#D9C7AE] grid grid-cols-6 pb-[env(safe-area-inset-bottom)]"
+          className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-[#FFFBF4] border-t-2 border-[#D9C7AE] grid grid-cols-7 pb-[env(safe-area-inset-bottom)]"
         >
           <button
             type="button"
@@ -909,8 +940,41 @@ export default function App() {
           <WarCampScreen
             onNavigate={setScreen}
             onStartDemo={handleStartDemo}
+            onStartGuided={() => openGuided('my')}
+            onStartLiveDemo={() => openGuided('demo')}
             lowGraphics={lowGraphics}
             reducedMotion={reducedMotion}
+          />
+        )}
+
+        {screen === 'guided' && (
+          <GuidedScreen
+            mode={guidedMode}
+            playerData={guidedMode === 'demo' ? DEMO_TH5_PLAYER : playerData}
+            onUpdateTownHall={(th) => setPlayerData({ ...playerData, townHall: th })}
+            knowledgeBase={knowledgeBase}
+            report={scoutReport}
+            onReport={(r) => {
+              setScoutReport(r);
+              if (!r) {
+                setActivePlan(null);
+                setTortoiseAttackResult(null);
+                setCouncilMessages([]);
+                setVisibleMessageCount(0);
+              }
+            }}
+            onRunCouncil={(o) => handleRunRealAttackCouncil(o)}
+            isRunning={isRunningCouncil}
+            progress={councilProgress}
+            error={councilError}
+            plan={activePlan}
+            tortoise={tortoiseAttackResult}
+            messages={councilMessages}
+            visibleMessageCount={visibleMessageCount}
+            onOpenWarRoom={() => goNav('warroom')}
+            onOpenLiveRaid={() => goNav('liveraid')}
+            onStartTour={handleStartDemo}
+            onSwitchMode={openGuided}
           />
         )}
 

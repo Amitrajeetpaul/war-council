@@ -1,5 +1,6 @@
 export type ScreenId =
   | 'camp'
+  | 'guided'
   | 'scout'
   | 'confirm'
   | 'warroom'
