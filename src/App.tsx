@@ -118,6 +118,8 @@ export default function App() {
   const [demoSpeed, setDemoSpeed] = useState(1);
   const demoTimerRef = useRef<number | null>(null);
 
+  const [demoMarkerOverride, setDemoMarkerOverride] = useState<BaseMarker[] | null>(null);
+
   const demoBundle = useMemo(() => buildDemoBundle(), []);
   const demoCouncilMessages = useMemo(() => buildDemoCouncilMessages(), []);
 
@@ -172,8 +174,9 @@ export default function App() {
 
   const activeScoutReport = useMemo<ScoutReport | null>(() => {
     if (!isDemoMode || !currentDemoScene) return scoutReport;
-    return demoBundle.createDemoScoutReport(Boolean(currentDemoScene.withScoutError));
-  }, [isDemoMode, currentDemoScene, scoutReport, demoBundle]);
+    const base = demoBundle.createDemoScoutReport(Boolean(currentDemoScene.withScoutError));
+    return demoMarkerOverride ? { ...base, markers: demoMarkerOverride } : base;
+  }, [isDemoMode, currentDemoScene, scoutReport, demoBundle, demoMarkerOverride]);
 
   const activeKnowledgeBase = useMemo<KnowledgeEntry[]>(() => {
     if (isDemoMode) return demoBundle.knowledgeBase;
@@ -263,6 +266,7 @@ export default function App() {
     const clamped = Math.max(0, Math.min(DEMO_SCENES.length - 1, idx));
     const scene = DEMO_SCENES[clamped];
     warAudio.stopSpeech();
+    setDemoMarkerOverride(null);
     setDemoSceneIndex(clamped);
     setScreen(scene.screen);
     if (scene.viewMode) setViewMode(scene.viewMode);
@@ -795,7 +799,9 @@ export default function App() {
           <ConfirmScoutScreen
             scoutReport={activeScoutReport}
             onUpdateMarkers={(markers: BaseMarker[]) => {
-              if (!isDemoMode && scoutReport) {
+              if (isDemoMode) {
+                setDemoMarkerOverride(markers);
+              } else if (scoutReport) {
                 setScoutReport({ ...scoutReport, markers });
               }
             }}

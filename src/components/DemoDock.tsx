@@ -108,6 +108,7 @@ export const DemoDock: React.FC<DemoDockProps> = ({
             <button
               type="button"
               onClick={onPrev}
+              aria-label="Previous scene"
               disabled={sceneIndex === 0}
               className="p-2 rounded-lg bg-[#2B2F52] hover:bg-[#3A406E] text-[#F6EFE4] disabled:opacity-40"
               title="Previous scene"
@@ -127,6 +128,7 @@ export const DemoDock: React.FC<DemoDockProps> = ({
             <button
               type="button"
               onClick={onNext}
+              aria-label="Next scene"
               disabled={sceneIndex >= DEMO_SCENES.length - 1}
               className="p-2 rounded-lg bg-[#2B2F52] hover:bg-[#3A406E] text-[#F6EFE4] disabled:opacity-40"
               title="Next scene (Step-by-Step)"
@@ -162,6 +164,7 @@ export const DemoDock: React.FC<DemoDockProps> = ({
             <button
               type="button"
               onClick={onRestart}
+              aria-label="Restart demo"
               className="p-2 rounded-lg bg-[#2B2F52] hover:bg-[#3A406E] text-[#F6EFE4]"
               title="Restart Demo"
             >

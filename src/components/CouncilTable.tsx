@@ -960,7 +960,7 @@ export const CouncilTable: React.FC<CouncilTableProps> = ({
             className="w-full h-[440px] flex items-center justify-center overflow-hidden relative"
             onPointerMove={handleStagePointerMove}
             onPointerUp={handleStagePointerUp}
-            onPointerLeave={handleStagePointerUp}
+            onPointerCancel={handleStagePointerUp}
           >
             {viewMode === '3d' && !editable && (lowGraphics || !glInfo.ok || contextLost) && (
               <div className="absolute top-2.5 left-3 z-20 px-2.5 py-1 rounded bg-[#1A1C30]/90 text-[#F2B154] text-xs font-semibold">
@@ -971,7 +971,7 @@ export const CouncilTable: React.FC<CouncilTableProps> = ({
             <div
               ref={stageRef}
               onPointerDown={handleStagePointerDown}
-              className={`relative shadow-2xl border-2 border-[#1A8885] rounded-lg overflow-hidden ${
+              className={`relative touch-none select-none shadow-2xl border-2 border-[#1A8885] rounded-lg overflow-hidden ${
                 addMode ? 'cursor-crosshair' : panning ? 'cursor-grabbing' : 'cursor-grab'
               }`}
               style={{
@@ -1145,9 +1145,15 @@ export const CouncilTable: React.FC<CouncilTableProps> = ({
                       onPointerDown={(e) => {
                         e.stopPropagation();
                         onSelectMarker(marker.id);
-                        if (editable) setDraggingMarkerId(marker.id);
+                        if (editable) {
+                          // Keep receiving moves even if the pointer outruns the marker.
+                          try { e.currentTarget.setPointerCapture(e.pointerId); } catch {}
+                          setDraggingMarkerId(marker.id);
+                        }
                       }}
-                      className={`absolute -translate-x-1/2 -translate-y-1/2 group focus:outline-none ${
+                      onPointerUp={handleStagePointerUp}
+                      onPointerCancel={handleStagePointerUp}
+                      className={`touch-none absolute -translate-x-1/2 -translate-y-1/2 group focus:outline-none ${
                         editable ? 'cursor-move' : 'cursor-pointer'
                       }`}
                       style={{
