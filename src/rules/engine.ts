@@ -1,6 +1,6 @@
 import type { AttackGoal, AttackPlan, BaseMarker, PlayerData, PlanUnitItem, RuleCheck, RulesReport } from '../types/warCouncil';
 import { analyzeBase, orderSides, pathsForEntry, parseSides, type BaseAnalysis, type Side } from './analysis.ts';
-import { findSpell, findTroop, normalizeUnitName } from './gameData.ts';
+import { clanCastleCapacity, findSpell, findTroop, maxArmyCapacity, maxSpellCapacity, normalizeUnitName, spellUnlockTH, troopUnlockTH } from './gameData.ts';
 
 export interface RuleContext {
   th: number | null;
@@ -8,6 +8,9 @@ export interface RuleContext {
   markers: BaseMarker[];
   armyCapacity: number | null;
   spellCapacity: number | null;
+  /** What the plan must fit: the player's own capacity, or the game's maximum for their Town Hall. */
+  armyLimit: number | null;
+  spellLimit: number | null;
   analysis: BaseAnalysis;
   goal: AttackGoal;
   /** False when the player has not entered which troops/spells they have: unlock and level rules are then skipped. */
@@ -23,6 +26,8 @@ export function buildContext(player: PlayerData, markers: BaseMarker[], goal: At
     markers,
     armyCapacity: cap(player.armyCapacity),
     spellCapacity: cap(player.spellCapacity),
+    armyLimit: cap(player.armyCapacity) ?? maxArmyCapacity(typeof player.townHall === 'number' ? player.townHall : null),
+    spellLimit: cap(player.spellCapacity) ?? maxSpellCapacity(typeof player.townHall === 'number' ? player.townHall : null),
     analysis: analyzeBase(markers),
     goal,
     hasTroopData: player.troops.some((t) => t.unlocked),
@@ -56,9 +61,13 @@ export function composeBaselinePlan(ctx: RuleContext): Record<string, unknown> {
   const avail = unlockedTroops(ctx.player);
   // No troop data entered: assume only the basic early troops rather than guessing high-level ones.
   const DEFAULT_TROOPS = ['Barbarian', 'Archer', 'Giant', 'Wall Breaker', 'Goblin'];
-  const has = (n: string) => (ctx.hasTroopData ? avail.has(normalizeUnitName(n)) : DEFAULT_TROOPS.includes(n));
+  const has = (n: string) => {
+    if (ctx.hasTroopData) return avail.has(normalizeUnitName(n));
+    const u = troopUnlockTH(n);
+    return ctx.th !== null && u !== null ? u <= ctx.th : DEFAULT_TROOPS.includes(n);
+  };
   const lvl = (n: string) => avail.get(normalizeUnitName(n))?.level ?? null;
-  const B = ctx.armyCapacity ?? 120;
+  const B = ctx.armyCapacity ?? ctx.armyLimit ?? 120;
 
   const useAir = ctx.analysis.antiAirCount === 0 && (has('Balloon') || has('Dragon'));
   const army: PlanUnitItem[] = [];
@@ -111,12 +120,13 @@ export function composeBaselinePlan(ctx: RuleContext): Record<string, unknown> {
   fill('Archer');
 
   const spells: PlanUnitItem[] = [];
-  const sCap = ctx.spellCapacity ?? 2;
+  const sCap = ctx.spellCapacity ?? ctx.spellLimit ?? 2;
   let sUsed = 0;
   const addSpell = (name: string) => {
     const hs = findSpell(name)?.housing ?? 1;
     const sp = unlockedSpells(ctx.player).get(normalizeUnitName(name));
-    if ((sp || (!ctx.hasSpellData && name === 'Healing')) && sUsed + hs <= sCap) {
+    const byTH = !ctx.hasSpellData && ctx.th !== null && (spellUnlockTH(name) ?? 99) <= ctx.th;
+    if ((sp || byTH) && sUsed + hs <= sCap) {
       spells.push({ unit: name.toLowerCase(), name: `${name} Spell`, count: 1, level: sp?.level ?? null });
       sUsed += hs;
     }
@@ -137,11 +147,12 @@ export function composeBaselinePlan(ctx: RuleContext): Record<string, unknown> {
     const [a, b] = [pth.main[0], pth.main[2]];
     return { spell: s.name ?? s.unit, x: +(a[0] + (b[0] - a[0]) * frac).toFixed(2), y: +(a[1] + (b[1] - a[1]) * frac).toFixed(2), t: 20 + i * 15 };
   });
-  const cap = ctx.armyCapacity ? '' : ' (army capacity not entered, assumed 120)';
+  const cap = ctx.armyCapacity ? '' : ctx.armyLimit ? ` (army capacity not entered, using the maximum for Town Hall ${ctx.th}: ${B})` : ' (army capacity not entered, assumed 120)';
+  const castle = clanCastleCapacity(ctx.th);
   return {
     entry: `${side[0].toUpperCase()}${side.slice(1)} side`,
     summary: `${GOAL_TEXT[ctx.goal].split(':')[0]} plan, ${useAir ? 'air' : 'ground'} attack from the ${side}. ${ctx.analysis.summary}${cap}`,
-    clanCastleTroops: useAir ? 'Ask your clan for Dragons or Minions.' : ctx.goal === 'war' ? 'Ask for Giants or Wizards, and lure the defending castle troops out with one Barbarian first.' : 'Ask your clan for Wizards or Giants.',
+    clanCastleTroops: (useAir ? 'Ask your clan for Dragons or Minions.' : ctx.goal === 'war' ? 'Ask for Giants or Wizards, and lure the defending castle troops out with one Barbarian first.' : 'Ask your clan for Wizards or Giants.') + (castle ? ` Your Clan Castle holds up to ${castle} housing space.` : ''),
     army,
     spells,
     westFunnel: pth.westFunnel,
@@ -168,6 +179,10 @@ export function validatePlan(plan: AttackPlan, ctx: RuleContext): RuleCheck[] {
   });
   ok('levels_ok', 'Unit levels do not exceed yours', 'hard', !ctx.hasTroopData || tooHigh.length === 0, !ctx.hasTroopData ? 'No unit levels entered, so not checked.' : tooHigh.length ? `Level too high: ${tooHigh.map(label).join(', ')}` : 'Levels match your village.');
 
+  const th = ctx.th;
+  const tooEarly = th === null ? [] : [...plan.army.filter((u) => (troopUnlockTH(label(u)) ?? 0) > th).map(label), ...plan.spells.filter((u) => (spellUnlockTH(label(u)) ?? 0) > th).map(label)];
+  ok('available_at_th', 'Units and spells exist at your Town Hall', 'hard', tooEarly.length === 0, tooEarly.length ? `Not available at Town Hall ${th}: ${tooEarly.join(', ')}` : th === null ? 'Town Hall not set, so not checked.' : 'All units are available.');
+
   const lockedSp = plan.spells.filter((u) => !spells.has(normalizeUnitName(label(u))));
   ok('spells_unlocked', 'Only spells you have unlocked', 'hard', !ctx.hasSpellData || lockedSp.length === 0, !ctx.hasSpellData ? 'No unlocked spells entered, so not checked.' : lockedSp.length ? `Not unlocked: ${lockedSp.map(label).join(', ')}` : 'All spells are unlocked.');
 
@@ -176,16 +191,16 @@ export function validatePlan(plan: AttackPlan, ctx: RuleContext): RuleCheck[] {
     'army_capacity',
     'Army fits your camps',
     'hard',
-    ctx.armyCapacity === null || hs <= ctx.armyCapacity,
-    ctx.armyCapacity === null ? 'Army capacity not entered, so not checked.' : `${hs} of ${ctx.armyCapacity} housing space used.`
+    ctx.armyLimit === null || hs <= ctx.armyLimit,
+    ctx.armyLimit === null ? 'No capacity known, so not checked.' : `${hs} of ${ctx.armyLimit} housing space used${ctx.armyCapacity === null ? ` (the maximum possible at Town Hall ${ctx.th})` : ''}.`
   );
   const ss = plan.spells.reduce((n, u) => n + spellHousingOf(u), 0);
   ok(
     'spell_capacity',
     'Spells fit your Spell Factory',
     'hard',
-    ctx.spellCapacity === null || ss <= ctx.spellCapacity,
-    ctx.spellCapacity === null ? 'Spell capacity not entered, so not checked.' : `${ss} of ${ctx.spellCapacity} spell space used.`
+    ctx.spellLimit === null || ss <= ctx.spellLimit,
+    ctx.spellLimit === null ? 'No spell capacity known, so not checked.' : `${ss} of ${ctx.spellLimit} spell space used${ctx.spellCapacity === null ? ` (the maximum possible at Town Hall ${ctx.th})` : ''}.`
   );
   ok('army_not_empty', 'Army is not empty', 'hard', hs >= (ctx.armyCapacity ? ctx.armyCapacity * 0.3 : 10), `${hs} housing space of troops.`);
 
@@ -292,6 +307,20 @@ export function repairPlan(input: AttackPlan, ctx: RuleContext): AttackPlan {
   if (keepSp.length !== plan.spells.length) fixes.push('Removed spells you have not unlocked.');
   plan.spells = keepSp;
 
+  // Remove anything that does not exist yet at this Town Hall.
+  if (ctx.th !== null) {
+    const early = plan.army.filter((u) => (troopUnlockTH(label(u)) ?? 0) > ctx.th!);
+    if (early.length) {
+      fixes.push(`Removed units that do not exist at Town Hall ${ctx.th}: ${early.map(label).join(', ')}.`);
+      plan.army = plan.army.filter((u) => !early.includes(u));
+    }
+    const earlySp = plan.spells.filter((u) => (spellUnlockTH(label(u)) ?? 0) > ctx.th!);
+    if (earlySp.length) {
+      fixes.push('Removed spells that do not exist at your Town Hall.');
+      plan.spells = plan.spells.filter((u) => !earlySp.includes(u));
+    }
+  }
+
   // Wall Breakers need a tank.
   const hasTank = () => plan.army.some((u) => findTroop(label(u))?.role === 'tank');
   if (plan.army.some((u) => findTroop(label(u))?.role === 'breaker') && !hasTank()) {
@@ -300,9 +329,9 @@ export function repairPlan(input: AttackPlan, ctx: RuleContext): AttackPlan {
   }
 
   // Capacity: shrink the biggest groups until it fits.
-  if (ctx.armyCapacity !== null) {
+  if (ctx.armyLimit !== null) {
     let guard = 20000;
-    while (totalHousing(plan) > ctx.armyCapacity && guard-- > 0) {
+    while (totalHousing(plan) > ctx.armyLimit && guard-- > 0) {
       const bySize = [...plan.army].sort((a, b) => housingOf(b) - housingOf(a));
       // Shrink the biggest group that can still shrink; if every group is down to 1, drop the biggest.
       const shrinkable = bySize.find((u) => u.count > 1);
@@ -310,11 +339,11 @@ export function repairPlan(input: AttackPlan, ctx: RuleContext): AttackPlan {
       else if (bySize.length > 1) plan.army = plan.army.filter((u) => u !== bySize[0]);
       else break;
     }
-    if (totalHousing(plan) < totalHousing(input)) fixes.push(`Reduced the army to fit your ${ctx.armyCapacity} housing space.`);
+    if (totalHousing(plan) < totalHousing(input)) fixes.push(`Reduced the army to fit ${ctx.armyLimit} housing space.`);
   }
-  if (ctx.spellCapacity !== null) {
+  if (ctx.spellLimit !== null) {
     let guard = 50;
-    while (plan.spells.reduce((n, u) => n + spellHousingOf(u), 0) > ctx.spellCapacity && guard-- > 0) plan.spells.pop();
+    while (plan.spells.reduce((n, u) => n + spellHousingOf(u), 0) > ctx.spellLimit && guard-- > 0) plan.spells.pop();
   }
 
   // Empty army: fall back to the rule-based reference army.

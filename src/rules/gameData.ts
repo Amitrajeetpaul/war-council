@@ -8,6 +8,8 @@
  * Anything that changes by version and by player (army/spell CAPACITY, unit LEVELS) is NOT hard-coded:
  * it comes from the player's own village data.
  */
+import { GAME_DATA } from './gameData.generated.ts';
+
 export type Conf = 'Verified' | 'Estimated';
 export type TroopRole = 'tank' | 'breaker' | 'ranged' | 'melee' | 'loot' | 'air' | 'support' | 'splash';
 export type Prefers = 'defenses' | 'walls' | 'resources' | 'nearest';
@@ -19,6 +21,8 @@ export interface TroopRule {
   prefers: Prefers;
   role: TroopRole;
   conf: Conf;
+  /** Town Hall level where it becomes available (from the game data). */
+  unlockTH?: number | null;
 }
 
 const T = (name: string, housing: number, air: boolean, prefers: Prefers, role: TroopRole, conf: Conf = 'Estimated'): TroopRule => ({ name, housing, air, prefers, role, conf });
@@ -87,3 +91,49 @@ export function findSpell(name: string) {
   return SPELLS.find((s) => norm(s.name) === n);
 }
 export const normalizeUnitName = norm;
+
+// ---------- Real game data (clash-of-clans-data, MIT). Overrides the estimates above. ----------
+const DATA: any = GAME_DATA;
+export const GAME_DATA_SOURCE = DATA.source as { package: string; version: string; license: string; url: string; note: string };
+
+for (const t of TROOPS) {
+  const d = DATA.troops[t.name];
+  if (d) {
+    t.housing = d.housing;
+    t.unlockTH = d.unlockTH;
+    t.conf = 'Verified';
+  }
+}
+for (const sp of SPELLS as Array<{ name: string; housing: number; unlockTH?: number | null }>) {
+  const d = DATA.spells[sp.name];
+  if (d) {
+    sp.housing = d.housing;
+    sp.unlockTH = d.unlockTH;
+  }
+}
+for (const [name, rule] of Object.entries(DEFENSES)) {
+  const d = DATA.defenses[name];
+  if (d) {
+    rule.ground = d.targets !== 'air';
+    rule.air = d.targets !== 'ground';
+    rule.conf = 'Verified';
+  }
+}
+
+const atTH = (table: Record<string, number>, th: number | null): number | null => {
+  if (th === null || th < 1) return null;
+  const v = table[String(Math.min(th, DATA.maxTownHall))];
+  return typeof v === 'number' ? v : null;
+};
+/** The most troop housing space any player can have at this Town Hall. */
+export const maxArmyCapacity = (th: number | null) => atTH(DATA.armyCapacityByTH, th);
+export const maxSpellCapacity = (th: number | null) => atTH(DATA.spellCapacityByTH, th);
+export const clanCastleCapacity = (th: number | null) => atTH(DATA.clanCastleByTH, th);
+/** Town Hall level where a troop/spell becomes available, or null if unknown. */
+export const troopUnlockTH = (name: string): number | null => {
+  const t = findTroop(name);
+  return t?.unlockTH ?? DATA.troops[name]?.unlockTH ?? null;
+};
+export const spellUnlockTH = (name: string): number | null => DATA.spells[name.replace(/ Spell$/i, '')]?.unlockTH ?? null;
+/** How many of a defense exist at a Town Hall (0 if none). */
+export const defenseCountAt = (name: string, th: number): number => DATA.defenses[name]?.countsByTH?.[String(Math.min(th, DATA.maxTownHall))] ?? 0;

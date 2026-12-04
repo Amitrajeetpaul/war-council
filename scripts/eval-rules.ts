@@ -5,7 +5,7 @@
  */
 import type { AttackPlan, BaseMarker, PlayerData } from '../src/types/warCouncil';
 import { normalizeAttackPlanFromApi } from '../src/utils/api.ts';
-import { DEFENSES } from '../src/rules/gameData.ts';
+import { DEFENSES, SPELLS, TROOPS, spellUnlockTH, troopUnlockTH } from '../src/rules/gameData.ts';
 import { buildContext, composeBaselinePlan, repairPlan, validatePlan } from '../src/rules/engine.ts';
 import { parseSides } from '../src/rules/analysis.ts';
 
@@ -27,14 +27,12 @@ function makeBase(th: number): BaseMarker[] {
   return m;
 }
 
-const TROOP_TH: Array<[string, number]> = [['Barbarian', 1], ['Archer', 1], ['Goblin', 2], ['Giant', 2], ['Wall Breaker', 3], ['Balloon', 4], ['Wizard', 5], ['Healer', 6], ['Dragon', 7], ['Hog Rider', 7], ['Minion', 7], ['Valkyrie', 8], ['P.E.K.K.A', 8], ['Golem', 8]];
-const SPELL_TH: Array<[string, number]> = [['Lightning', 5], ['Healing', 6], ['Rage', 7], ['Jump', 9], ['Freeze', 10]];
 function makePlayer(th: number): PlayerData {
   const unit = (name: string) => ({ key: name.toLowerCase(), name, level: int(1, 8), unlocked: true });
   return {
     townHall: th, lastUpdated: '', sourceNote: 'generated',
-    troops: TROOP_TH.filter(([, t]) => th >= t).map(([n]) => unit(n)),
-    spells: SPELL_TH.filter(([, t]) => th >= t).map(([n]) => unit(n)),
+    troops: TROOPS.filter((t) => (troopUnlockTH(t.name) ?? 99) <= th).map((t) => unit(t.name)),
+    spells: SPELLS.filter((sp) => (spellUnlockTH(sp.name) ?? 99) <= th).map((sp) => unit(sp.name)),
     siegeMachines: [], heroes: [], pets: [], equipment: [],
     armyCapacity: rnd() < 0.8 ? int(60, 260) : null,
     spellCapacity: rnd() < 0.8 ? int(2, 8) : null,

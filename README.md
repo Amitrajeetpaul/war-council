@@ -57,6 +57,12 @@ not from hard-coded tables.
 These measure rule compliance on generated bases, not whether a plan would win a real battle. Five real-agent
 cases is a small sample.
 
+### Real game data
+Troop housing space, unlock levels, defense targeting, army/spell/Clan Castle capacity per Town Hall come from the MIT-licensed
+[clash-of-clans-data](https://github.com/chiefpansancolt/clash-of-clans-data) package (v0.19.1), converted by
+`scripts/build-game-data.ts`. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Because of it, the rule engine can reject
+units that don't exist at your Town Hall and cap the army at the real maximum even if you haven't entered your capacity.
+
 ### Learning from results
 Under each plan you can mark it **Worked / Didn't work** and enter the stars you got. Plans that worked are stored
 (in your browser, and synced to your account if you sign in) and shown to the generals as examples the next time you
