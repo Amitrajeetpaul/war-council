@@ -1,15 +1,15 @@
 import React from 'react';
 
-/** Soft painted-kingdom backdrop for every screen except Home. Pale veil keeps dark text readable. */
+/** The painted kingdom, shown clearly behind every screen except Home (which draws its own). */
 export const CanyonBackdrop: React.FC = () => (
   <div aria-hidden className="fixed inset-0 z-0 overflow-hidden pointer-events-none">
     <div
-      className="absolute -inset-4 bg-cover bg-center"
-      style={{ backgroundImage: "url('/assets/environments/kingdom-home.webp')", filter: 'blur(3px) saturate(0.9)' }}
+      className="absolute inset-0 bg-cover bg-center"
+      style={{ backgroundImage: "url('/assets/environments/kingdom-home.webp')" }}
     />
     <div
       className="absolute inset-0"
-      style={{ background: 'linear-gradient(180deg, rgba(248,241,230,0.90) 0%, rgba(248,238,222,0.82) 55%, rgba(244,226,200,0.78) 100%)' }}
+      style={{ background: 'linear-gradient(180deg, rgba(18,22,40,0.28) 0%, rgba(18,22,40,0.08) 45%, rgba(18,22,40,0.32) 100%)' }}
     />
   </div>
 );

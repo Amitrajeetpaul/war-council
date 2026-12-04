@@ -1127,7 +1127,14 @@ export default function App() {
       )}
 
       {/* Main Screen Content */}
-      <main id="main" className="relative z-10 flex-1">
+      <main
+        id="main"
+        className={`relative z-10 flex-1 ${
+          screen === 'camp'
+            ? ''
+            : 'mx-2 sm:mx-4 my-3 rounded-3xl bg-[#FBF6EC]/72 backdrop-blur-xl backdrop-saturate-150 border border-white/60 shadow-[0_12px_44px_rgba(10,14,30,0.30),inset_0_1px_0_rgba(255,255,255,0.7)]'
+        }`}
+      >
         {screen === 'camp' && (
           <WarCampScreen
             onNavigate={setScreen}
@@ -1327,7 +1334,7 @@ export default function App() {
       </main>
 
       {/* Quiet Utility Footer for Mute, Reduced Motion & Low Graphics (2D Fallback) */}
-      <footer className="relative z-10 bg-[#EFE3D0]/90 border-t border-[#D9C7AE] px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs text-[#59473A]">
+      <footer className="relative z-10 bg-[#FBF6EC]/80 backdrop-blur-md border-t border-white/60 px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs text-[#59473A]">
         <div>
           WAR COUNCIL · Advisory Strategy Assistant · Original Canyon Kingdom Edition
         </div>
