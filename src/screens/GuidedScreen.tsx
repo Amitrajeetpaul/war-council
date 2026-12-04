@@ -350,7 +350,7 @@ export const GuidedScreen: React.FC<Props> = (p) => {
                 <div className="ceramic-panel rounded-2xl p-5 space-y-3">
                   <div>
                     <div className="text-xs font-bold uppercase tracking-wide text-[#9D3B27]">Attack from</div>
-                    <div className="font-display text-xl font-extrabold">{p.plan.entry || 'See the map'}</div>
+                    <div className="font-display text-xl font-extrabold">{(p.plan.entry || 'See the map').replace(/\s*\(\s*-?\d*\.?\d+\s*,\s*-?\d*\.?\d+\s*\)/g, '')}</div>
                   </div>
                   <p className="text-sm text-[#1A1C30]">{p.plan.summary}</p>
                   <div>
