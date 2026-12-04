@@ -538,70 +538,16 @@ export default function App() {
         });
       });
 
-      // Stage 2: Porcupine Critic
-      const critique = await runAttackCouncilStage({
-        stage: 'porcupine_critique',
-        scoutReport: { markers: scoutReport.markers },
-        playerData,
-        previousPlan: plan,
-        knowledgeByAgent: { porcupine: kbByAgent.porcupine },
-      });
+      // Stage 2-3: Critic <-> Jackal loop (at most 2 revisions). Porcupine re-reviews every revision.
+      const askPorcupine = (p: AttackPlan) =>
+        runAttackCouncilStage({
+          stage: 'porcupine_critique',
+          scoutReport: { markers: scoutReport.markers },
+          playerData,
+          previousPlan: p,
+          knowledgeByAgent: { porcupine: kbByAgent.porcupine },
+        });
 
-      const { valid: porcCitations } = validateCitations(
-        Array.isArray(critique.citations) ? critique.citations : [],
-        kbByAgent.porcupine
-      );
-
-      const rejectedByPorcupine =
-        String(critique.decision || '').toUpperCase() === 'REJECT';
-
-      plan.riskZones = Array.isArray(critique.riskZones) ? critique.riskZones : [];
-      if (rejectedByPorcupine) {
-        plan.criticReason = (critique.reasons ?? []).join(' ');
-        setPreviousPlan(plan);
-        setShowSandstorm(true);
-        warAudio.playReject();
-        window.setTimeout(() => setShowSandstorm(false), 1600);
-      }
-
-      stream.push({
-        id: `msg-porcupine-${Date.now()}`,
-        agentId: 'porcupine',
-        stage: 'critique',
-        text: String(critique.text || 'Reviewed plan for trap risks and drift.'),
-        reasoningSummary: String(critique.reasoningSummary || ''),
-        contribution: rejectedByPorcupine
-          ? `Rejected plan: ${plan.criticReason}`
-          : 'Approved funnel and risk profile.',
-        citations: porcCitations,
-        statusAfter: rejectedByPorcupine ? 'Objects' : 'Agrees',
-        focusMarkerId: scoutReport.markers[0]?.id,
-        timestamp: new Date().toISOString(),
-      });
-
-      // The accused general answers the Critic (concede or defend) BEFORE Jackal revises.
-      let defenseNote = '';
-      const accused = String(critique.responsibleAgent || '').toLowerCase();
-      if (rejectedByPorcupine && (debaters as readonly string[]).includes(accused)) {
-        try {
-          setCouncilProgress(`${accused[0].toUpperCase()}${accused.slice(1)} answers the Critic...`);
-          const d = await runCouncilAgent({
-            agentId: accused,
-            task: 'defend',
-            scoutReport: scoutPayload,
-            playerData,
-            knowledge: kbByAgent[accused as 'fox' | 'owl' | 'lion'],
-            critique: { reasons: critique.reasons, text: critique.text },
-            transcript: { plan: plan.summary },
-          });
-          stream.push(toMessage(d, 'disagreement', 9));
-          defenseNote = ` ${accused.toUpperCase()} replied: ${d.text} (${d.proposal})`;
-        } catch {
-          /* the revision still proceeds without the reply */
-        }
-      }
-
-      // Deterministic Tortoise Pre-check before Revision / Callouts
       let tCheck = runTortoiseAttackChecks({
         plan,
         player: playerData,
@@ -609,49 +555,139 @@ export default function App() {
         village: villageData,
         isDemoMode: false,
       });
+      let revisions = 0;
+      let everRejected = false;
 
-      // Stage 3: Revision + Falcon Callouts (runs whenever rejected or Tortoise failed, AND prepares Falcon callouts)
-      const stage3 = await runAttackCouncilStage({
-        stage: 'revise_and_callouts',
-        scoutReport: { markers: scoutReport.markers },
-        playerData,
-        previousPlan: plan,
-        critiqueReason: rejectedByPorcupine ? `${plan.criticReason}${defenseNote}` : '',
-        tortoiseFeedback: tCheck.verdict !== 'APPROVED' ? tCheck.summary : '',
-        knowledgeByAgent: { jackal: kbByAgent.jackal, falcon: kbByAgent.falcon },
-      });
+      for (;;) {
+        setCouncilProgress(
+          revisions === 0 ? 'Porcupine tears into the plan...' : `Porcupine re-reviews revision ${revisions}...`
+        );
+        const critique = await askPorcupine(plan);
+        const { valid: porcCitations } = validateCitations(
+          Array.isArray(critique.citations) ? critique.citations : [],
+          kbByAgent.porcupine
+        );
+        const rejectedByPorcupine = String(critique.decision || '').toUpperCase() === 'REJECT';
+        plan.riskZones = Array.isArray(critique.riskZones) ? critique.riskZones : [];
+        if (rejectedByPorcupine) {
+          everRejected = true;
+          plan.criticReason = (critique.reasons ?? []).join(' ');
+          setPreviousPlan(plan);
+          setShowSandstorm(true);
+          warAudio.playReject();
+          window.setTimeout(() => setShowSandstorm(false), 1600);
+        }
 
-      const revised = normalizeAttackPlanFromApi(
-        stage3.revisedPlan ?? plan,
-        `plan-v2-${Date.now()}`,
-        rejectedByPorcupine ? 'Revised Battle Plan' : 'Final Battle Plan'
-      );
-      revised.riskZones = plan.riskZones;
-      revised.callouts = Array.isArray(stage3.callouts) ? stage3.callouts : [];
-      if (stage3.emergencies) {
-        revised.emergencies = {
-          'Funnel Failed': stage3.emergencies.funnelFailed || revised.emergencies['Funnel Failed'],
-          'Hero in Danger': stage3.emergencies.heroInDanger || revised.emergencies['Hero in Danger'],
-          'Troops Drifting':
-            stage3.emergencies.troopsDrifting || revised.emergencies['Troops Drifting'],
-          'Time Running Low':
-            stage3.emergencies.timeRunningLow || revised.emergencies['Time Running Low'],
-        };
+        stream.push({
+          id: `msg-porcupine-${revisions}-${Date.now()}`,
+          agentId: 'porcupine',
+          stage: 'critique',
+          text: String(critique.text || 'Reviewed plan for trap risks and drift.'),
+          reasoningSummary: String(critique.reasoningSummary || ''),
+          contribution: rejectedByPorcupine
+            ? `Rejected plan: ${plan.criticReason}`
+            : 'Approved funnel and risk profile.',
+          citations: porcCitations,
+          statusAfter: rejectedByPorcupine ? 'Objects' : 'Agrees',
+          focusMarkerId: scoutReport.markers[0]?.id,
+          timestamp: new Date().toISOString(),
+        });
+        setCouncilMessages([...stream]);
+
+        tCheck = runTortoiseAttackChecks({
+          plan,
+          player: playerData,
+          knowledgeBase,
+          village: villageData,
+          isDemoMode: false,
+        });
+
+        // Done when the Critic is satisfied and the code checks pass, or revisions run out.
+        if ((!rejectedByPorcupine && tCheck.verdict === 'APPROVED') || revisions >= 2) break;
+
+        // The accused general answers the Critic (concede or defend) BEFORE Jackal revises.
+        let defenseNote = '';
+        const accused = String(critique.responsibleAgent || '').toLowerCase();
+        if (rejectedByPorcupine && (debaters as readonly string[]).includes(accused)) {
+          try {
+            setCouncilProgress(`${accused[0].toUpperCase()}${accused.slice(1)} answers the Critic...`);
+            const d = await runCouncilAgent({
+              agentId: accused,
+              task: 'defend',
+              scoutReport: scoutPayload,
+              playerData,
+              knowledge: kbByAgent[accused as 'fox' | 'owl' | 'lion'],
+              critique: { reasons: critique.reasons, text: critique.text },
+              transcript: { plan: plan.summary },
+            });
+            stream.push(toMessage(d, 'disagreement', 9 + revisions));
+            defenseNote = ` ${accused.toUpperCase()} replied: ${d.text} (${d.proposal})`;
+          } catch {
+            /* the revision still proceeds without the reply */
+          }
+        }
+
+        setCouncilProgress('Jackal revises the plan...');
+        const rev = await runAttackCouncilStage({
+          stage: 'revise_and_callouts',
+          reviseOnly: true,
+          scoutReport: { markers: scoutReport.markers },
+          playerData,
+          previousPlan: plan,
+          critiqueReason: rejectedByPorcupine ? `${plan.criticReason}${defenseNote}` : '',
+          tortoiseFeedback: tCheck.verdict !== 'APPROVED' ? tCheck.summary : '',
+          knowledgeByAgent: { jackal: kbByAgent.jackal },
+        });
+        revisions += 1;
+        const revised = normalizeAttackPlanFromApi(
+          rev.revisedPlan ?? plan,
+          `plan-v${revisions + 1}-${Date.now()}`,
+          'Revised Battle Plan'
+        );
+        revised.riskZones = plan.riskZones;
+        plan = revised;
+        stream.push({
+          id: `msg-rev-${revisions}-${Date.now()}`,
+          agentId: 'jackal',
+          stage: 'revision',
+          text: String(rev.jackalMessage || 'Revised the plan to answer the Critic.'),
+          reasoningSummary: String(rev.jackalReasoning || ''),
+          contribution: `Delivered revision ${revisions}.`,
+          citations: validateCitations(rev.citations ?? [], allProvidedKb).valid,
+          statusAfter: 'Agrees',
+          timestamp: new Date().toISOString(),
+        });
+        setCouncilMessages([...stream]);
       }
+      if (!everRejected) plan.label = 'Final Battle Plan';
 
-      plan = revised;
-
-      stream.push({
-        id: `msg-rev-${Date.now()}`,
-        agentId: 'jackal',
-        stage: 'revision',
-        text: String(stage3.jackalMessage || 'Finalized plan with clean funnel and timings.'),
-        reasoningSummary: String(stage3.jackalReasoning || ''),
-        contribution: 'Delivered final battle plan.',
-        citations: validateCitations(stage3.citations ?? [], allProvidedKb).valid,
-        statusAfter: 'Agrees',
-        timestamp: new Date().toISOString(),
-      });
+      // FALCON: a separate agent that only reads the final plan and prepares the raid script.
+      setCouncilProgress('Falcon prepares the live raid callouts...');
+      let falconMsg = 'Timed callouts and emergency backups are armed for Live Raid.';
+      let falconWhy = '';
+      try {
+        const f = await runAttackCouncilStage({
+          stage: 'falcon_callouts',
+          scoutReport: { markers: scoutReport.markers },
+          playerData,
+          previousPlan: plan,
+          knowledgeByAgent: { falcon: kbByAgent.falcon },
+        });
+        plan.callouts = Array.isArray(f.callouts) ? f.callouts : [];
+        if (f.emergencies) {
+          plan.emergencies = {
+            'Funnel Failed': f.emergencies.funnelFailed || plan.emergencies['Funnel Failed'],
+            'Hero in Danger': f.emergencies.heroInDanger || plan.emergencies['Hero in Danger'],
+            'Troops Drifting': f.emergencies.troopsDrifting || plan.emergencies['Troops Drifting'],
+            'Time Running Low': f.emergencies.timeRunningLow || plan.emergencies['Time Running Low'],
+          };
+        }
+        falconMsg = String(f.falconMessage || falconMsg);
+        falconWhy = String(f.reasoningSummary || '');
+      } catch (e) {
+        falconMsg = 'I could not prepare callouts this time; use the plan steps and retry.';
+        falconWhy = e instanceof Error ? e.message : 'Falcon call failed.';
+      }
 
       // Final Deterministic Tortoise Verification (cannot override failed checks)
       tCheck = runTortoiseAttackChecks({
@@ -680,10 +716,9 @@ export default function App() {
         id: `msg-falcon-${Date.now()}`,
         agentId: 'falcon',
         stage: 'callouts',
-        text: String(
-          stage3.falconMessage || 'Timed callouts and emergency backups are armed for Live Raid.'
-        ),
-        reasoningSummary: `Prepared ${plan.callouts.length} timed raid callouts and 4 instant emergency responses.`,
+        text: falconMsg,
+        reasoningSummary:
+          falconWhy || `Prepared ${plan.callouts.length} timed raid callouts and 4 instant emergency responses.`,
         contribution: 'Armed Blueprint Replay and Live Raid voice script.',
         citations: [],
         statusAfter: 'Agrees',

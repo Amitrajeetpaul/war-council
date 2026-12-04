@@ -262,6 +262,7 @@ export async function startServer() {
         critiqueReason,
         tortoiseFeedback,
         debate,
+        reviseOnly,
       } = req.body ?? {};
 
       if (!scoutReport || !playerData) {
@@ -466,9 +467,11 @@ export async function startServer() {
 
       if (stage === 'revise_and_callouts') {
         const prompt = [
-          'Run the Attack Council revision & Falcon callout preparation in ONE structured response:',
-          '1. JACKAL & FOX: Revise the plan to fix Porcupine\'s critique and/or Tortoise\'s failed code checks. Strictly match playerData unit levels and capacities.',
-          '2. FALCON (Raid Caller): Turn the revised plan into 4–6 short timed callouts (t in seconds, say <= 8 words) and 4 concise emergency responses for: "Funnel Failed", "Hero in Danger", "Troops Drifting", "Time Running Low".',
+          reviseOnly
+            ? 'You are JACKAL. Revise the plan to fix the Critic\'s rejection (including the accused general\'s reply, if any) and/or Tortoise\'s failed code checks. Strictly match playerData unit levels and capacities. Return ONLY jackalMessage, jackalReasoning, revisedPlan and citations (set falconMessage to an empty string; callouts and emergencies are produced later by a separate agent).'
+            : 'Run the Attack Council revision & Falcon callout preparation in ONE structured response:',
+          reviseOnly ? '' : '1. JACKAL & FOX: Revise the plan to fix Porcupine\'s critique and/or Tortoise\'s failed code checks. Strictly match playerData unit levels and capacities.',
+          reviseOnly ? '' : '2. FALCON (Raid Caller): Turn the revised plan into 4–6 short timed callouts (t in seconds, say <= 8 words) and 4 concise emergency responses for: "Funnel Failed", "Hero in Danger", "Troops Drifting", "Time Running Low".',
           wrapUntrustedData('previousPlan', previousPlan),
           wrapUntrustedData('critiqueReason', critiqueReason ?? ''),
           wrapUntrustedData('tortoiseFeedback', tortoiseFeedback ?? ''),
@@ -570,11 +573,58 @@ export async function startServer() {
                   required: ['funnelFailed', 'heroInDanger', 'troopsDrifting', 'timeRunningLow'],
                 },
               },
-              required: ['jackalMessage', 'falconMessage', 'revisedPlan', 'callouts', 'emergencies'],
+              required: reviseOnly
+                ? ['jackalMessage', 'revisedPlan']
+                : ['jackalMessage', 'falconMessage', 'revisedPlan', 'callouts', 'emergencies'],
             },
           },
         });
 
+        return res.json(JSON.parse((response.text ?? '{}').trim()));
+      }
+
+      if (stage === 'falcon_callouts') {
+        const prompt = [
+          'You are FALCON, the Raid Caller. Work ONLY from the final approved plan below; do not change the plan.',
+          'Produce 4-6 short timed callouts (t in seconds, say <= 8 words, in order) and 4 concise emergency responses for: "Funnel Failed", "Hero in Danger", "Troops Drifting", "Time Running Low". Advice only; never automate the game.',
+          wrapUntrustedData('finalPlan', previousPlan),
+          wrapUntrustedData('playerData', playerData),
+          wrapUntrustedData('falconKnowledge', knowledgeByAgent?.falcon ?? []),
+        ].join('\n\n');
+        const response = await generate(ai, {
+          contents: prompt,
+          config: {
+            systemInstruction: DATA_SAFETY_DIRECTIVE,
+            responseMimeType: 'application/json',
+            responseSchema: {
+              type: Type.OBJECT,
+              properties: {
+                falconMessage: { type: Type.STRING },
+                reasoningSummary: { type: Type.STRING },
+                citations: { type: Type.ARRAY, items: { type: Type.STRING } },
+                callouts: {
+                  type: Type.ARRAY,
+                  items: {
+                    type: Type.OBJECT,
+                    properties: { t: { type: Type.NUMBER }, say: { type: Type.STRING } },
+                    required: ['t', 'say'],
+                  },
+                },
+                emergencies: {
+                  type: Type.OBJECT,
+                  properties: {
+                    funnelFailed: { type: Type.STRING },
+                    heroInDanger: { type: Type.STRING },
+                    troopsDrifting: { type: Type.STRING },
+                    timeRunningLow: { type: Type.STRING },
+                  },
+                  required: ['funnelFailed', 'heroInDanger', 'troopsDrifting', 'timeRunningLow'],
+                },
+              },
+              required: ['falconMessage', 'callouts', 'emergencies'],
+            },
+          },
+        });
         return res.json(JSON.parse((response.text ?? '{}').trim()));
       }
 
