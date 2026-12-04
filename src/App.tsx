@@ -31,6 +31,7 @@ import type {
   VillageCodeMap,
   VillageData,
   VillageScheduleItem,
+  RulesReport,
 } from './types/warCouncil';
 import {
   loadKnowledgeBase,
@@ -56,6 +57,7 @@ import {
 import { runTortoiseAttackChecks } from './utils/tortoiseChecks';
 import { normalizeAttackPlanFromApi, runAttackCouncilStage, runCouncilAgent, streamAdkCouncil, type AgentTurn } from './utils/api';
 import { warAudio } from './utils/audio';
+import { buildContext, repairPlan } from './rules/engine';
 import { fileToCompressedDataUrl } from './utils/image';
 
 const INITIAL_LAYERS: TableLayerState = {
@@ -440,6 +442,7 @@ export default function App() {
           let lastRejectReason = '';
           let planRaw: Record<string, unknown> = {};
           let falconData: Record<string, any> = {};
+          let serverRules: Record<string, any> | null = null;
           const push = (agentId: AgentId, stage: CouncilMessage['stage'], d: Record<string, any>, contribution?: string) => {
             const cites = validateCitations(Array.isArray(d.citations) ? d.citations : [], allProvidedKb);
             stream.push({
@@ -499,6 +502,7 @@ export default function App() {
               } else if (e.type === 'done') {
                 planRaw = e.plan ?? {};
                 falconData = e.falcon ?? falconData;
+                serverRules = e.rules ?? null;
               }
             }
           );
@@ -520,6 +524,7 @@ export default function App() {
               'Time Running Low': em.timeRunningLow || plan.emergencies['Time Running Low'],
             };
           }
+          (plan as any)._serverRules = serverRules;
           falconMsg = String(falconData.text || falconMsg);
           falconWhy = String(falconData.reasoningSummary || '');
           adkDone = true;
@@ -810,6 +815,15 @@ export default function App() {
         falconWhy = e instanceof Error ? e.message : 'Falcon call failed.';
       }
 
+      }
+
+      // Rule engine: check the plan against the game rules and correct anything that breaks them.
+      const serverRules = (plan as any)._serverRules as RulesReport | null | undefined;
+      delete (plan as any)._serverRules;
+      plan = repairPlan(plan, buildContext(playerData, scoutReport.markers));
+      if (serverRules && plan.rules) {
+        // Keep what the server-side engine corrected before Falcon wrote the callouts.
+        plan.rules = { ...plan.rules, fixes: [...serverRules.fixes, ...plan.rules.fixes], rawFailed: serverRules.rawFailed, rawTotal: serverRules.rawTotal };
       }
 
       // Final Deterministic Tortoise Verification (cannot override failed checks)
@@ -1161,6 +1175,7 @@ export default function App() {
             mode={guidedMode}
             playerData={guidedMode === 'demo' ? DEMO_TH5_PLAYER : playerData}
             onUpdateTownHall={(th) => setPlayerData({ ...playerData, townHall: th })}
+            onUpdatePlayer={(patch) => setPlayerData({ ...playerData, ...patch })}
             knowledgeBase={knowledgeBase}
             report={scoutReport}
             onReport={(r) => {

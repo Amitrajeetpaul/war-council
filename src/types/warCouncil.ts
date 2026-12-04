@@ -83,6 +83,9 @@ export interface PlayerHeroEntry {
 export interface PlayerData {
   playerTag?: string;
   playerName?: string;
+  /** Read from the player's Army Camps / Spell Factory in game. Used by the rule engine. */
+  armyCapacity?: number | null;
+  spellCapacity?: number | null;
   townHall: number | 'demo' | null;
   lastUpdated: string;
   sourceNote: string;
@@ -232,6 +235,26 @@ export interface AttackPlan {
   };
   criticReason?: string;
   reviewerCatch?: string;
+  /** Result of the deterministic rule engine (checks and auto-corrections). */
+  rules?: RulesReport;
+}
+
+export interface RuleCheck {
+  id: string;
+  label: string;
+  severity: 'hard' | 'soft';
+  passed: boolean;
+  detail: string;
+}
+
+export interface RulesReport {
+  checks: RuleCheck[];
+  passed: number;
+  total: number;
+  fixes: string[];
+  /** Checks that failed on the plan BEFORE the engine corrected it. */
+  rawFailed: number;
+  rawTotal: number;
 }
 
 export interface CouncilMessage {

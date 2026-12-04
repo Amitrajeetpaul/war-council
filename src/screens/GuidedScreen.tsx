@@ -45,6 +45,7 @@ interface Props {
   mode: 'my' | 'demo';
   playerData: PlayerData;
   onUpdateTownHall?: (th: number | null) => void;
+  onUpdatePlayer?: (patch: Partial<PlayerData>) => void;
   knowledgeBase: KnowledgeEntry[];
   report: ScoutReport | null;
   onReport: (r: ScoutReport | null) => void;
@@ -71,6 +72,44 @@ const ActionBar: React.FC<{ children: React.ReactNode }> = ({ children }) => (
     {children}
   </div>
 );
+
+/** What the deterministic rule engine checked on this plan, and anything it corrected. */
+const RulesPanel: React.FC<{ plan: AttackPlan }> = ({ plan }) => {
+  const [open, setOpen] = useState(false);
+  const r = plan.rules;
+  if (!r) return null;
+  const all = r.passed === r.total;
+  return (
+    <div className={`border-2 rounded-xl p-3 text-sm ${all ? 'bg-[#1A8885]/10 border-[#1A8885]/40' : 'bg-[#F2B154]/20 border-[#F2B154]'}`}>
+      <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="w-full flex items-center justify-between gap-2 text-left font-semibold">
+        <span className="flex items-center gap-2">
+          <ShieldCheck className="w-5 h-5 shrink-0" />
+          Rule engine: {r.passed} of {r.total} checks passed
+          {r.fixes.length > 0 && <span className="text-xs font-bold text-[#7A4A06]">· {r.fixes.length} auto-corrected</span>}
+        </span>
+        <ChevronDown className={`w-4 h-4 transition-transform ${open ? 'rotate-180' : ''}`} />
+      </button>
+      {open && (
+        <div className="mt-2 space-y-2">
+          {r.fixes.length > 0 && (
+            <div>
+              <div className="text-xs font-bold uppercase tracking-wide text-[#7A4A06]">Corrected for you</div>
+              <ul className="list-disc ml-5 text-[#59473A]">{r.fixes.map((f, i) => <li key={i}>{f}</li>)}</ul>
+            </div>
+          )}
+          <ul className="space-y-0.5">
+            {r.checks.map((c) => (
+              <li key={c.id} className="flex gap-2">
+                <span className={c.passed ? 'text-[#1A8885]' : 'text-[#B93829]'} aria-hidden>{c.passed ? '✓' : '✗'}</span>
+                <span><b>{c.label}.</b> <span className="text-[#59473A]">{c.detail}</span></span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
+  );
+};
 
 const STEP_LABELS = ['Show the base', 'Check what we found', 'Get your plan'];
 
@@ -317,6 +356,31 @@ export const GuidedScreen: React.FC<Props> = (p) => {
                 </span>
               </label>
             )}
+            {p.mode === 'my' && (
+              <div className="grid grid-cols-2 gap-3">
+                <label className="block text-sm font-semibold">
+                  Army capacity
+                  <input
+                    type="number" min={1} max={500} placeholder="e.g. 150"
+                    value={typeof player.armyCapacity === 'number' ? player.armyCapacity : ''}
+                    onChange={(e) => p.onUpdatePlayer?.({ armyCapacity: e.target.value ? Number(e.target.value) : null })}
+                    className="mt-1 w-full rounded-xl border-2 border-[#D9C7AE] bg-white px-3 py-2"
+                  />
+                </label>
+                <label className="block text-sm font-semibold">
+                  Spell capacity
+                  <input
+                    type="number" min={1} max={20} placeholder="e.g. 4"
+                    value={typeof player.spellCapacity === 'number' ? player.spellCapacity : ''}
+                    onChange={(e) => p.onUpdatePlayer?.({ spellCapacity: e.target.value ? Number(e.target.value) : null })}
+                    className="mt-1 w-full rounded-xl border-2 border-[#D9C7AE] bg-white px-3 py-2"
+                  />
+                </label>
+                <p className="col-span-2 text-xs font-normal text-[#59473A] -mt-1">
+                  Optional. Read them from your Army Camps and Spell Factory so the rules can check the plan fits.
+                </p>
+              </div>
+            )}
             <ActionBar>
             <button
               type="button" onClick={scan} disabled={!image || scanning}
@@ -424,6 +488,7 @@ export const GuidedScreen: React.FC<Props> = (p) => {
                 {verdictUi && (
                   <div className={`border-2 rounded-xl p-3 text-sm font-semibold flex gap-2 ${verdictUi.cls}`}>{verdictUi.icon}<span>{verdictUi.text}</span></div>
                 )}
+                <RulesPanel plan={p.plan} />
                 <div className="ceramic-panel rounded-2xl p-5 space-y-3">
                   <div>
                     <div className="text-xs font-bold uppercase tracking-wide text-[#9D3B27]">Attack from</div>
