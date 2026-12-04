@@ -41,7 +41,11 @@ function safeWrite<T>(key: string, value: T) {
 export function loadKnowledgeBase(): KnowledgeEntry[] {
   const stored = safeRead<KnowledgeEntry[]>(KEYS.kb, STARTER_KNOWLEDGE_BASE);
   // Guarantee demoOnly entries never leak into persisted real KB
-  return stored.filter((e) => !e.demoOnly);
+  const real = stored.filter((e) => !e.demoOnly);
+  // Add any starter entries introduced after the user's library was first saved.
+  const have = new Set(real.map((e) => e.id));
+  const missing = STARTER_KNOWLEDGE_BASE.filter((e) => !have.has(e.id) && !e.demoOnly);
+  return missing.length ? [...real, ...missing] : real;
 }
 
 export function saveKnowledgeBase(entries: KnowledgeEntry[]) {

@@ -147,6 +147,13 @@ export type MarkerType =
   | 'X-Bow'
   | 'Clan Castle range'
   | 'Air Sweeper'
+  | 'Cannon'
+  | 'Mortar'
+  | 'Archer Tower'
+  | 'Wizard Tower'
+  | 'Bomb Tower'
+  | 'Hidden Tesla'
+  | 'Storage'
   | 'Trap Risk Zone'
   | 'Other Defence';
 

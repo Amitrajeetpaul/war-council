@@ -89,7 +89,8 @@ export async function startServer() {
       const ai = getGeminiClient();
       const prompt = [
         'You are HAWK, the War Council Scout. Analyze the attached strategy base screenshot.',
-        'Detect visible Scattershots, Inferno Towers, Air Defenses, Eagle Artillery, Town Hall, Monolith, X-Bows, and estimated Clan Castle trigger centre.',
+        'Detect every visible defence and key building and label each with the closest matching type from this list: Town Hall, Scattershot, Inferno Tower, Air Defense, Eagle Artillery, Monolith, X-Bow, Air Sweeper, Cannon, Mortar, Archer Tower, Wizard Tower, Bomb Tower, Hidden Tesla, Storage, Clan Castle range, Other Defence.',
+        'This may be a low-level (early Town Hall 3-8) base: if you see Cannons, Mortars, Archer Towers, Wizard Towers or Air Defenses, mark each one individually. Mark Gold/Elixir/Dark Elixir Storages as Storage. Estimate the Clan Castle trigger centre. Do not invent defences that are not visible.',
         'Return normalized x and y coordinates between 0.0 and 1.0 (0,0 = top-left; 1,1 = bottom-right).',
         'Mark visible buildings with confidence "Estimated" and uncertain spots as "Unsure" (never "Verified" before user confirmation).',
         'List weak sides and unclear areas (e.g., hidden trap pockets you cannot see).',

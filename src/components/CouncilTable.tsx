@@ -41,6 +41,13 @@ const MARKER_TYPES: MarkerType[] = [
   'Monolith',
   'X-Bow',
   'Air Sweeper',
+  'Cannon',
+  'Mortar',
+  'Archer Tower',
+  'Wizard Tower',
+  'Bomb Tower',
+  'Hidden Tesla',
+  'Storage',
   'Trap Risk Zone',
   'Other Defence',
 ];
@@ -54,6 +61,13 @@ function getMarkerColor(type: string): string {
   if (lower.includes('town hall')) return '#D97706';
   if (lower.includes('eagle') || lower.includes('monolith')) return '#5B4B9E';
   if (lower.includes('trap')) return '#B93829';
+  if (lower.includes('cannon')) return '#6B7280';
+  if (lower.includes('mortar')) return '#7C3AED';
+  if (lower.includes('archer')) return '#BE185D';
+  if (lower.includes('wizard')) return '#2563EB';
+  if (lower.includes('bomb')) return '#B45309';
+  if (lower.includes('tesla')) return '#0E7490';
+  if (lower.includes('storage')) return '#CA8A04';
   return '#374151';
 }
 
@@ -64,6 +78,9 @@ function getMarkerRangeRadius(type: string): number {
   if (lower.includes('air defense')) return 1.25;
   if (lower.includes('inferno')) return 1.1;
   if (lower.includes('eagle')) return 2.2;
+  if (lower.includes('mortar')) return 1.3;
+  if (lower.includes('archer')) return 1.15;
+  if (lower.includes('cannon') || lower.includes('wizard')) return 0.9;
   return 0.95;
 }
 

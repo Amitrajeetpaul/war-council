@@ -358,4 +358,366 @@ export const STARTER_KNOWLEDGE_BASE: KnowledgeEntry[] = [
     lastChecked: '',
     status: 'Unconfirmed',
   },
+  {
+    "id": "def-cannon-early",
+    "category": "defences",
+    "name": "Cannon",
+    "aliases": [],
+    "tags": [
+      "ground-only",
+      "single-target",
+      "early"
+    ],
+    "facts": {
+      "targetType": "ground only",
+      "cannotHit": "air troops",
+      "level": null,
+      "hitpoints": null,
+      "damagePerSecond": null
+    },
+    "appliesTo": "Early Town Halls (about TH3-TH8)",
+    "source": "General game knowledge \u2014 verify on the in-game info screen",
+    "gameVersion": "",
+    "lastChecked": "",
+    "status": "Unconfirmed"
+  },
+  {
+    "id": "def-mortar-early",
+    "category": "defences",
+    "name": "Mortar",
+    "aliases": [],
+    "tags": [
+      "ground-only",
+      "splash",
+      "early"
+    ],
+    "facts": {
+      "targetType": "ground only",
+      "damageType": "area splash",
+      "weakness": "has a minimum range; troops right next to it are not hit",
+      "level": null,
+      "damagePerSecond": null
+    },
+    "appliesTo": "Early Town Halls (about TH3-TH8)",
+    "source": "General game knowledge \u2014 verify on the in-game info screen",
+    "gameVersion": "",
+    "lastChecked": "",
+    "status": "Unconfirmed"
+  },
+  {
+    "id": "def-archer-tower-early",
+    "category": "defences",
+    "name": "Archer Tower",
+    "aliases": [],
+    "tags": [
+      "ground-and-air",
+      "long-range",
+      "early"
+    ],
+    "facts": {
+      "targetType": "ground and air",
+      "range": "long",
+      "level": null,
+      "damagePerSecond": null
+    },
+    "appliesTo": "Early Town Halls (about TH3-TH8)",
+    "source": "General game knowledge \u2014 verify on the in-game info screen",
+    "gameVersion": "",
+    "lastChecked": "",
+    "status": "Unconfirmed"
+  },
+  {
+    "id": "def-wizard-tower-early",
+    "category": "defences",
+    "name": "Wizard Tower",
+    "aliases": [],
+    "tags": [
+      "ground-and-air",
+      "splash",
+      "early"
+    ],
+    "facts": {
+      "targetType": "ground and air",
+      "damageType": "area splash",
+      "dangerousTo": "clumped Barbarians, Archers and Goblins",
+      "level": null
+    },
+    "appliesTo": "Early Town Halls (about TH3-TH8)",
+    "source": "General game knowledge \u2014 verify on the in-game info screen",
+    "gameVersion": "",
+    "lastChecked": "",
+    "status": "Unconfirmed"
+  },
+  {
+    "id": "def-air-defense-early",
+    "category": "defences",
+    "name": "Air Defense",
+    "aliases": [],
+    "tags": [
+      "air-only",
+      "early"
+    ],
+    "facts": {
+      "targetType": "air only",
+      "cannotHit": "ground troops",
+      "dangerousTo": "Balloons and Dragons",
+      "level": null
+    },
+    "appliesTo": "Early Town Halls (about TH3-TH8)",
+    "source": "General game knowledge \u2014 verify on the in-game info screen",
+    "gameVersion": "",
+    "lastChecked": "",
+    "status": "Unconfirmed"
+  },
+  {
+    "id": "def-hidden-tesla-early",
+    "category": "defences",
+    "name": "Hidden Tesla",
+    "aliases": [],
+    "tags": [
+      "hidden",
+      "ground-and-air",
+      "early"
+    ],
+    "facts": {
+      "ruleNote": "Stays hidden until troops come in range; treat unseen pockets as Unsure.",
+      "level": null
+    },
+    "appliesTo": "Early Town Halls (about TH3-TH8)",
+    "source": "General game knowledge \u2014 verify on the in-game info screen",
+    "gameVersion": "",
+    "lastChecked": "",
+    "status": "Unconfirmed"
+  },
+  {
+    "id": "def-bomb-tower-early",
+    "category": "defences",
+    "name": "Bomb Tower",
+    "aliases": [],
+    "tags": [
+      "ground-only",
+      "splash",
+      "death-damage",
+      "early"
+    ],
+    "facts": {
+      "ruleNote": "Explodes with damage when destroyed; keep weak troops back after it falls.",
+      "level": null
+    },
+    "appliesTo": "Early Town Halls (about TH3-TH8)",
+    "source": "General game knowledge \u2014 verify on the in-game info screen",
+    "gameVersion": "",
+    "lastChecked": "",
+    "status": "Unconfirmed"
+  },
+  {
+    "id": "buildings-storages-early",
+    "category": "buildings",
+    "name": "Gold, Elixir and Dark Elixir Storages",
+    "aliases": [],
+    "tags": [
+      "loot",
+      "storage",
+      "early"
+    ],
+    "facts": {
+      "advice": "Storages hold most lootable resources; Goblins prefer resource buildings.",
+      "ruleNote": "Storage-heavy sides are common loot targets; confirm in-game."
+    },
+    "appliesTo": "Early Town Halls (about TH3-TH8)",
+    "source": "General game knowledge \u2014 verify on the in-game info screen",
+    "gameVersion": "",
+    "lastChecked": "",
+    "status": "Unconfirmed"
+  },
+  {
+    "id": "troop-giant-early",
+    "category": "troops",
+    "name": "Giant",
+    "aliases": [],
+    "tags": [
+      "ground",
+      "tank",
+      "early"
+    ],
+    "facts": {
+      "preferredTarget": "defences",
+      "housingSpace": null,
+      "level": null,
+      "ruleNote": "Soaks defence fire while other troops follow."
+    },
+    "appliesTo": "Early Town Halls (about TH3-TH8)",
+    "source": "General game knowledge \u2014 verify on the in-game info screen",
+    "gameVersion": "",
+    "lastChecked": "",
+    "status": "Unconfirmed"
+  },
+  {
+    "id": "troop-wall-breaker-early",
+    "category": "troops",
+    "name": "Wall Breaker",
+    "aliases": [],
+    "tags": [
+      "ground",
+      "support",
+      "early"
+    ],
+    "facts": {
+      "preferredTarget": "walls",
+      "housingSpace": null,
+      "level": null,
+      "ruleNote": "Opens compartments so Giants and Barbarians can path inside."
+    },
+    "appliesTo": "Early Town Halls (about TH3-TH8)",
+    "source": "General game knowledge \u2014 verify on the in-game info screen",
+    "gameVersion": "",
+    "lastChecked": "",
+    "status": "Unconfirmed"
+  },
+  {
+    "id": "troop-barbarian-early",
+    "category": "troops",
+    "name": "Barbarian",
+    "aliases": [],
+    "tags": [
+      "ground",
+      "cheap",
+      "early"
+    ],
+    "facts": {
+      "preferredTarget": "nearest building",
+      "housingSpace": null,
+      "level": null
+    },
+    "appliesTo": "Early Town Halls (about TH3-TH8)",
+    "source": "General game knowledge \u2014 verify on the in-game info screen",
+    "gameVersion": "",
+    "lastChecked": "",
+    "status": "Unconfirmed"
+  },
+  {
+    "id": "troop-archer-early",
+    "category": "troops",
+    "name": "Archer",
+    "aliases": [],
+    "tags": [
+      "ground",
+      "ranged",
+      "early"
+    ],
+    "facts": {
+      "preferredTarget": "nearest building",
+      "targetType": "ground and air",
+      "housingSpace": null,
+      "level": null
+    },
+    "appliesTo": "Early Town Halls (about TH3-TH8)",
+    "source": "General game knowledge \u2014 verify on the in-game info screen",
+    "gameVersion": "",
+    "lastChecked": "",
+    "status": "Unconfirmed"
+  },
+  {
+    "id": "troop-goblin-early",
+    "category": "troops",
+    "name": "Goblin",
+    "aliases": [],
+    "tags": [
+      "ground",
+      "fast",
+      "loot",
+      "early"
+    ],
+    "facts": {
+      "preferredTarget": "resource buildings",
+      "housingSpace": null,
+      "level": null
+    },
+    "appliesTo": "Early Town Halls (about TH3-TH8)",
+    "source": "General game knowledge \u2014 verify on the in-game info screen",
+    "gameVersion": "",
+    "lastChecked": "",
+    "status": "Unconfirmed"
+  },
+  {
+    "id": "troop-balloon-early",
+    "category": "troops",
+    "name": "Balloon",
+    "aliases": [],
+    "tags": [
+      "air",
+      "early"
+    ],
+    "facts": {
+      "preferredTarget": "defences",
+      "weakness": "Air Defenses and Archer Towers",
+      "housingSpace": null,
+      "level": null
+    },
+    "appliesTo": "Early Town Halls (about TH3-TH8)",
+    "source": "General game knowledge \u2014 verify on the in-game info screen",
+    "gameVersion": "",
+    "lastChecked": "",
+    "status": "Unconfirmed"
+  },
+  {
+    "id": "strategy-early-giant-wb",
+    "category": "strategies",
+    "name": "Giants + Wall Breakers + Archers",
+    "aliases": [],
+    "tags": [
+      "early",
+      "funnel",
+      "ground"
+    ],
+    "facts": {
+      "advice": "Drop Giants on the side with the fewest Wizard Towers and Mortars, send Wall Breakers into the first wall layer, then Archers and Barbarians behind the Giants.",
+      "commonMistake": "Dropping everything at once lets troops chase outer buildings instead of reaching the core."
+    },
+    "appliesTo": "Early Town Halls (about TH3-TH8)",
+    "source": "General game knowledge \u2014 verify on the in-game info screen",
+    "gameVersion": "",
+    "lastChecked": "",
+    "status": "Unconfirmed"
+  },
+  {
+    "id": "strategy-early-mortar-range",
+    "category": "strategies",
+    "name": "Beating Mortar Splash",
+    "aliases": [],
+    "tags": [
+      "early",
+      "mortar",
+      "spacing"
+    ],
+    "facts": {
+      "advice": "Spread low-HP troops across several drop points and keep them away from clustered fire; push Giants first so the Mortar hits a tank.",
+      "commonMistake": "Stacking Archers or Barbarians in one spot lets one Mortar or Wizard Tower wipe them."
+    },
+    "appliesTo": "Early Town Halls (about TH3-TH8)",
+    "source": "General game knowledge \u2014 verify on the in-game info screen",
+    "gameVersion": "",
+    "lastChecked": "",
+    "status": "Unconfirmed"
+  },
+  {
+    "id": "strategy-early-air-defense-check",
+    "category": "strategies",
+    "name": "Check Air Defenses Before Using Balloons",
+    "aliases": [],
+    "tags": [
+      "early",
+      "air",
+      "risk"
+    ],
+    "facts": {
+      "advice": "Count Air Defenses and Archer Towers on the attack side. If they are close together, prefer a ground army or clear them first.",
+      "commonMistake": "Sending Balloons into the side with several anti-air defences."
+    },
+    "appliesTo": "Early Town Halls (about TH3-TH8)",
+    "source": "General game knowledge \u2014 verify on the in-game info screen",
+    "gameVersion": "",
+    "lastChecked": "",
+    "status": "Unconfirmed"
+  },
 ];

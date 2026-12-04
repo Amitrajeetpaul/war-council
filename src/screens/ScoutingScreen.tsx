@@ -91,7 +91,7 @@ export const ScoutingScreen: React.FC<ScoutingScreenProps> = ({
     try {
       const hawkEntries = retrieveKnowledgeForAgent({
         agentId: 'hawk',
-        query: 'Scattershot Inferno Tower Air Defense Eagle Artillery Monolith Clan Castle',
+        query: 'Cannon Mortar Archer Tower Wizard Tower Air Defense Scattershot Inferno Tower Eagle Artillery Clan Castle',
         entries: knowledgeBase,
         townHall: playerData.townHall,
         isDemoMode,
@@ -280,7 +280,7 @@ export const ScoutingScreen: React.FC<ScoutingScreenProps> = ({
                   Drop or upload an enemy base screenshot (PNG, JPG, WebP)
                 </p>
                 <p className="text-xs text-[#C9C1B2]">
-                  Hawk detects Scattershots, Inferno Towers, Air Defenses, and Clan Castle range. You confirm every marker next.
+                  Hawk detects defences from Cannons and Archer Towers up to Scattershots and Inferno Towers, plus storages and Clan Castle range. You confirm every marker next.
                 </p>
               </div>
             )}
