@@ -8,6 +8,16 @@ import type {
   VillageScheduleItem,
 } from '../types/warCouncil';
 
+async function safeFetch(input: string, init?: RequestInit): Promise<Response> {
+  try {
+    return await fetch(input, init);
+  } catch {
+    throw new Error(
+      'Could not reach the War Council server (network error or timeout). Check your connection, make sure you opened the public site address, and retry.'
+    );
+  }
+}
+
 export async function scoutBaseWithHawk(params: {
   imageDataUrl: string;
   townHall: number | 'demo' | null;
@@ -19,7 +29,7 @@ export async function scoutBaseWithHawk(params: {
   summary: string;
   citations: string[];
 }> {
-  const res = await fetch('/api/scout', {
+  const res = await safeFetch('/api/scout', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(params),
@@ -32,7 +42,7 @@ export async function scoutBaseWithHawk(params: {
 }
 
 export async function runAttackCouncilStage(payload: Record<string, unknown>) {
-  const res = await fetch('/api/council/attack', {
+  const res = await safeFetch('/api/council/attack', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
@@ -61,7 +71,7 @@ export async function runVillageCouncil(params: {
   alerts: string[];
   schedule: VillageScheduleItem[];
 }> {
-  const res = await fetch('/api/council/village', {
+  const res = await safeFetch('/api/council/village', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(params),
@@ -79,7 +89,7 @@ export async function analyzeLiveRaidFrame(params: {
   planSummary: string;
   nextCallout: string;
 }): Promise<{ advice: string; urgency: string; observation: string; delayMs: number }> {
-  const res = await fetch('/api/raid/analyze-frame', {
+  const res = await safeFetch('/api/raid/analyze-frame', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(params),
@@ -94,7 +104,7 @@ export async function analyzeLiveRaidFrame(params: {
 export async function importLibraryScreenshot(
   imageDataUrl: string
 ): Promise<{ entry: KnowledgeEntry }> {
-  const res = await fetch('/api/library/import-screenshot', {
+  const res = await safeFetch('/api/library/import-screenshot', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ imageDataUrl }),
@@ -108,7 +118,7 @@ export async function importLibraryScreenshot(
 
 export async function syncOfficialPlayerApi(tag: string) {
   const clean = tag.trim().replace(/^#/, '');
-  const res = await fetch(`/api/coc/player/${encodeURIComponent(clean)}`);
+  const res = await safeFetch(`/api/coc/player/${encodeURIComponent(clean)}`);
   const data = await res.json();
   if (!res.ok) {
     throw new Error(data.error || 'Official API sync unavailable.');
