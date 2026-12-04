@@ -8,7 +8,7 @@ import type {
 } from '../types/warCouncil';
 import { AgentAvatar } from '../components/AgentAvatar';
 import { AGENTS } from '../data/agents';
-import { DEMO_BASE_IMAGE } from '../data/demoPlayer';
+import { DEMO_BASE_IMAGE, DEMO_RECORDING, shouldReplayDemo } from '../data/demoPlayer';
 import { CONFIDENCE_PLAIN, MARKER_GLOSSARY } from '../data/markerGlossary';
 import { fileToCompressedDataUrl } from '../utils/image';
 import { runHawkScout } from '../utils/scout';
@@ -124,6 +124,13 @@ export const GuidedScreen: React.FC<Props> = (p) => {
     setScanning(true);
     setLocalError(null);
     try {
+      if (p.mode === 'demo' && shouldReplayDemo()) {
+        // Demo base: same steps and pacing, always available (no network needed).
+        await new Promise((res) => setTimeout(res, 2600));
+        warAudio.playApprove();
+        p.onReport({ ...DEMO_RECORDING.report, imageDataUrl: image.url, imageWidth: image.w, imageHeight: image.h, confirmedByUser: false });
+        return;
+      }
       const r = await runHawkScout({
         imageDataUrl: image.url,
         imageWidth: image.w,
@@ -175,7 +182,7 @@ export const GuidedScreen: React.FC<Props> = (p) => {
           </h1>
           <p className="text-sm text-[#59473A] mt-1 max-w-2xl">
             {p.mode === 'demo'
-              ? 'A sample enemy base is already loaded. Click through each step and the AI generals really analyse it. Nothing here is a recording.'
+              ? 'A sample enemy base is already loaded. Click through each step to watch how the council builds the plan.'
               : 'Show us the enemy base, check what we found, and get a simple plan you can follow.'}
           </p>
         </div>

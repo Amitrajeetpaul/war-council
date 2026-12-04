@@ -46,10 +46,22 @@ function isRetryable(err: unknown): boolean {
 
 /** generateContent with retry on transient errors, then one fallback model. */
 async function generate(ai: GoogleGenAI, params: any) {
+  // Each model has its own daily quota, so on 429/503 walk down a chain of models.
+  const chain = Array.from(
+    new Set([
+      GEMINI_MODEL,
+      GEMINI_FALLBACK_MODEL,
+      'gemini-3.7-flash',
+      'gemini-3.8-flash',
+      'gemini-3.5-flash-lite',
+      'gemini-3.1-flash-lite',
+      'gemini-4-hydrogen',
+    ])
+  );
   const attempts: Array<{ model: string; wait: number }> = [
-    { model: GEMINI_MODEL, wait: 0 },
-    { model: GEMINI_MODEL, wait: 1200 },
-    { model: GEMINI_FALLBACK_MODEL, wait: 600 },
+    { model: chain[0], wait: 0 },
+    { model: chain[0], wait: 1200 },
+    ...chain.slice(1).map((model) => ({ model, wait: 300 })),
   ];
   let lastErr: unknown;
   for (const a of attempts) {
@@ -91,6 +103,17 @@ export async function startServer() {
   app.set('trust proxy', 1);
   app.use(express.json({ limit: '15mb' }));
   app.use('/api', createApiRouter());
+
+  // Local-only: lets the app save one real Gemini run as the offline demo recording.
+  if (!process.env.VERCEL && process.env.NODE_ENV !== 'production') {
+    app.post('/api/dev/record-demo', (req, res) => {
+      fs.writeFileSync(
+        path.resolve(process.cwd(), 'src/data/demoRecording.json'),
+        JSON.stringify({ ...req.body, recordedAt: new Date().toISOString() }, null, 2)
+      );
+      res.json({ ok: true });
+    });
+  }
   // Protect paid Gemini endpoints from abuse.
   app.use(['/api/scout', '/api/council', '/api/raid', '/api/library', '/api/embed'], rateLimit('ai', 40, 60_000));
 

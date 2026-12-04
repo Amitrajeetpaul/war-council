@@ -1,0 +1,491 @@
+{
+  "report": {
+    "imageDataUrl": "/demo-base.jpg",
+    "imageWidth": 920,
+    "imageHeight": 521,
+    "markers": [
+      {
+        "id": "TH5",
+        "type": "Town Hall",
+        "x": 0.49,
+        "y": 0.28,
+        "confidence": "Estimated",
+        "note": ""
+      },
+      {
+        "id": "AD1",
+        "type": "Air Defense",
+        "x": 0.38,
+        "y": 0.34,
+        "confidence": "Estimated",
+        "note": ""
+      },
+      {
+        "id": "AD2",
+        "type": "Air Defense",
+        "x": 0.62,
+        "y": 0.34,
+        "confidence": "Estimated",
+        "note": ""
+      },
+      {
+        "id": "AD3",
+        "type": "Air Defense",
+        "x": 0.5,
+        "y": 0.65,
+        "confidence": "Estimated",
+        "note": ""
+      },
+      {
+        "id": "CAN1",
+        "type": "Cannon",
+        "x": 0.37,
+        "y": 0.52,
+        "confidence": "Estimated",
+        "note": ""
+      },
+      {
+        "id": "CAN2",
+        "type": "Cannon",
+        "x": 0.64,
+        "y": 0.51,
+        "confidence": "Estimated",
+        "note": ""
+      },
+      {
+        "id": "CAN3",
+        "type": "Cannon",
+        "x": 0.55,
+        "y": 0.59,
+        "confidence": "Estimated",
+        "note": ""
+      },
+      {
+        "id": "MORT1",
+        "type": "Mortar",
+        "x": 0.55,
+        "y": 0.45,
+        "confidence": "Estimated",
+        "note": ""
+      },
+      {
+        "id": "CC1",
+        "type": "Clan Castle range",
+        "x": 0.5,
+        "y": 0.43,
+        "confidence": "Estimated",
+        "note": ""
+      },
+      {
+        "id": "STOR1",
+        "type": "Storage",
+        "x": 0.41,
+        "y": 0.18,
+        "confidence": "Estimated",
+        "note": ""
+      },
+      {
+        "id": "STOR2",
+        "type": "Storage",
+        "x": 0.62,
+        "y": 0.65,
+        "confidence": "Estimated",
+        "note": ""
+      }
+    ],
+    "weakSides": [
+      "North-west outer corner",
+      "South-east outer corner"
+    ],
+    "unclearAreas": [
+      "Interior compartments near the Clan Castle",
+      "Hidden trap placements within empty compartments"
+    ],
+    "citations": [
+      "def-air-defense-early",
+      "def-cannon-early",
+      "def-mortar-early"
+    ],
+    "confirmedByUser": true
+  },
+  "plan": {
+    "id": "plan-v3-1796403936592",
+    "label": "Revised Battle Plan",
+    "entry": "Southwest",
+    "summary": "Deploy Giants to absorb Mortar 1 fire, followed by Wall Breakers to clear the outer wall, then flood with Barbarians and Archers.",
+    "army": [
+      {
+        "unit": "Giant",
+        "name": "Giant",
+        "count": 10,
+        "level": 3
+      },
+      {
+        "unit": "Wall Breaker",
+        "name": "Wall Breaker",
+        "count": 4,
+        "level": 2
+      },
+      {
+        "unit": "Barbarian",
+        "name": "Barbarian",
+        "count": 40,
+        "level": 3
+      },
+      {
+        "unit": "Archer",
+        "name": "Archer",
+        "count": 40,
+        "level": 3
+      }
+    ],
+    "spells": [
+      {
+        "unit": "Lightning Spell",
+        "name": "Lightning Spell",
+        "count": 2,
+        "level": 2
+      }
+    ],
+    "paths": {
+      "main": [
+        [
+          0.5,
+          0.92
+        ],
+        [
+          0.5,
+          0.65
+        ],
+        [
+          0.5,
+          0.45
+        ]
+      ]
+    },
+    "spellDrops": [
+      {
+        "spell": "Lightning Spell",
+        "x": 0.55,
+        "y": 0.45,
+        "t": 10
+      }
+    ],
+    "backupPlan": "If wall breakers fail, drop spells to damage the compartment defenses.",
+    "callouts": [
+      {
+        "t": 0,
+        "say": "Deploy all Giants southwest."
+      },
+      {
+        "t": 2,
+        "say": "Drop wall breakers now."
+      },
+      {
+        "t": 5,
+        "say": "Flood with Barbarians and Archers."
+      },
+      {
+        "t": 10,
+        "say": "Lightning strike the Mortar."
+      }
+    ],
+    "emergencies": {
+      "Funnel Failed": "Hold remaining main troops and clear the stray flank first.",
+      "Hero in Danger": "Activate hero ability immediately to preserve value.",
+      "Troops Drifting": "Drop Rage on the pack closest to the core to pull momentum inward.",
+      "Time Running Low": "Deploy all remaining cleanup troops on outer collectors."
+    },
+    "riskZones": [
+      {
+        "x": 0.55,
+        "y": 0.45,
+        "radius": 1.5,
+        "label": "Estimated risk zone: Mortar splash area"
+      }
+    ],
+    "criticReason": "Wall breakers may fail to clear the outer wall, stranding the main army. Clumped Barbarians and Archers are vulnerable near estimated risk zones."
+  },
+  "tortoise": {
+    "verdict": "APPROVED WITH RISKS",
+    "checks": [
+      {
+        "id": "chk-army-cap",
+        "label": "Army Housing Capacity",
+        "passed": false,
+        "severity": "risk",
+        "detail": "Cannot verify army capacity: no Confirmed Capacities entry found in War Library."
+      },
+      {
+        "id": "chk-spell-cap",
+        "label": "Spell Space Capacity",
+        "passed": false,
+        "severity": "risk",
+        "detail": "Cannot verify spell capacity: no Confirmed Capacities entry."
+      },
+      {
+        "id": "chk-unit-levels",
+        "label": "Unit Unlock & Exact Level Match",
+        "passed": true,
+        "severity": "pass",
+        "detail": "All planned troops and spells match player unlock status and exact levels."
+      },
+      {
+        "id": "chk-hero-avail",
+        "label": "Hero Availability",
+        "passed": true,
+        "severity": "pass",
+        "detail": "No hero conflicts detected."
+      },
+      {
+        "id": "chk-funnel",
+        "label": "Two-Edge Funnel Coverage",
+        "passed": false,
+        "severity": "risk",
+        "detail": "Only one or no funnel lane is defined — main army may drift."
+      }
+    ],
+    "summary": "Plan passes core math, but carries unverified risks: Army Housing Capacity, Spell Space Capacity, Two-Edge Funnel Coverage.",
+    "claims": [
+      {
+        "id": "claim-army-cap",
+        "level": "Unsure",
+        "statement": "Army housing space could not be verified against Confirmed rules.",
+        "reason": "No Confirmed Capacities entry exists.",
+        "agentId": "tortoise"
+      },
+      {
+        "id": "claim-spell-cap",
+        "level": "Unsure",
+        "statement": "Spell capacity could not be verified against Confirmed rules.",
+        "reason": "Missing Confirmed spellSpace for Lightning Spell.",
+        "agentId": "tortoise"
+      },
+      {
+        "id": "claim-unit-levels",
+        "level": "Verified",
+        "statement": "All army troops and spells match actual player levels.",
+        "reason": "Code-checked directly against Player Data.",
+        "agentId": "tortoise"
+      },
+      {
+        "id": "claim-hero-avail",
+        "level": "Verified",
+        "statement": "Assigned heroes are available for the planned attack.",
+        "reason": "Checked against player hero upgrade timers.",
+        "agentId": "lion"
+      },
+      {
+        "id": "claim-funnel-path",
+        "level": "Unsure",
+        "statement": "Funnel path is incomplete; drift risk is high.",
+        "reason": "Troop pathing is an informed tactical estimate, not a guaranteed battle simulation.",
+        "agentId": "fox"
+      }
+    ]
+  },
+  "messages": [
+    {
+      "id": "msg-fox-propose-1796403862146-0",
+      "agentId": "fox",
+      "stage": "specialists",
+      "text": "Never leave pathing to chance or troops will drift. We must carve the edges cleanly before committing the core.",
+      "reasoningSummary": "Using two-edge funnel discipline to prevent troops from wrapping around the outside.",
+      "contribution": "Focuses strictly on entry side, funnel lanes, and troop pathing.",
+      "citations": [
+        "strategy-two-edge-funnel-sample"
+      ],
+      "rejectedCitations": [],
+      "statusAfter": "Agrees",
+      "focusMarkerId": "TH5",
+      "timestamp": "2026-12-04T17:04:22.146Z"
+    },
+    {
+      "id": "msg-owl-propose-1796403862146-1",
+      "agentId": "owl",
+      "stage": "specialists",
+      "text": "Drop two level 2 Lightning Spells at 0 seconds onto AD1 located at (0.38, 0.34) to eliminate it. Avoid wasting spells where unnecessary.",
+      "reasoningSummary": "Utilizing level 2 Lightning Spells directly on AD1 (0.38, 0.34) removes the air defense threat efficiently according to strategy-early-air-defense-check.",
+      "contribution": "Spell and timing management for air defense neutralization.",
+      "citations": [
+        "strategy-early-air-defense-check"
+      ],
+      "rejectedCitations": [],
+      "statusAfter": "Agrees",
+      "focusMarkerId": "AD1",
+      "timestamp": "2026-12-04T17:04:22.146Z"
+    },
+    {
+      "id": "msg-lion-propose-1796403862146-2",
+      "agentId": "lion",
+      "stage": "specialists",
+      "text": "Protect your troops by deploying Giants to soak damage while Wall Breakers open the path. Keep your forces alive and focused!",
+      "reasoningSummary": "Focusing on troop preservation and proper tanking roles using available units.",
+      "contribution": "Provided a safe deployment plan utilizing Giants and Wall Breakers.",
+      "citations": [
+        "troop-giant-early",
+        "troop-wall-breaker-early",
+        "troop-barbarian-early",
+        "troop-archer-early"
+      ],
+      "rejectedCitations": [],
+      "statusAfter": "Agrees",
+      "focusMarkerId": "AD2",
+      "timestamp": "2026-12-04T17:04:22.146Z"
+    },
+    {
+      "id": "msg-fox-respond-1796403866859-3",
+      "agentId": "fox",
+      "stage": "specialists",
+      "text": "Owl's lightning placement on AD1 works, but Lion's troop drop without edge clearing invites severe drift. We must clear the flanks first per strategy-two-edge-funnel-sample.",
+      "reasoningSummary": "Disagrees with Lion on lack of funneling discipline and drift prevention, referencing entry strategy-two-edge-funnel-sample.",
+      "contribution": "Focuses on strict funnel lanes and preventing outer troop wrap.",
+      "citations": [
+        "strategy-two-edge-funnel-sample"
+      ],
+      "rejectedCitations": [],
+      "statusAfter": "Agrees",
+      "focusMarkerId": "AD3",
+      "timestamp": "2026-12-04T17:04:26.859Z"
+    },
+    {
+      "id": "msg-owl-respond-1796403866859-4",
+      "agentId": "owl",
+      "stage": "disagreement",
+      "text": "Lion's plan neglects spell timing and risks wasting our Lightning and Healing spells against AD1. We must drop our Lightning spell on AD1 at 15 seconds to prevent wasted spell value.",
+      "reasoningSummary": "Lion and Fox fail to account for spell timing and spell drop points against the air defense, risking wasted spells.",
+      "contribution": "Calculated precise spell drop coordinates and timing for AD1.",
+      "citations": [
+        "strategy-early-air-defense-check"
+      ],
+      "rejectedCitations": [
+        "AD1"
+      ],
+      "statusAfter": "Objects",
+      "focusMarkerId": "CAN1",
+      "timestamp": "2026-12-04T17:04:26.860Z"
+    },
+    {
+      "id": "msg-lion-respond-1796403866860-5",
+      "agentId": "lion",
+      "stage": "disagreement",
+      "text": "Fox, your flank clearing plan leaves our ground forces vulnerable to defenses without proper hero protection. I require we secure hero survival routes before committing any troops.",
+      "reasoningSummary": "LION disagrees with Fox regarding unsupported flank clearing because it risks troops without proper hero coverage, prioritizing hero survival and protective pathing.",
+      "contribution": "Focuses on hero safety, protective roles, and proper unit pathing.",
+      "citations": [
+        "hero-archer-queen-sample",
+        "troop-giant-early"
+      ],
+      "rejectedCitations": [],
+      "statusAfter": "Objects",
+      "focusMarkerId": "CAN2",
+      "timestamp": "2026-12-04T17:04:26.860Z"
+    },
+    {
+      "id": "msg-jackal-plan-1796403886992-0",
+      "agentId": "jackal",
+      "stage": "plan",
+      "text": "I have sided with Fox and Falcon to prioritize the two-edge funnel, as it is critical for preventing troop drift. Owl's timing is integrated into the final execution to ensure the spell is not wasted.",
+      "reasoningSummary": "The plan incorporates Fox's necessity for flank clearing to ensure the primary group heads toward the center. Lion's concern regarding hero support is noted, though hero-less at TH5, the funneling strategy acts as the primary protection for the Giant-based core push. Spell timing at 15 seconds follows Owl's recommendation to maximize damage on AD1.",
+      "contribution": "Combined the tactical funneling from Fox with the efficient spell timing from Owl to create a cohesive ground-based strike.",
+      "citations": [
+        "strategy-two-edge-funnel-sample",
+        "strategy-early-giant-wb"
+      ],
+      "rejectedCitations": [],
+      "statusAfter": "Agrees",
+      "timestamp": "2026-12-04T17:04:46.992Z"
+    },
+    {
+      "id": "msg-porcupine-0-1796403910084",
+      "agentId": "porcupine",
+      "stage": "critique",
+      "text": "The current plan lacks sufficient anti-ground protection near the mortars and risks severe pathing drift. Revise the funneling strategy immediately.",
+      "reasoningSummary": "Jackal's plan proposes a ground-heavy army against central mortars without adequate flank clearing, leaving the main troop mass vulnerable to splash damage and pathing drift.",
+      "contribution": "Rejected plan: Mortar splash damage poses a severe threat to grouped Barbarians and Archers. Pathing drift away from the core is likely due to weak outer funnel execution.",
+      "citations": [
+        "def-mortar-early"
+      ],
+      "statusAfter": "Objects",
+      "focusMarkerId": "TH5",
+      "timestamp": "2026-12-04T17:05:10.084Z"
+    },
+    {
+      "id": "msg-rev-1-1796403923321",
+      "agentId": "jackal",
+      "stage": "revision",
+      "text": "I have adjusted the funneling to prevent pathing drift and distributed the troop deployment to mitigate mortar splash damage. The army capacity has been optimized to fit within TH5 limits.",
+      "reasoningSummary": "",
+      "contribution": "Delivered revision 1.",
+      "citations": [
+        "strategy-early-mortar-range"
+      ],
+      "statusAfter": "Agrees",
+      "timestamp": "2026-12-04T17:05:23.321Z"
+    },
+    {
+      "id": "msg-porcupine-1-1796403925858",
+      "agentId": "porcupine",
+      "stage": "critique",
+      "text": "The plan sends Giants into Mortar splash range without proper support. We must address these weak funnels immediately.",
+      "reasoningSummary": "Jackal's plan sends Giants directly into MORT1 splash damage area without adequate wall breaker support or safe pathing.",
+      "contribution": "Rejected plan: MORT1 at (0.55, 0.45) poses a severe threat to clumped Giants and Archers. Lack of verified entry IDs for wall breaking leaves the main push vulnerable to pathing drift.",
+      "citations": [
+        "def-mortar-early"
+      ],
+      "statusAfter": "Objects",
+      "focusMarkerId": "TH5",
+      "timestamp": "2026-12-04T17:05:25.858Z"
+    },
+    {
+      "id": "msg-rev-2-1796403936592",
+      "agentId": "jackal",
+      "stage": "revision",
+      "text": "I have adjusted the deployment to address the mortar threat and ensure proper entry verification.",
+      "reasoningSummary": "We must counter MORT1 at (0.55, 0.45) by utilizing Lightning Spells and ensuring our Giants soak the initial splash damage as advised in strategy-early-mortar-range.",
+      "contribution": "Delivered revision 2.",
+      "citations": [
+        "strategy-early-mortar-range"
+      ],
+      "statusAfter": "Agrees",
+      "timestamp": "2026-12-04T17:05:36.592Z"
+    },
+    {
+      "id": "msg-porcupine-2-1796403943870",
+      "agentId": "porcupine",
+      "stage": "critique",
+      "text": "Jackal's plan ignores potential splash damage near mortar positions and lacks proper funneling support. We reject this layout due to unsupported assumptions on wall breaker pathing.",
+      "reasoningSummary": "The plan relies on a straightforward flood of Barbarians and Archers without adequate clearing for defenses like MORT1 and CAN3, leading to high risk of pathing drift and squad wipe.",
+      "contribution": "Rejected plan: Wall breakers may fail to clear the outer wall, stranding the main army. Clumped Barbarians and Archers are vulnerable near estimated risk zones.",
+      "citations": [
+        "def-mortar-early"
+      ],
+      "statusAfter": "Objects",
+      "focusMarkerId": "TH5",
+      "timestamp": "2026-12-04T17:05:43.870Z"
+    },
+    {
+      "id": "msg-tortoise-1796403951326",
+      "agentId": "tortoise",
+      "stage": "verdict",
+      "text": "APPROVED WITH RISKS: Plan passes core math, but carries unverified risks: Army Housing Capacity, Spell Space Capacity, Two-Edge Funnel Coverage.",
+      "reasoningSummary": "Army Housing Capacity: Cannot verify army capacity: no Confirmed Capacities entry found in War Library. Spell Space Capacity: Cannot verify spell capacity: no Confirmed Capacities entry. Unit Unlock & Exact Level Match: All planned troops and spells match player unlock status and exact levels. Hero Availability: No hero conflicts detected. Two-Edge Funnel Coverage: Only one or no funnel lane is defined — main army may drift.",
+      "contribution": "Final deterministic verdict: APPROVED WITH RISKS",
+      "citations": [],
+      "statusAfter": "Agrees",
+      "timestamp": "2026-12-04T17:05:51.326Z"
+    },
+    {
+      "id": "msg-falcon-1796403951326",
+      "agentId": "falcon",
+      "stage": "callouts",
+      "text": "Deploy Giants to draw fire, followed by wall breakers and the main force.",
+      "reasoningSummary": "The plan relies on a southwest entry using Giants as tanks for Wall Breakers, followed by mass infantry. Citations are confirmed from the provided battle plan.",
+      "contribution": "Armed Blueprint Replay and Live Raid voice script.",
+      "citations": [],
+      "statusAfter": "Agrees",
+      "timestamp": "2026-12-04T17:05:51.326Z"
+    }
+  ],
+  "recordedAt": "2026-12-04T17:05:51.331Z"
+}

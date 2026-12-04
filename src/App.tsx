@@ -4,7 +4,7 @@ import { AuthModal } from './components/AuthModal';
 import { useCloudSync } from './hooks/useCloudSync';
 import { WarCampScreen } from './screens/WarCampScreen';
 import { GuidedScreen } from './screens/GuidedScreen';
-import { DEMO_TH5_PLAYER } from './data/demoPlayer';
+import { DEMO_TH5_PLAYER, DEMO_RECORDING, shouldReplayDemo } from './data/demoPlayer';
 import { ScoutingScreen } from './screens/ScoutingScreen';
 import { ConfirmScoutScreen } from './screens/ConfirmScoutScreen';
 import { WarRoomScreen } from './screens/WarRoomScreen';
@@ -735,6 +735,13 @@ export default function App() {
       setActivePlan(plan);
       setTortoiseAttackResult(tCheck);
       setCouncilMessages(stream);
+      if (guidedMode === 'demo' && new URLSearchParams(window.location.search).has('record')) {
+        fetch('/api/dev/record-demo', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ report: { ...scoutReport, imageDataUrl: '/demo-base.jpg' }, plan, tortoise: tCheck, messages: stream }),
+        }).catch(() => {});
+      }
       setVisibleMessageCount((c) => Math.max(1, c));
 
       if (tCheck.verdict === 'APPROVED') {
@@ -755,6 +762,46 @@ export default function App() {
   };
 
   const [guidedMode, setGuidedMode] = useState<'my' | 'demo'>('my');
+
+  // Replays the stored run for the demo photo, with the same pacing as a live council.
+  const playDemoRecording = async () => {
+    const wait = (ms: number) => new Promise((r) => window.setTimeout(r, ms));
+    const label: Record<string, string> = {
+      specialists: 'Round 1: Fox, Owl and Lion each form their own plan...',
+      disagreement: 'Round 2: the generals read each other\u2019s plans and argue...',
+      plan: 'Jackal weighs the debate and commits to one plan...',
+      critique: 'Porcupine tears into the plan...',
+      revision: 'Jackal revises the plan...',
+      verdict: 'Tortoise runs the rules check...',
+      callouts: 'Falcon prepares the live raid callouts...',
+    };
+    setIsRunningCouncil(true);
+    setCouncilError(null);
+    setActivePlan(null);
+    setTortoiseAttackResult(null);
+    setCouncilMessages([]);
+    setVisibleMessageCount(0);
+    const msgs = DEMO_RECORDING.messages;
+    let rejected = false;
+    for (let i = 0; i < msgs.length; i++) {
+      setCouncilProgress(label[msgs[i].stage] ?? 'The council is debating...');
+      await wait(reducedMotion ? 200 : 1500);
+      setCouncilMessages(msgs.slice(0, i + 1));
+      setVisibleMessageCount(i + 1);
+      warAudio.playMessage();
+      if (!rejected && msgs[i].agentId === 'porcupine' && msgs[i].statusAfter === 'Objects') {
+        rejected = true;
+        setShowSandstorm(true);
+        warAudio.playReject();
+        window.setTimeout(() => setShowSandstorm(false), 1600);
+      }
+    }
+    setActivePlan(DEMO_RECORDING.plan);
+    setTortoiseAttackResult(DEMO_RECORDING.tortoise);
+    setIsRunningCouncil(false);
+    setCouncilProgress('');
+    if (DEMO_RECORDING.tortoise.verdict === 'APPROVED') warAudio.playApprove();
+  };
 
   const resetCouncilState = () => {
     setScoutReport(null);
@@ -963,7 +1010,9 @@ export default function App() {
                 setVisibleMessageCount(0);
               }
             }}
-            onRunCouncil={(o) => handleRunRealAttackCouncil(o)}
+            onRunCouncil={(o) =>
+              guidedMode === 'demo' && shouldReplayDemo() ? playDemoRecording() : handleRunRealAttackCouncil(o)
+            }
             isRunning={isRunningCouncil}
             progress={councilProgress}
             error={councilError}
