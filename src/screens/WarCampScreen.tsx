@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Crosshair, Radio, Hammer, BookOpen, PlayCircle, ShieldCheck, Upload, Music, VolumeX, Users,
 } from 'lucide-react';
@@ -6,6 +6,8 @@ import { AgentAvatar } from '../components/AgentAvatar';
 import { AGENTS, AGENT_ORDER } from '../data/agents';
 import type { ScreenId } from '../types/warCouncil';
 import { warAudio } from '../utils/audio';
+
+const HomeEmbers = lazy(() => import('../components/HomeEmbers'));
 
 interface WarCampScreenProps {
   onNavigate: (screen: ScreenId) => void;
@@ -28,7 +30,19 @@ export const WarCampScreen: React.FC<WarCampScreenProps> = ({
   onPickImage,
   musicOn,
   onToggleMusic,
+  lowGraphics,
+  reducedMotion,
 }) => {
+  // Ambient embers: only where WebGL works and motion/graphics settings allow.
+  const showEmbers = useMemo(() => {
+    if (lowGraphics || reducedMotion) return false;
+    try {
+      const c = document.createElement('canvas');
+      return Boolean(c.getContext('webgl2') || c.getContext('webgl'));
+    } catch {
+      return false;
+    }
+  }, [lowGraphics, reducedMotion]);
   const [dragging, setDragging] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -70,6 +84,12 @@ export const WarCampScreen: React.FC<WarCampScreenProps> = ({
             'linear-gradient(90deg, rgba(18,22,40,0.82) 0%, rgba(18,22,40,0.55) 48%, rgba(18,22,40,0.12) 100%), linear-gradient(180deg, rgba(18,22,40,0.25) 0%, rgba(18,22,40,0) 40%, rgba(18,22,40,0.7) 100%)',
         }}
       />
+
+      {showEmbers && (
+        <Suspense fallback={null}>
+          <HomeEmbers />
+        </Suspense>
+      )}
 
       <button
         type="button"

@@ -24,7 +24,7 @@
     height: 100%;
     font-family: var(--font-sans);
     background-color: var(--color-canyon-cream);
-    color: var(--color-canyon-indigo);
+    color: #2A1E14;
   }
 
   h1,
@@ -40,24 +40,54 @@
   }
 }
 
-/* Canyon Kingdom painted ceramic & stitched canvas surfaces */
+/* Medieval surfaces: aged parchment, leather-bound edges, gold inlay, iron plate */
 .ceramic-panel {
-  background-color: #FFFBF4;
-  border: 2px solid #D9C7AE;
-  box-shadow: 0 3px 0 #CDB79A, 0 8px 20px rgba(26, 28, 48, 0.06);
+  background-color: #F5E8CB;
+  background-image:
+    radial-gradient(ellipse at 18% 8%, rgba(255, 255, 255, 0.55), transparent 55%),
+    radial-gradient(ellipse at 85% 95%, rgba(139, 94, 52, 0.16), transparent 62%);
+  border: 2px solid #8B5E34;
+  box-shadow:
+    inset 0 0 0 3px #F5E8CB,
+    inset 0 0 0 4px rgba(176, 132, 64, 0.75),
+    0 4px 0 rgba(88, 56, 28, 0.55),
+    0 12px 26px rgba(40, 24, 10, 0.22);
 }
 
 .canvas-panel {
-  background-color: #F2E7D5;
-  border: 2px solid #CEB898;
-  box-shadow: inset 0 0 0 3px #F2E7D5, inset 0 0 0 4px rgba(164, 134, 96, 0.4);
+  background-color: #EAD7AE;
+  background-image: radial-gradient(ellipse at 20% 0%, rgba(255, 255, 255, 0.4), transparent 60%);
+  border: 2px solid #9A6C3C;
+  box-shadow: inset 0 0 0 3px #EAD7AE, inset 0 0 0 4px rgba(150, 108, 56, 0.55);
 }
 
 .indigo-panel {
-  background-color: #1A1C30;
+  background-color: #1F2338;
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.06), transparent 40%);
   color: #F6EFE4;
-  border: 2px solid #35395E;
-  box-shadow: 0 4px 0 #101222;
+  border: 2px solid #B08440;
+  box-shadow: inset 0 0 0 2px #1F2338, inset 0 0 0 3px rgba(176, 132, 64, 0.5), 0 4px 0 #0E1020;
+}
+
+/* Wooden banner used for the app bar and tab bar */
+.medieval-bar {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0) 40%),
+    linear-gradient(180deg, #F1DDB2 0%, #E4C998 100%);
+  border-color: #8B5E34;
+  box-shadow: 0 2px 0 rgba(176, 132, 64, 0.8), 0 6px 18px rgba(40, 24, 10, 0.25);
+}
+
+/* Ornamental rule under big headings */
+.heading-rule::after {
+  content: '';
+  display: block;
+  height: 8px;
+  margin-top: 6px;
+  background:
+    radial-gradient(circle, #B08440 2.2px, transparent 2.6px) center / 14px 8px repeat-x,
+    linear-gradient(90deg, transparent, rgba(176, 132, 64, 0.65), transparent) center / 100% 1px no-repeat;
+  opacity: 0.9;
 }
 
 .canyon-btn {

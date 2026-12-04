@@ -1,5 +1,5 @@
 /**
- * Procedural Web Audio synthesizer for subtle Canyon Kingdom tactile sounds
+ * Procedural Web Audio synthesizer for subtle Kingdom tactile sounds
  * plus a non-overlapping browser SpeechSynthesis voice callout manager.
  */
 

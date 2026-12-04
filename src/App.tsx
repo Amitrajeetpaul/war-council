@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Volume2, VolumeX, Sparkles, Monitor, Cloud, CloudOff, LogOut, Loader2, Check, Home, Crosshair, Swords, Radio, Hammer, BookOpen } from 'lucide-react';
+import { Volume2, VolumeX, Sparkles, Monitor, Castle, Cloud, CloudOff, LogOut, Loader2, Check, Home, Crosshair, Swords, Radio, Hammer, BookOpen } from 'lucide-react';
 import { AuthModal } from './components/AuthModal';
 import { CanyonBackdrop } from './components/CanyonBackdrop';
 import { useCloudSync } from './hooks/useCloudSync';
@@ -983,7 +983,7 @@ export default function App() {
 
   return (
     <div
-      className={`relative min-h-screen flex flex-col text-[#1A1C30] ${
+      className={`relative min-h-screen flex flex-col text-[#2A1E14] ${
         screen === 'camp' ? 'bg-[#F6EFE4]' : ''
       } ${
         reducedMotion ? 'reduced-motion' : ''
@@ -998,14 +998,17 @@ export default function App() {
         Skip to content
       </a>
 
-      <header className="sticky top-0 z-30 h-16 bg-[#FFFBF4]/95 backdrop-blur border-b-2 border-[#D9C7AE] px-4 sm:px-6 flex items-center justify-between gap-4">
+      <header className="medieval-bar sticky top-0 z-30 h-16 border-b-[3px] px-4 sm:px-6 flex items-center justify-between gap-4">
         <button
           type="button"
           onClick={() => goNav('camp')}
           className="font-display text-xl font-extrabold tracking-tight text-[#1A1C30] whitespace-nowrap shrink-0 hover:text-[#C8553D] transition-colors"
           aria-label="War Council home"
         >
-          WAR COUNCIL
+          <span className="inline-flex items-center gap-2">
+            <Castle className="w-6 h-6 text-[#8B2E1F]" strokeWidth={2.2} />
+            WAR COUNCIL
+          </span>
         </button>
 
         <nav aria-label="Primary" className="hidden md:flex items-center gap-6 text-sm font-semibold text-[#59473A]">
@@ -1100,7 +1103,7 @@ export default function App() {
       {!isDemoMode && (
         <nav
           aria-label="Primary mobile"
-          className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-[#FFFBF4] border-t-2 border-[#D9C7AE] grid grid-cols-7 pb-[env(safe-area-inset-bottom)]"
+          className="medieval-bar md:hidden fixed bottom-0 inset-x-0 z-30 border-t-[3px] grid grid-cols-7 pb-[env(safe-area-inset-bottom)]"
         >
           <button
             type="button"
@@ -1132,7 +1135,7 @@ export default function App() {
         className={`relative z-10 flex-1 ${
           screen === 'camp'
             ? ''
-            : 'mx-2 sm:mx-4 my-3 rounded-3xl bg-[#FBF6EC]/72 backdrop-blur-xl backdrop-saturate-150 border border-white/60 shadow-[0_12px_44px_rgba(10,14,30,0.30),inset_0_1px_0_rgba(255,255,255,0.7)]'
+            : 'mx-2 sm:mx-4 my-3 rounded-3xl bg-[#F3E4C4]/78 backdrop-blur-xl backdrop-saturate-150 border-2 border-[#B08440]/70 shadow-[0_12px_44px_rgba(30,18,6,0.38),inset_0_1px_0_rgba(255,255,255,0.6)]'
         }`}
       >
         {screen === 'camp' && (
@@ -1334,9 +1337,9 @@ export default function App() {
       </main>
 
       {/* Quiet Utility Footer for Mute, Reduced Motion & Low Graphics (2D Fallback) */}
-      <footer className="relative z-10 bg-[#FBF6EC]/80 backdrop-blur-md border-t border-white/60 px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs text-[#59473A]">
+      <footer className="relative z-10 bg-[#F3E4C4]/85 backdrop-blur-md border-t-2 border-[#B08440]/70 px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs text-[#59473A]">
         <div>
-          WAR COUNCIL · Advisory Strategy Assistant · Original Canyon Kingdom Edition
+          WAR COUNCIL · Advisory Strategy Assistant · Kingdom Edition
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <button
