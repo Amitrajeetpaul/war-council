@@ -1,3 +1,4 @@
+import { fileToCompressedDataUrl } from '../utils/image';
 import React, { useMemo, useState } from 'react';
 import {
   Search,
@@ -192,10 +193,9 @@ export const WarLibraryScreen: React.FC<WarLibraryScreenProps> = ({
     if (!file) return;
     setExtractingShot(true);
     setImportMsg(null);
-    const reader = new FileReader();
-    reader.onload = async () => {
+    (async () => {
       try {
-        const res = await importLibraryScreenshot(String(reader.result || ''));
+        const res = await importLibraryScreenshot(await fileToCompressedDataUrl(file));
         openEditor(res.entry);
         setImportMsg(
           'Extracted clearly visible fields as Unconfirmed. Review every field before saving or confirming.'
@@ -207,8 +207,8 @@ export const WarLibraryScreen: React.FC<WarLibraryScreenProps> = ({
       } finally {
         setExtractingShot(false);
       }
-    };
-    reader.readAsDataURL(file);
+    })();
+    e.target.value = '';
   };
 
   return (

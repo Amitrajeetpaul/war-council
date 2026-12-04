@@ -72,20 +72,34 @@ export const ScoutingScreen: React.FC<ScoutingScreenProps> = ({
       setError('Please use a PNG, JPG or WebP screenshot.');
       return;
     }
-    if (file.size > 8 * 1024 * 1024) {
-      setError('That image is over 8 MB. Please use a smaller screenshot.');
+    if (file.size > 25 * 1024 * 1024) {
+      setError('That image is over 25 MB. Please use a smaller screenshot.');
       return;
     }
     setError(null);
     const reader = new FileReader();
     reader.onload = () => {
-      const dataUrl = String(reader.result || '');
+      const original = String(reader.result || '');
       const img = new Image();
       img.onload = () => {
-        setImgDims({ w: img.naturalWidth || 1200, h: img.naturalHeight || 900 });
+        // Downscale big screenshots so uploads stay under the host's request-size limit (~4.5 MB on Vercel).
+        const MAX = 1600;
+        const scale = Math.min(1, MAX / Math.max(img.naturalWidth, img.naturalHeight));
+        let dataUrl = original;
+        let w = img.naturalWidth || 1200;
+        let h = img.naturalHeight || 900;
+        if (scale < 1 || file.size > 1_500_000) {
+          const c = document.createElement('canvas');
+          c.width = w = Math.round(w * scale);
+          c.height = h = Math.round(h * scale);
+          c.getContext('2d')?.drawImage(img, 0, 0, w, h);
+          dataUrl = c.toDataURL('image/jpeg', 0.88);
+        }
+        setImgDims({ w, h });
         setPreviewUrl(dataUrl);
       };
-      img.src = dataUrl;
+      img.onerror = () => setError('Could not read that image. Try another screenshot.');
+      img.src = original;
     };
     reader.readAsDataURL(file);
   };
