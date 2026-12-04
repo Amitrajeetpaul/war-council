@@ -19,6 +19,7 @@ const KINDS: Record<string, 'singleton' | 'collection'> = {
   player: 'singleton',
   village: 'singleton',
   codemap: 'singleton',
+  outcomes: 'singleton',
   plans: 'collection',
   raids: 'collection',
 };

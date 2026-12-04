@@ -13,6 +13,7 @@ import { CONFIDENCE_PLAIN, MARKER_GLOSSARY } from '../data/markerGlossary';
 import { fileToCompressedDataUrl } from '../utils/image';
 import { runHawkScout } from '../utils/scout';
 import { warAudio } from '../utils/audio';
+import type { Outcome } from '../utils/playbook';
 
 const Plan3D = lazy(() => import('../components/Plan3D'));
 const AttackReplay = lazy(() => import('../components/AttackReplay'));
@@ -51,6 +52,10 @@ interface Props {
   onUpdatePlayer?: (patch: Partial<PlayerData>) => void;
   deepDebate?: boolean;
   onChangeDeepDebate?: (v: boolean) => void;
+  outcome?: Outcome;
+  outcomesCount?: number;
+  onRate?: (rating: 'up' | 'down', stars: number | null) => void;
+  onExportOutcomes?: () => void;
   knowledgeBase: KnowledgeEntry[];
   report: ScoutReport | null;
   onReport: (r: ScoutReport | null) => void;
@@ -122,6 +127,31 @@ const voteTally = (msgs: CouncilMessage[]) => {
   if (!votes.length) return '';
   const against = votes.filter((m) => m.statusAfter === 'Objects').length;
   return ` · vote ${votes.length - against} for, ${against} against`;
+};
+
+/** Feedback on a plan. Plans that worked become examples for the agents next time. */
+const OutcomeWidget: React.FC<{ outcome?: Outcome; count: number; onRate: (r: 'up' | 'down', stars: number | null) => void; onExport?: () => void }> = ({ outcome, count, onRate, onExport }) => {
+  const rating = outcome?.rating;
+  const stars = outcome?.stars ?? null;
+  return (
+    <div className="ceramic-panel rounded-2xl p-4 space-y-2.5">
+      <div className="font-display font-bold">How did this plan do?</div>
+      <div className="flex flex-wrap items-center gap-2">
+        <button type="button" aria-pressed={rating === 'up'} onClick={() => onRate('up', stars)} className={`px-3 py-1.5 rounded-xl border-2 text-sm font-bold ${rating === 'up' ? 'bg-[#1A8885] text-white border-[#1A8885]' : 'bg-white border-[#D9C7AE]'}`}>👍 Worked</button>
+        <button type="button" aria-pressed={rating === 'down'} onClick={() => onRate('down', stars)} className={`px-3 py-1.5 rounded-xl border-2 text-sm font-bold ${rating === 'down' ? 'bg-[#B93829] text-white border-[#B93829]' : 'bg-white border-[#D9C7AE]'}`}>👎 Didn't work</button>
+      </div>
+      <div className="flex flex-wrap items-center gap-1.5 text-xs">
+        <span className="font-semibold text-[#59473A]">Stars you got (optional):</span>
+        {[0, 1, 2, 3].map((n) => (
+          <button key={n} type="button" disabled={!rating} aria-pressed={stars === n} onClick={() => rating && onRate(rating, n)} className={`w-8 h-8 rounded-lg border-2 font-bold disabled:opacity-40 ${stars === n ? 'bg-[#2A1B0E] text-[#F6E7BE] border-[#2A1B0E]' : 'bg-white border-[#D9C7AE]'}`}>{n}</button>
+        ))}
+      </div>
+      <p className="text-xs text-[#59473A]">
+        {rating ? 'Saved. ' : ''}Plans that worked are shown to the generals as examples next time you attack a similar base ({count} saved).
+        {onExport && count > 0 && <button type="button" onClick={onExport} className="ml-1 underline font-semibold">Export my plan data</button>}
+      </p>
+    </div>
+  );
 };
 
 const STEP_LABELS = ['Show the base', 'Check what we found', 'Get your plan'];
@@ -562,6 +592,7 @@ export const GuidedScreen: React.FC<Props> = (p) => {
                     </div>
                   )}
                 </div>
+                {p.onRate && <OutcomeWidget outcome={p.outcome} count={p.outcomesCount ?? 0} onRate={p.onRate} onExport={p.onExportOutcomes} />}
                 <div className="flex flex-wrap gap-2">
                   <button type="button" onClick={p.onOpenLiveRaid} className="canyon-btn px-4 py-3 rounded-2xl bg-[#C8553D] text-white font-display font-bold text-sm flex items-center gap-2"><Radio className="w-4 h-4" /> Practice in Live Raid</button>
                   <button type="button" onClick={p.onOpenWarRoom} className="canyon-btn px-4 py-3 rounded-2xl bg-[#FFFBF4] border-2 border-[#D9C7AE] font-bold text-sm flex items-center gap-2"><Swords className="w-4 h-4" /> Full war room</button>

@@ -64,6 +64,8 @@ export interface AdkCouncilInput {
   knowledgeByAgent: Record<string, unknown[]>;
   /** Deep debate adds an objection-reply round and a council vote (about 6 more model calls). Default on. */
   deep?: boolean;
+  /** Plans that worked for this player in a similar situation (examples, not rules). */
+  playbook?: unknown[];
 }
 
 export type AdkEmit = (e: Record<string, unknown>) => void;
@@ -204,6 +206,7 @@ export async function runAdkAttackCouncil(input: AdkCouncilInput, emit: AdkEmit,
       wrap('playerData', s.player),
       wrap('yourKnowledge', s.knowledge?.[id] ?? []),
       `<RULE_ENGINE_FACTS>\n${JSON.stringify(s.facts)}\n</RULE_ENGINE_FACTS>`,
+      ...(s.playbook?.length ? [wrap('playbook_plans_that_worked_before_for_this_player', s.playbook)] : []),
     ].join('\n\n');
 
   const proposer = (id: 'fox' | 'owl' | 'lion') =>
@@ -309,6 +312,7 @@ export async function runAdkAttackCouncil(input: AdkCouncilInput, emit: AdkEmit,
         wrap('yourKnowledge', s.knowledge?.jackal ?? []),
         `<RULE_ENGINE_FACTS>\n${JSON.stringify(s.facts)}\n</RULE_ENGINE_FACTS>`,
         `<RULE_ENGINE_REFERENCE_PLAN>\n${JSON.stringify(s.reference)}\n</RULE_ENGINE_REFERENCE_PLAN>\nStart from this rule-based reference plan. Improve it using the debate, but every rule above must still hold.`,
+        ...(s.playbook?.length ? [wrap('playbook_plans_that_worked_before_for_this_player', s.playbook), 'The playbook holds plans that WORKED for this player in similar situations. Reuse what fits this base, but they are examples only: every rule above still wins.'] : []),
         'Reply with ONLY JSON: {"text": string (max 2 short sentences naming whose side you took and why), "reasoningSummary": string, "contribution": string, "citations": string[], "plan": ...}. ' + PLAN_JSON,
       ].join('\n\n');
     },
@@ -518,6 +522,7 @@ export async function runAdkAttackCouncil(input: AdkCouncilInput, emit: AdkEmit,
       knowledge: input.knowledgeByAgent,
       facts,
       reference,
+      playbook: input.playbook ?? [],
       iter: 0,
       stop: false,
     },

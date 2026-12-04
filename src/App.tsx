@@ -58,6 +58,7 @@ import { runTortoiseAttackChecks } from './utils/tortoiseChecks';
 import { normalizeAttackPlanFromApi, runAttackCouncilStage, runCouncilAgent, streamAdkCouncil, type AgentTurn } from './utils/api';
 import { warAudio } from './utils/audio';
 import { buildContext, composeBaselinePlan, repairPlan } from './rules/engine';
+import { loadOutcomes, makeOutcome, saveOutcomes, selectPlaybook, toJsonl, upsertOutcome, type Outcome } from './utils/playbook';
 import { fileToCompressedDataUrl } from './utils/image';
 
 const INITIAL_LAYERS: TableLayerState = {
@@ -80,6 +81,8 @@ export default function App() {
   const [playerData, setPlayerData] = useState<PlayerData>(() => loadPlayerData());
   const [villageData, setVillageData] = useState<VillageData>(() => loadVillageData());
   const [codeMap, setCodeMap] = useState<VillageCodeMap>(() => loadVillageCodeMap());
+  const [outcomes, setOutcomes] = useState<Outcome[]>(() => loadOutcomes());
+  useEffect(() => saveOutcomes(outcomes), [outcomes]);
 
   // Accessibility & Performance Preferences
   const [muted, setMuted] = useState(false);
@@ -137,6 +140,7 @@ export default function App() {
       { kind: 'knowledge', value: knowledgeBase, set: setKnowledgeBase, accept: (v) => Array.isArray(v) },
       { kind: 'player', value: playerData, set: setPlayerData, accept: (v: any) => Array.isArray(v?.troops) && Array.isArray(v?.heroes) },
       { kind: 'village', value: villageData, set: setVillageData, accept: (v: any) => v && typeof v === 'object' },
+      { kind: 'outcomes', value: outcomes, set: setOutcomes, accept: (v: unknown) => Array.isArray(v) },
       { kind: 'codemap', value: codeMap, set: setCodeMap, accept: (v: any) => v && typeof v === 'object' && v.troops },
     ],
     isDemoMode ? null : activePlan
@@ -472,6 +476,7 @@ export default function App() {
               village: villageData,
               knowledgeByAgent: kbByAgent,
               deep: deepDebate,
+              playbook: selectPlaybook(outcomes, typeof playerData.townHall === 'number' ? playerData.townHall : null, buildContext(playerData, scoutReport.markers).analysis),
             },
             (e) => {
               if (e.type === 'progress') setCouncilProgress(String(e.text));
@@ -1216,6 +1221,26 @@ export default function App() {
             onUpdatePlayer={(patch) => setPlayerData({ ...playerData, ...patch })}
             deepDebate={deepDebate}
             onChangeDeepDebate={setDeepDebate}
+            outcome={outcomes.find((o) => o.id === activePlan?.id)}
+            outcomesCount={outcomes.length}
+            onRate={
+              guidedMode === 'demo' || !activePlan || !scoutReport
+                ? undefined
+                : (rating, stars) => {
+                    const th = typeof playerData.townHall === 'number' ? playerData.townHall : null;
+                    const analysis = buildContext(playerData, scoutReport.markers).analysis;
+                    setOutcomes((list) => upsertOutcome(list, makeOutcome(activePlan, th, analysis, rating, stars)));
+                  }
+            }
+            onExportOutcomes={() => {
+              const blob = new Blob([toJsonl(outcomes)], { type: 'application/x-ndjson' });
+              const url = URL.createObjectURL(blob);
+              const el = document.createElement('a');
+              el.href = url;
+              el.download = 'war-council-plan-outcomes.jsonl';
+              el.click();
+              URL.revokeObjectURL(url);
+            }}
             knowledgeBase={knowledgeBase}
             report={scoutReport}
             onReport={(r) => {

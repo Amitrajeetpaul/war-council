@@ -52,6 +52,12 @@ not from hard-coded tables.
 These measure rule compliance on generated bases, not whether a plan would win a real battle. Five real-agent
 cases is a small sample.
 
+### Learning from results
+Under each plan you can mark it **Worked / Didn't work** and enter the stars you got. Plans that worked are stored
+(in your browser, and synced to your account if you sign in) and shown to the generals as examples the next time you
+attack a similar base (same Town Hall +/- 1, similar anti-air). They are examples only: the rules always win.
+"Export my plan data" downloads everything as JSON Lines, which can later be used to fine-tune a model.
+
 ### Attack replay
 Step 3 opens an animated 3D replay of the plan: troops march along the planned path, spells land on time, defenses
 fire and towers fall, with a scrubber and live callouts. It is a visual walkthrough, not a prediction.
