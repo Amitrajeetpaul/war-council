@@ -120,7 +120,7 @@ export const WarCampScreen: React.FC<WarCampScreenProps> = ({
               Hawk · Fox · Owl · Lion · Jackal · Porcupine · Tortoise · Camel · Wolf · Falcon
             </span>
           </div>
-          <div className="grid grid-cols-2 sm:grid-cols-5 lg:grid-cols-10 gap-2.5">
+          <div className="grid grid-cols-5 lg:grid-cols-10 gap-2">
             {AGENT_ORDER.map((id) => {
               const agent = AGENTS[id];
               return (
@@ -132,7 +132,7 @@ export const WarCampScreen: React.FC<WarCampScreenProps> = ({
                   <span className="mt-1.5 text-xs font-bold text-[#FFFBF4]">
                     {agent.name}
                   </span>
-                  <span className="text-[11px] text-[#C9C1B2] leading-tight">
+                  <span className="hidden sm:block text-[11px] text-[#C9C1B2] leading-tight">
                     {agent.title}
                   </span>
                 </div>
