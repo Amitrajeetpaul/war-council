@@ -957,6 +957,19 @@ export default function App() {
   const [guidedMode, setGuidedMode] = useState<'my' | 'demo'>('my');
   const [pendingImage, setPendingImage] = useState<string | null>(null);
   const [debateMode, setDebateMode] = useState<'rules' | 'quick' | 'deep'>('deep');
+  const [aiAvailable, setAiAvailable] = useState(true);
+  // If the server has no Gemini key, start in Rules only mode (the plan still works).
+  useEffect(() => {
+    fetch('/api/health')
+      .then((r) => r.json())
+      .then((h) => {
+        if (h && h.hasGeminiKey === false) {
+          setAiAvailable(false);
+          setDebateMode('rules');
+        }
+      })
+      .catch(() => {});
+  }, []);
   const [goal, setGoalState] = useState<AttackGoal>(() => {
     try {
       const g = window.localStorage.getItem('warcouncil_goal_v1');
@@ -1265,6 +1278,7 @@ export default function App() {
             onUpdatePlayer={(patch) => setPlayerData({ ...playerData, ...patch })}
             debateMode={debateMode}
             onChangeDebateMode={setDebateMode}
+            aiAvailable={aiAvailable}
             goal={goal}
             onChangeGoal={setGoal}
             onOpenAdvanced={(s) => goNav(s)}

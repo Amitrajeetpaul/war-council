@@ -38,6 +38,10 @@ Choose **Rules only** under "How should the plan be made?" to use the AI for the
 builds and checks the whole plan with no debate. **Quick debate** costs about 10 to 14 AI calls and **Deep debate** about 16 to 20.
 With a free-tier key (about 20 requests per model per day) Rules only lets you plan many more bases.
 
+### Works with no AI key
+If the server has no Gemini key, the app starts in Rules only mode and offers **Place the buildings by hand**: pick a building type
+and tap its position on the photo. The weak points, the plan, the checks and the 3D replay all work without any AI call.
+
 ### Attack goal
 Before planning, choose **Loot**, **Trophies** or **War 3-star**. The goal changes the entry side (toward the storages for
 loot, toward the Town Hall for trophies, the easiest side for war), the army (Goblin-heavy for loot, leaner for trophies,

@@ -9,6 +9,7 @@ import type {
 } from '../types/warCouncil';
 import { AgentAvatar } from '../components/AgentAvatar';
 import { ErrorBoundary } from '../components/ErrorBoundary';
+import { ManualPlacer } from '../components/ManualPlacer';
 import { AGENTS } from '../data/agents';
 import { DEMO_BASE_IMAGE, DEMO_RECORDING, shouldReplayDemo } from '../data/demoPlayer';
 import { CONFIDENCE_PLAIN, MARKER_GLOSSARY } from '../data/markerGlossary';
@@ -55,6 +56,8 @@ interface Props {
   onUpdatePlayer?: (patch: Partial<PlayerData>) => void;
   debateMode?: 'rules' | 'quick' | 'deep';
   onChangeDebateMode?: (m: 'rules' | 'quick' | 'deep') => void;
+  /** False when the server has no Gemini key: scanning and debates are unavailable. */
+  aiAvailable?: boolean;
   goal?: AttackGoal;
   onChangeGoal?: (g: AttackGoal) => void;
   outcome?: Outcome;
@@ -229,6 +232,7 @@ export const GuidedScreen: React.FC<Props> = (p) => {
   const [dragging, setDragging] = useState(false);
   const [showReasoning, setShowReasoning] = useState(false);
   const [view, setView] = useState<View>('map');
+  const [placing, setPlacing] = useState(false);
   const webgl = React.useMemo(() => canUseWebGL() && !p.lowGraphics, [p.lowGraphics]);
   const [planRequested, setPlanRequested] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -384,6 +388,9 @@ export const GuidedScreen: React.FC<Props> = (p) => {
           <div className="space-y-1">
             <div>{err}</div>
             <div className="text-xs font-medium">Nothing was faked. {step === 1 ? 'Press the scan button again.' : 'Press the button again to retry.'}</div>
+            {step === 1 && image && p.mode === 'my' && !placing && (
+              <button type="button" onClick={() => setPlacing(true)} className="underline font-bold text-xs">Place the buildings by hand instead</button>
+            )}
           </div>
         </div>
       )}
@@ -391,6 +398,21 @@ export const GuidedScreen: React.FC<Props> = (p) => {
       {/* STEP 1 */}
       {step === 1 && (
         <section className="grid lg:grid-cols-5 gap-5">
+          {placing && image ? (
+            <div className="lg:col-span-5 ceramic-panel rounded-2xl p-5 space-y-3">
+              <h2 className="font-display text-lg font-bold">1. Place the buildings by hand</h2>
+              <ManualPlacer
+                imageUrl={image.url}
+                imageWidth={image.w}
+                imageHeight={image.h}
+                onCancel={() => setPlacing(false)}
+                onDone={(markers) => {
+                  setPlacing(false);
+                  p.onReport({ imageDataUrl: image.url, imageWidth: image.w, imageHeight: image.h, markers, weakSides: [], unclearAreas: ['Buildings were placed by hand, so check the positions.'], citations: [], confirmedByUser: false });
+                }}
+              />
+            </div>
+          ) : (<>
           <div className="lg:col-span-3 ceramic-panel rounded-2xl p-5 space-y-3">
             <h2 className="font-display text-lg font-bold">1. Show the enemy base</h2>
             <div
@@ -515,8 +537,19 @@ export const GuidedScreen: React.FC<Props> = (p) => {
               {scanning ? 'Scanning...' : 'Scan this base'}
             </button>
             </ActionBar>
+            {p.aiAvailable === false && p.mode === 'my' && (
+              <p role="status" className="text-xs font-semibold text-[#7A4A06] bg-[#F2B154]/25 border border-[#F2B154] rounded-lg p-2">
+                No AI key is set on this server, so scanning is off. Place the buildings by hand below. The plan, weak points and replay still work.
+              </p>
+            )}
+            {image && p.mode === 'my' && (
+              <button type="button" onClick={() => setPlacing(true)} className={`w-full px-4 py-2.5 rounded-xl border-2 border-[#8B5E34] font-bold text-sm ${p.aiAvailable === false ? 'bg-[#2A1B0E] text-[#F6E7BE]' : 'bg-[#F5E8CB]'}`}>
+                {p.aiAvailable === false ? 'Place the buildings by hand' : 'Or place the buildings by hand (no AI needed)'}
+              </button>
+            )}
             <p className="text-xs text-[#59473A] flex gap-1.5"><Info className="w-4 h-4 shrink-0" /> This is advice only. The app never touches or automates the game.</p>
           </div>
+          </>)}
         </section>
       )}
 
