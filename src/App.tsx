@@ -51,7 +51,7 @@ import {
   validateCitations,
 } from './utils/retrieval';
 import { runTortoiseAttackChecks } from './utils/tortoiseChecks';
-import { normalizeAttackPlanFromApi, runAttackCouncilStage } from './utils/api';
+import { normalizeAttackPlanFromApi, runAttackCouncilStage, runCouncilAgent, type AgentTurn } from './utils/api';
 import { warAudio } from './utils/audio';
 
 const INITIAL_LAYERS: TableLayerState = {
@@ -100,6 +100,7 @@ export default function App() {
     useState<TortoiseCheckResult | null>(null);
   const [isRunningCouncil, setIsRunningCouncil] = useState(false);
   const [councilError, setCouncilError] = useState<string | null>(null);
+  const [councilProgress, setCouncilProgress] = useState<string>('');
   const [showSandstorm, setShowSandstorm] = useState(false);
   const [showApprovalBurst, setShowApprovalBurst] = useState(false);
 
@@ -407,16 +408,109 @@ export default function App() {
 
       const allProvidedKb = Object.values(kbByAgent).flat();
 
-      // Stage 1: Specialists (Fox, Owl, Lion) + Disagreement + Jackal combined plan
+      // Stage 1: REAL DEBATE. Each general is a separate, independent model call.
+      const scoutPayload = {
+        markers: scoutReport.markers,
+        weakSides: scoutReport.weakSides,
+        unclearAreas: scoutReport.unclearAreas,
+      };
+      const debaters = ['fox', 'owl', 'lion'] as const;
+      const stream: CouncilMessage[] = [];
+      const toMessage = (
+        t: AgentTurn,
+        stage: CouncilMessage['stage'],
+        idx: number
+      ): CouncilMessage => ({
+        id: `msg-${t.agentId}-${t.task}-${Date.now()}-${idx}`,
+        agentId: t.agentId as AgentId,
+        stage,
+        text: String(t.text || ''),
+        reasoningSummary: String(t.reasoningSummary || ''),
+        contribution: String(t.contribution || ''),
+        citations: validateCitations(Array.isArray(t.citations) ? t.citations : [], allProvidedKb).valid,
+        rejectedCitations: validateCitations(Array.isArray(t.citations) ? t.citations : [], allProvidedKb).rejected,
+        statusAfter: /object|disagree/i.test(t.stance) ? 'Objects' : 'Agrees',
+        focusMarkerId: scoutReport.markers[idx % Math.max(1, scoutReport.markers.length)]?.id,
+        timestamp: new Date().toISOString(),
+      });
+      const failMessage = (agentId: AgentId, why: string, idx: number): CouncilMessage => ({
+        id: `msg-${agentId}-fail-${Date.now()}-${idx}`,
+        agentId,
+        stage: 'specialists',
+        text: 'I could not reach the model this round, so I sit this one out.',
+        reasoningSummary: why,
+        contribution: 'No contribution (call failed; nothing was invented).',
+        citations: [],
+        statusAfter: 'Objects',
+        timestamp: new Date().toISOString(),
+      });
+
+      // Round 1: independent proposals, in parallel; nobody sees anyone else.
+      setCouncilProgress('Round 1: Fox, Owl and Lion each form their own plan...');
+      const round1 = await Promise.allSettled(
+        debaters.map((id) =>
+          runCouncilAgent({
+            agentId: id,
+            task: 'propose',
+            scoutReport: scoutPayload,
+            playerData,
+            knowledge: kbByAgent[id],
+          })
+        )
+      );
+      const proposals: Record<string, string> = {};
+      round1.forEach((r, i) => {
+        if (r.status === 'fulfilled') {
+          proposals[debaters[i]] = r.value.proposal;
+          stream.push(toMessage(r.value, 'specialists', i));
+        } else {
+          stream.push(failMessage(debaters[i], String(r.reason?.message ?? r.reason), i));
+        }
+      });
+      setCouncilMessages([...stream]);
+      if (Object.keys(proposals).length === 0) {
+        throw new Error('No general could respond. Check the Gemini key/quota and retry; nothing was faked.');
+      }
+
+      // Round 2: each general reads the OTHER generals' proposals and objects or agrees.
+      setCouncilProgress('Round 2: the generals read each other\u2019s plans and argue...');
+      const round2 = await Promise.allSettled(
+        debaters
+          .filter((id) => proposals[id])
+          .map((id) =>
+            runCouncilAgent({
+              agentId: id,
+              task: 'respond',
+              scoutReport: scoutPayload,
+              playerData,
+              knowledge: kbByAgent[id],
+              proposals: Object.fromEntries(Object.entries(proposals).filter(([k]) => k !== id)),
+            })
+          )
+      );
+      const rebuttals: Array<{ agentId: string; stance: string; text: string; reasoning: string }> = [];
+      round2.forEach((r, i) => {
+        if (r.status === 'fulfilled') {
+          rebuttals.push({
+            agentId: r.value.agentId,
+            stance: r.value.stance,
+            text: r.value.text,
+            reasoning: r.value.reasoningSummary,
+          });
+          stream.push(toMessage(r.value, /object|disagree/i.test(r.value.stance) ? 'disagreement' : 'specialists', i + 3));
+        }
+      });
+
+      setCouncilMessages([...stream]);
+
+      // Jackal reads the whole debate and commits to ONE plan.
+      setCouncilProgress('Jackal weighs the debate and commits to one plan...');
       const stage1 = await runAttackCouncilStage({
         stage: 'specialists_and_plan',
-        scoutReport: {
-          markers: scoutReport.markers,
-          weakSides: scoutReport.weakSides,
-          unclearAreas: scoutReport.unclearAreas,
-        },
+        scoutReport: scoutPayload,
         playerData,
         knowledgeByAgent: kbByAgent,
+        debate: { proposals, rebuttals },
       });
 
       let plan = normalizeAttackPlanFromApi(
@@ -425,40 +519,24 @@ export default function App() {
         'Initial Combined Plan'
       );
 
-      const stream: CouncilMessage[] = (stage1.messages ?? []).map(
-        (m: Record<string, unknown>, idx: number) => {
-          const { valid, rejected } = validateCitations(
-            Array.isArray(m.citations) ? (m.citations as string[]) : [],
-            allProvidedKb
-          );
-          const idStr = String(m.agentId || 'jackal');
-          const agentId = (
-            ['hawk', 'fox', 'owl', 'lion', 'jackal', 'porcupine', 'tortoise', 'falcon'].includes(
-              idStr
-            )
-              ? idStr
-              : 'jackal'
-          ) as AgentId;
-          return {
-            id: `msg-s1-${idx}`,
-            agentId,
-            stage:
-              m.stage === 'disagreement'
-                ? 'disagreement'
-                : m.stage === 'plan'
-                ? 'plan'
-                : 'specialists',
-            text: String(m.text || ''),
-            reasoningSummary: String(m.reasoningSummary || ''),
-            contribution: String(m.contribution || ''),
-            citations: valid,
-            rejectedCitations: rejected,
-            statusAfter: m.statusAfter === 'Objects' ? 'Objects' : 'Agrees',
-            focusMarkerId: scoutReport.markers[idx % Math.max(1, scoutReport.markers.length)]?.id,
-            timestamp: new Date().toISOString(),
-          };
-        }
-      );
+      (stage1.messages ?? []).slice(0, 1).forEach((m: Record<string, unknown>, idx: number) => {
+        const { valid, rejected } = validateCitations(
+          Array.isArray(m.citations) ? (m.citations as string[]) : [],
+          allProvidedKb
+        );
+        stream.push({
+          id: `msg-jackal-plan-${Date.now()}-${idx}`,
+          agentId: 'jackal',
+          stage: 'plan',
+          text: String(m.text || ''),
+          reasoningSummary: String(m.reasoningSummary || ''),
+          contribution: String(m.contribution || 'Combined the debate into one plan.'),
+          citations: valid,
+          rejectedCitations: rejected,
+          statusAfter: 'Agrees',
+          timestamp: new Date().toISOString(),
+        });
+      });
 
       // Stage 2: Porcupine Critic
       const critique = await runAttackCouncilStage({
@@ -501,6 +579,28 @@ export default function App() {
         timestamp: new Date().toISOString(),
       });
 
+      // The accused general answers the Critic (concede or defend) BEFORE Jackal revises.
+      let defenseNote = '';
+      const accused = String(critique.responsibleAgent || '').toLowerCase();
+      if (rejectedByPorcupine && (debaters as readonly string[]).includes(accused)) {
+        try {
+          setCouncilProgress(`${accused[0].toUpperCase()}${accused.slice(1)} answers the Critic...`);
+          const d = await runCouncilAgent({
+            agentId: accused,
+            task: 'defend',
+            scoutReport: scoutPayload,
+            playerData,
+            knowledge: kbByAgent[accused as 'fox' | 'owl' | 'lion'],
+            critique: { reasons: critique.reasons, text: critique.text },
+            transcript: { plan: plan.summary },
+          });
+          stream.push(toMessage(d, 'disagreement', 9));
+          defenseNote = ` ${accused.toUpperCase()} replied: ${d.text} (${d.proposal})`;
+        } catch {
+          /* the revision still proceeds without the reply */
+        }
+      }
+
       // Deterministic Tortoise Pre-check before Revision / Callouts
       let tCheck = runTortoiseAttackChecks({
         plan,
@@ -516,7 +616,7 @@ export default function App() {
         scoutReport: { markers: scoutReport.markers },
         playerData,
         previousPlan: plan,
-        critiqueReason: rejectedByPorcupine ? plan.criticReason : '',
+        critiqueReason: rejectedByPorcupine ? `${plan.criticReason}${defenseNote}` : '',
         tortoiseFeedback: tCheck.verdict !== 'APPROVED' ? tCheck.summary : '',
         knowledgeByAgent: { jackal: kbByAgent.jackal, falcon: kbByAgent.falcon },
       });
@@ -593,7 +693,7 @@ export default function App() {
       setActivePlan(plan);
       setTortoiseAttackResult(tCheck);
       setCouncilMessages(stream);
-      setVisibleMessageCount(1);
+      setVisibleMessageCount((c) => Math.max(1, c));
 
       if (tCheck.verdict === 'APPROVED') {
         setShowApprovalBurst(true);
@@ -608,6 +708,7 @@ export default function App() {
       );
     } finally {
       setIsRunningCouncil(false);
+      setCouncilProgress('');
     }
   };
 
@@ -836,6 +937,7 @@ export default function App() {
             previousPlan={effectivePreviousPlan}
             tortoiseResult={effectiveTortoiseAttackResult}
             isRunningCouncil={isRunningCouncil}
+            councilProgress={councilProgress}
             councilError={councilError}
             onRunRealCouncil={handleRunRealAttackCouncil}
             viewMode={viewMode}

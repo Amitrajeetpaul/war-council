@@ -176,6 +176,80 @@ export async function startServer() {
     }
   });
 
+  // 2a. INDEPENDENT AGENT: one general = one separate model call with its own persona.
+  const PERSONAS: Record<string, string> = {
+    fox: 'FOX, Funnel & Pathing specialist. Sly and precise. You care about funnel lanes, entry side, troop paths and drift. You distrust plans that rely on troops "just going the right way".',
+    owl: 'OWL, Spell & Siege Master. Calm and mathematical. You care about spell choice, drop points, timing in seconds, siege machine and Clan Castle troops. You hate wasted spells.',
+    lion: 'LION, Hero Commander. Bold and protective of heroes. You care about hero roles, abilities, pets, equipment and keeping heroes alive and available.',
+    jackal: 'JACKAL, Battle Tactician and lead planner. Decisive. You weigh rival advice and commit to one plan.',
+    porcupine: 'PORCUPINE, the Critic. Blunt and suspicious. You hunt for weak funnels, trap pockets, pathing drift and unsupported assumptions.',
+    camel: 'CAMEL, Upgrade & Economy planner. Patient and thrifty.',
+    wolf: 'WOLF, War Strategist. Disciplined; watches war schedules and hero availability.',
+    falcon: 'FALCON, Raid Caller. Brief and calm under pressure.',
+  };
+
+  app.post('/api/council/agent', async (req, res) => {
+    try {
+      const { agentId, task, scoutReport, playerData, knowledge, proposals, critique, transcript } = req.body ?? {};
+      const persona = PERSONAS[String(agentId)];
+      if (!persona) return res.status(400).json({ error: 'Unknown agent.' });
+      if (!['propose', 'respond', 'defend'].includes(task)) return res.status(400).json({ error: 'Unknown task.' });
+      if (!scoutReport || !playerData) return res.status(400).json({ error: 'Scout report and player data are required.' });
+
+      const taskText: Record<string, string> = {
+        propose:
+          'Give YOUR OWN independent recommendation for this attack from your specialty only. You have not heard from the other generals. In "proposal" give concrete specifics (lanes, drop points 0..1, spells with timing, hero roles, etc.) using only units unlocked in playerData at their exact levels.',
+        respond:
+          'Read the other generals\' proposals. Disagree where you genuinely see a conflict with YOUR specialty (name the general and the exact point). Agree only where it holds up. If you object, state the change you require. Do not just repeat your own proposal.',
+        defend:
+          'The Critic rejected the plan and named you as responsible. Either CONCEDE specific points and state the fix, or DEFEND with a concrete reason. Be honest: do not defend a real flaw.',
+      };
+
+      const prompt = [
+        `You are ${persona}`,
+        `TASK (${task}): ${taskText[task]}`,
+        'Speak in at most 2 short sentences in "text". Never invent stats or hidden traps; label guesses Estimated or Unsure. Cite only entry IDs present in the provided knowledge.',
+        wrapUntrustedData('confirmedScoutMarkers', {
+          markers: scoutReport.markers,
+          weakSides: scoutReport.weakSides,
+          unclearAreas: scoutReport.unclearAreas,
+        }),
+        wrapUntrustedData('playerData', playerData),
+        wrapUntrustedData('yourKnowledge', knowledge ?? []),
+        proposals ? wrapUntrustedData('otherGeneralsProposals', proposals) : '',
+        critique ? wrapUntrustedData('criticRejection', critique) : '',
+        transcript ? wrapUntrustedData('debateSoFar', transcript) : '',
+      ]
+        .filter(Boolean)
+        .join('\n\n');
+
+      const ai = getGeminiClient();
+      const response = await generate(ai, {
+        contents: prompt,
+        config: {
+          systemInstruction: DATA_SAFETY_DIRECTIVE,
+          responseMimeType: 'application/json',
+          responseSchema: {
+            type: Type.OBJECT,
+            properties: {
+              text: { type: Type.STRING },
+              stance: { type: Type.STRING },
+              reasoningSummary: { type: Type.STRING },
+              contribution: { type: Type.STRING },
+              proposal: { type: Type.STRING },
+              citations: { type: Type.ARRAY, items: { type: Type.STRING } },
+            },
+            required: ['text', 'stance', 'reasoningSummary', 'contribution', 'proposal', 'citations'],
+          },
+        },
+      });
+      const out = JSON.parse((response.text ?? '{}').trim());
+      return res.json({ agentId, task, ...out });
+    } catch (err) {
+      return res.status(500).json({ error: err instanceof Error ? err.message : 'Agent call failed.', agentId: req.body?.agentId });
+    }
+  });
+
   // 2. ATTACK COUNCIL: Batched specialists + Jackal plan + Porcupine critique + optional revision + Falcon callouts
   app.post('/api/council/attack', async (req, res) => {
     try {
@@ -187,6 +261,7 @@ export async function startServer() {
         previousPlan,
         critiqueReason,
         tortoiseFeedback,
+        debate,
       } = req.body ?? {};
 
       if (!scoutReport || !playerData) {
@@ -196,7 +271,21 @@ export async function startServer() {
       const ai = getGeminiClient();
 
       if (stage === 'specialists_and_plan') {
-        const prompt = [
+        const prompt = debate
+          ? [
+              'You are JACKAL, the lead Battle Tactician. Three generals (Fox, Owl, Lion) already debated INDEPENDENTLY in separate rounds. Their proposals and rebuttals are in "debate".',
+              'Resolve every objection explicitly. Produce ONE combined AttackPlan strictly using the exact troop & spell levels from playerData (never invent higher levels).',
+              'In "messages" return exactly ONE message from jackal (stage "plan"): max 2 short sentences naming which general you sided with on the main disagreement and why. Put the full reasoning in reasoningSummary.',
+              wrapUntrustedData('debate', debate),
+              wrapUntrustedData('confirmedScoutMarkers', {
+                markers: scoutReport.markers,
+                weakSides: scoutReport.weakSides,
+                unclearAreas: scoutReport.unclearAreas,
+              }),
+              wrapUntrustedData('playerData', playerData),
+              wrapUntrustedData('knowledgeByAgent', knowledgeByAgent ?? {}),
+            ].join('\n\n')
+          : [
           'Run the Attack Council opening phase in ONE structured response:',
           '1. FOX (Funnel & Pathing): Propose funnel lanes (westFunnel, eastFunnel), main troop path coordinates (0..1), and drift warning.',
           '2. OWL (Spell & Siege Master): Recommend spells, drop coordinates (0..1), timings (seconds), siege machine and CC troops using ONLY units/spells unlocked in playerData.',

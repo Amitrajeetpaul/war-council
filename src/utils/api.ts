@@ -191,3 +191,26 @@ export function normalizeAttackPlanFromApi(
 }
 
 export type { ScoutReport };
+
+export interface AgentTurn {
+  agentId: string;
+  task: 'propose' | 'respond' | 'defend';
+  text: string;
+  stance: string;
+  reasoningSummary: string;
+  contribution: string;
+  proposal: string;
+  citations: string[];
+}
+
+/** One general = one independent model call. */
+export async function runCouncilAgent(payload: Record<string, unknown>): Promise<AgentTurn> {
+  const res = await safeFetch('/api/council/agent', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error((data as any).error || 'Agent call failed.');
+  return data as AgentTurn;
+}

@@ -38,6 +38,7 @@ interface WarRoomScreenProps {
   previousPlan: AttackPlan | null;
   tortoiseResult: TortoiseCheckResult | null;
   isRunningCouncil: boolean;
+  councilProgress?: string;
   councilError: string | null;
   onRunRealCouncil: () => void;
   viewMode: CouncilViewMode;
@@ -79,6 +80,7 @@ export const WarRoomScreen: React.FC<WarRoomScreenProps> = ({
   previousPlan,
   tortoiseResult,
   isRunningCouncil,
+  councilProgress,
   councilError,
   onRunRealCouncil,
   viewMode,
@@ -589,7 +591,7 @@ export const WarRoomScreen: React.FC<WarRoomScreenProps> = ({
                 <div className="text-center py-10 text-xs text-[#6B5A4C] space-y-2">
                   <p>
                     {isRunningCouncil
-                      ? 'The generals are reviewing the confirmed markers and War Library entries...'
+                      ? councilProgress || 'The generals are reviewing the confirmed markers and War Library entries...'
                       : 'Press "Convene Attack Council" to start the specialist debate.'}
                   </p>
                 </div>
