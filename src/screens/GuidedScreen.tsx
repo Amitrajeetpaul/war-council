@@ -503,6 +503,12 @@ export const GuidedScreen: React.FC<Props> = (p) => {
                 <PlanLegend />
               </div>
               <div className="lg:col-span-2 order-1 lg:order-2 space-y-4">
+                {p.plan.label.startsWith('Rule-based') && (
+                  <div role="status" className="border-2 border-[#8B5E34] bg-[#F2B154]/25 rounded-xl p-3 text-sm font-semibold flex gap-2">
+                    <Info className="w-5 h-5 shrink-0" />
+                    <span>The AI generals could not be reached, so this plan comes from the rule engine only. It is valid and rule-checked, but not debated. Try again later for the full council.</span>
+                  </div>
+                )}
                 {verdictUi && (
                   <div className={`border-2 rounded-xl p-3 text-sm font-semibold flex gap-2 ${verdictUi.cls}`}>{verdictUi.icon}<span>{verdictUi.text}</span></div>
                 )}

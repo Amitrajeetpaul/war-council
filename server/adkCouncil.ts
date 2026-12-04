@@ -467,16 +467,23 @@ export async function runAdkAttackCouncil(input: AdkCouncilInput, emit: AdkEmit,
     },
   });
 
+  let agentReplies = 0;
+  let lastModelError = '';
   for await (const event of runner.runAsync({
     userId: 'commander',
     sessionId: session.id,
     newMessage: { role: 'user', parts: [{ text: 'Convene the attack council.' }] },
   })) {
+    const failure = (event as any).errorMessage || (event as any).errorCode;
+    if (failure) lastModelError = String(failure);
     if (!isFinalResponse(event)) continue;
     const text = stringifyContent(event);
-    if (!text || event.author === 'user' || event.author === 'critic_gate') continue;
+    if (!text || event.author === 'user' || event.author === 'critic_gate' || event.author === 'rule_repair') continue;
+    agentReplies += 1;
     emit({ type: 'agent', author: event.author, data: parseJson(text) });
   }
+  // If no general answered, the model calls all failed: report it instead of presenting an empty council.
+  if (agentReplies === 0) throw new Error(lastModelError || 'No general could respond (the Gemini models are unavailable or out of quota).');
 
   const final = (await runner.sessionService.getSession({
     appName: 'war-council',

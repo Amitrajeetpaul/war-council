@@ -57,7 +57,7 @@ import {
 import { runTortoiseAttackChecks } from './utils/tortoiseChecks';
 import { normalizeAttackPlanFromApi, runAttackCouncilStage, runCouncilAgent, streamAdkCouncil, type AgentTurn } from './utils/api';
 import { warAudio } from './utils/audio';
-import { buildContext, repairPlan } from './rules/engine';
+import { buildContext, composeBaselinePlan, repairPlan } from './rules/engine';
 import { fileToCompressedDataUrl } from './utils/image';
 
 const INITIAL_LAYERS: TableLayerState = {
@@ -443,6 +443,7 @@ export default function App() {
           let planRaw: Record<string, unknown> = {};
           let falconData: Record<string, any> = {};
           let serverRules: Record<string, any> | null = null;
+          let adkReplies = 0;
           const push = (agentId: AgentId, stage: CouncilMessage['stage'], d: Record<string, any>, contribution?: string) => {
             const cites = validateCitations(Array.isArray(d.citations) ? d.citations : [], allProvidedKb);
             stream.push({
@@ -473,6 +474,7 @@ export default function App() {
             (e) => {
               if (e.type === 'progress') setCouncilProgress(String(e.text));
               else if (e.type === 'agent') {
+                adkReplies += 1;
                 const author = String(e.author);
                 const id = author.split('_')[0];
                 const d = e.data ?? {};
@@ -507,6 +509,7 @@ export default function App() {
             }
           );
 
+          if (adkReplies === 0) throw new Error('The council returned no answers.');
           plan = normalizeAttackPlanFromApi(
             planRaw,
             `plan-v${revisions + 1}-${Date.now()}`,
@@ -879,12 +882,40 @@ export default function App() {
         warAudio.playApprove();
       }
     } catch (err) {
-      warAudio.playReject();
-      setCouncilError(
-        err instanceof Error
-          ? err.message
-          : 'Attack Council failed. No agent responses were faked — retry once ready.'
-      );
+      const reason = err instanceof Error ? err.message : 'unknown error';
+      // Safety net: if the AI council cannot run at all, the rule engine still produces a valid plan.
+      try {
+        const ctx = buildContext(playerData, scoutReport.markers);
+        let fallback = normalizeAttackPlanFromApi(composeBaselinePlan(ctx), `plan-rules-${Date.now()}`, 'Rule-based plan (AI unavailable)');
+        fallback.callouts = [
+          { t: 0, say: 'Send the tanks in first at the entry side.' },
+          { t: 10, say: 'Wall Breakers open the wall behind the tanks.' },
+          { t: 18, say: 'Ranged troops follow and clean up.' },
+          { t: 40, say: 'Use your spells on the main push.' },
+        ];
+        fallback = repairPlan(fallback, ctx);
+        const tc = runTortoiseAttackChecks({ plan: fallback, player: playerData, knowledgeBase, village: villageData, isDemoMode: false });
+        setActivePlan(fallback);
+        setTortoiseAttackResult(tc);
+        setCouncilMessages([
+          {
+            id: `msg-rules-fallback-${Date.now()}`,
+            agentId: 'tortoise',
+            stage: 'verdict',
+            text: 'The AI generals could not be reached, so this plan was built by the rule engine alone.',
+            reasoningSummary: `Reason: ${reason.slice(0, 220)}`,
+            contribution: 'Rule-based plan: valid and rule-checked, but not debated by the generals.',
+            citations: [],
+            statusAfter: 'Objects',
+            timestamp: new Date().toISOString(),
+          },
+        ]);
+        setVisibleMessageCount(1);
+        setCouncilError(null);
+      } catch {
+        warAudio.playReject();
+        setCouncilError(reason);
+      }
     } finally {
       setIsRunningCouncil(false);
       setCouncilProgress('');
