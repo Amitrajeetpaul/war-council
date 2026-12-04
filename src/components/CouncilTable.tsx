@@ -824,7 +824,7 @@ export const CouncilTable: React.FC<CouncilTableProps> = ({
                 onClick={() => handleSwitchView('3d')}
                 className={`canyon-btn px-3.5 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap shrink-0 flex items-center gap-1.5 ${
                   viewMode === '3d'
-                    ? 'bg-[#1A8885] text-[#FFFBF4] shadow-sm'
+                    ? 'bg-[#157370] text-[#FFFBF4] shadow-sm'
                     : 'text-[#1A1C30] hover:bg-white/60'
                 }`}
               >
@@ -919,8 +919,8 @@ export const CouncilTable: React.FC<CouncilTableProps> = ({
                 }}
                 className={`canyon-btn px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1 whitespace-nowrap ${
                   addMode
-                    ? 'bg-[#C8553D] text-white'
-                    : 'bg-[#1A8885] text-white hover:bg-[#14706D]'
+                    ? 'bg-[#B4452E] text-white'
+                    : 'bg-[#157370] text-white hover:bg-[#0F5F5C]'
                 }`}
               >
                 <Plus className="w-3.5 h-3.5" />
@@ -1189,7 +1189,7 @@ export const CouncilTable: React.FC<CouncilTableProps> = ({
                       title={`${marker.type} (${marker.confidence})`}
                     >
                       <span
-                        className={`flex items-center justify-center w-7 h-7 rounded-full text-[11px] font-bold text-white shadow-md transition-transform ${
+                        className={`flex items-center justify-center w-7 h-7 rounded-full text-xs font-bold text-white shadow-md transition-transform ${
                           isSelected || isHighlighted ? 'scale-125 ring-4 ring-[#2BB3A9]' : 'hover:scale-110'
                         }`}
                         style={{
@@ -1199,7 +1199,7 @@ export const CouncilTable: React.FC<CouncilTableProps> = ({
                       >
                         {getMarkerCode(marker.type)}
                       </span>
-                      <span className="opacity-0 group-hover:opacity-100 pointer-events-none absolute left-1/2 -translate-x-1/2 -top-8 px-2 py-0.5 rounded bg-[#1A1C30] text-[#F6EFE4] text-[11px] font-medium whitespace-nowrap shadow">
+                      <span className="opacity-0 group-hover:opacity-100 pointer-events-none absolute left-1/2 -translate-x-1/2 -top-8 px-2 py-0.5 rounded bg-[#1A1C30] text-[#F6EFE4] text-xs font-medium whitespace-nowrap shadow">
                         {marker.type}
                       </span>
                     </button>
@@ -1238,11 +1238,11 @@ export const CouncilTable: React.FC<CouncilTableProps> = ({
               <span className="font-bold text-[#2BB3A9]">
                 Corners & Centre Alignment Test: {alignmentTest.passed ? 'PASS' : 'FAIL'}
               </span>
-              <span className="font-mono text-[11px] opacity-80">
+              <span className="font-mono text-xs opacity-80">
                 Max err: {alignmentTest.maxError.toExponential(1)}
               </span>
             </div>
-            <div className="space-y-1 font-mono text-[11px]">
+            <div className="space-y-1 font-mono text-xs">
               {alignmentTest.points.map((pt) => (
                 <div key={pt.label} className="flex justify-between gap-3 opacity-90">
                   <span>{pt.label}</span>
@@ -1351,7 +1351,7 @@ export const CouncilTable: React.FC<CouncilTableProps> = ({
                   <option value="Estimated">Estimated</option>
                   <option value="Unsure">Unsure</option>
                 </select>
-                <span className="font-mono text-[11px] text-[#59473A] tabular-nums">
+                <span className="font-mono text-xs text-[#59473A] tabular-nums">
                   ({selectedMarker.x.toFixed(2)}, {selectedMarker.y.toFixed(2)})
                 </span>
                 <button
@@ -1391,7 +1391,7 @@ export const CouncilTable: React.FC<CouncilTableProps> = ({
             {Array.from(new Set(scoutReport.markers.map((m) => m.type))).map((t) => (
               <li key={t} className="flex items-center gap-1.5">
                 <span
-                  className="inline-flex items-center justify-center w-6 h-6 rounded-full text-[10px] font-bold text-white border-2 border-[#FFFBF4]"
+                  className="inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-bold text-white border-2 border-[#FFFBF4]"
                   style={{ backgroundColor: getMarkerColor(t) }}
                 >
                   {getMarkerCode(t)}

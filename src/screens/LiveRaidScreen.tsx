@@ -329,7 +329,7 @@ export const LiveRaidScreen: React.FC<LiveRaidScreenProps> = ({
               <button
                 type="button"
                 onClick={handleStartRaid}
-                className="canyon-btn px-6 py-3.5 rounded-2xl bg-[#1A8885] hover:bg-[#14706D] text-white font-display font-bold text-base shadow-[0_4px_0_#0D4E4C] flex items-center gap-2"
+                className="canyon-btn px-6 py-3.5 rounded-2xl bg-[#157370] hover:bg-[#0F5F5C] text-white font-display font-bold text-base shadow-[0_4px_0_#0D4E4C] flex items-center gap-2"
               >
                 <Play className="w-5 h-5" />
                 {elapsed > 0 ? 'Resume Raid' : 'Start Raid'}
@@ -500,7 +500,7 @@ export const LiveRaidScreen: React.FC<LiveRaidScreenProps> = ({
                   alt="Simulated demo screen share frame"
                   className="w-full max-h-[230px] object-contain opacity-90"
                 />
-                <div className="absolute top-2 left-2 px-2.5 py-1 rounded bg-[#1A1C30]/90 text-[#F2B154] text-[11px] font-bold">
+                <div className="absolute top-2 left-2 px-2.5 py-1 rounded bg-[#1A1C30]/90 text-[#F2B154] text-xs font-bold">
                   SIMULATED SCREEN SHARE · DELAY 1.85s
                 </div>
               </div>
@@ -540,7 +540,7 @@ export const LiveRaidScreen: React.FC<LiveRaidScreenProps> = ({
                       warAudio.playCalloutPing();
                       if (voiceOn) warAudio.speak(c.say);
                     }}
-                    className="text-[11px] underline font-semibold shrink-0"
+                    className="text-xs underline font-semibold shrink-0"
                   >
                     Speak
                   </button>

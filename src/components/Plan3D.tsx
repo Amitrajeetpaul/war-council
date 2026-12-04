@@ -1,9 +1,8 @@
-import React, { Suspense, useLayoutEffect, useMemo, useRef } from 'react';
+import React, { Suspense, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
-import { Html, Line, OrbitControls, useTexture } from '@react-three/drei';
+import { Line, OrbitControls, useTexture } from '@react-three/drei';
 import * as THREE from 'three';
 import type { AttackPlan, ScoutReport } from '../types/warCouncil';
-import { MARKER_GLOSSARY } from '../data/markerGlossary';
 import { useActiveFrames } from '../hooks/useActiveFrames';
 
 const BOARD_W = 10;
@@ -94,6 +93,38 @@ const Towers: React.FC<{ markers: ScoutReport['markers']; toWorld: ReturnType<ty
   );
 };
 
+/** Number badge drawn inside the 3D scene (no DOM overlay, no extra React roots). */
+function makeBadgeTexture(n: number): THREE.CanvasTexture {
+  const c = document.createElement('canvas');
+  c.width = c.height = 64;
+  const g = c.getContext('2d')!;
+  g.fillStyle = '#3A2614';
+  g.beginPath();
+  g.arc(32, 32, 28, 0, Math.PI * 2);
+  g.fill();
+  g.lineWidth = 4;
+  g.strokeStyle = '#D4A017';
+  g.stroke();
+  g.fillStyle = '#F6E7BE';
+  g.font = 'bold 30px sans-serif';
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  g.fillText(String(n), 32, 34);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+const Badge: React.FC<{ n: number; position: [number, number, number] }> = ({ n, position }) => {
+  const tex = useMemo(() => makeBadgeTexture(n), [n]);
+  useEffect(() => () => tex.dispose(), [tex]);
+  return (
+    <sprite position={position} scale={[0.5, 0.5, 1]} renderOrder={10}>
+      <spriteMaterial map={tex} depthTest={false} transparent />
+    </sprite>
+  );
+};
+
 const TroopDot: React.FC<{ points: THREE.Vector3[]; animate: boolean }> = ({ points, animate }) => {
   const ref = useRef<THREE.Mesh>(null);
   const curve = useMemo(() => (points.length > 1 ? new THREE.CatmullRomCurve3(points) : null), [points]);
@@ -143,19 +174,10 @@ const Scene: React.FC<{ report: ScoutReport; plan?: AttackPlan | null; animate: 
       </Suspense>
       <Towers markers={report.markers} toWorld={stableToWorld} />
 
-      {/* number badges (DOM) */}
+      {/* number badges (drawn in the scene) */}
       {report.markers.map((m, i) => {
         const [x, , z] = toWorld(m.x, m.y);
-        return (
-          <Html key={m.id} position={[x, heightFor(String(m.type)) + 0.72, z]} center distanceFactor={9} zIndexRange={[10, 0]}>
-            <div
-              title={MARKER_GLOSSARY[String(m.type)]?.full ?? String(m.type)}
-              style={{ width: 22, height: 22, borderRadius: 999, background: '#3A2614', color: '#F6E7BE', border: '2px solid #D4A017', fontSize: 11, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', pointerEvents: 'none' }}
-            >
-              {i + 1}
-            </div>
-          </Html>
-        );
+        return <Badge key={m.id} n={i + 1} position={[x, heightFor(String(m.type)) + 0.75, z]} />;
       })}
 
       {plan && (
@@ -197,7 +219,7 @@ export default function Plan3D({ report, plan, reducedMotion }: { report: ScoutR
       >
         <Scene report={report} plan={plan} animate={animate} />
       </Canvas>
-      <div className="absolute bottom-2 left-2 right-2 text-center text-[11px] font-semibold text-[#F6E7BE]/90 pointer-events-none">
+      <div className="absolute bottom-2 left-2 right-2 text-center text-xs font-semibold text-[#F6E7BE]/90 pointer-events-none">
         Drag to rotate · scroll or pinch to zoom
       </div>
     </div>

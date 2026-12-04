@@ -117,7 +117,7 @@ export const BlueprintReplayScreen: React.FC<BlueprintReplayScreenProps> = ({
         <button
           type="button"
           onClick={onGoToWarRoom}
-          className="canyon-btn px-5 py-2.5 rounded-xl bg-[#C8553D] text-white text-sm font-bold"
+          className="canyon-btn px-5 py-2.5 rounded-xl bg-[#B4452E] text-white text-sm font-bold"
         >
           Go to War Room
         </button>
@@ -156,7 +156,7 @@ export const BlueprintReplayScreen: React.FC<BlueprintReplayScreenProps> = ({
             warAudio.stopSpeech();
             onGoToLiveRaid();
           }}
-          className="canyon-btn px-5 py-2.5 rounded-xl bg-[#C8553D] text-white font-display font-bold text-sm shadow-[0_3px_0_#7F2B1B] flex items-center gap-2 whitespace-nowrap"
+          className="canyon-btn px-5 py-2.5 rounded-xl bg-[#B4452E] text-white font-display font-bold text-sm shadow-[0_3px_0_#7F2B1B] flex items-center gap-2 whitespace-nowrap"
         >
           <Radio className="w-4 h-4" />
           Take Plan to Live Raid
@@ -214,7 +214,7 @@ export const BlueprintReplayScreen: React.FC<BlueprintReplayScreenProps> = ({
                   }
                 }
               }}
-              className="canyon-btn px-4 py-2 rounded-xl bg-[#1A8885] text-white text-xs font-bold flex items-center gap-1.5"
+              className="canyon-btn px-4 py-2 rounded-xl bg-[#157370] text-white text-xs font-bold flex items-center gap-1.5"
             >
               {playing ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
               {playing ? 'Pause' : 'Play Preview'}

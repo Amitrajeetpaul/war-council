@@ -7,6 +7,7 @@ import type {
   AttackPlan, CouncilMessage, KnowledgeEntry, PlayerData, ScoutReport, TortoiseCheckResult,
 } from '../types/warCouncil';
 import { AgentAvatar } from '../components/AgentAvatar';
+import { ErrorBoundary } from '../components/ErrorBoundary';
 import { AGENTS } from '../data/agents';
 import { DEMO_BASE_IMAGE, DEMO_RECORDING, shouldReplayDemo } from '../data/demoPlayer';
 import { CONFIDENCE_PLAIN, MARKER_GLOSSARY } from '../data/markerGlossary';
@@ -56,6 +57,8 @@ interface Props {
   outcomesCount?: number;
   onRate?: (rating: 'up' | 'down', stars: number | null) => void;
   onExportOutcomes?: () => void;
+  /** Opens the older manual tools (Scout, War Room). */
+  onOpenAdvanced?: (screen: 'scout' | 'warroom') => void;
   knowledgeBase: KnowledgeEntry[];
   report: ScoutReport | null;
   onReport: (r: ScoutReport | null) => void;
@@ -90,7 +93,7 @@ const RulesPanel: React.FC<{ plan: AttackPlan }> = ({ plan }) => {
   if (!r) return null;
   const all = r.passed === r.total;
   return (
-    <div className={`border-2 rounded-xl p-3 text-sm ${all ? 'bg-[#1A8885]/10 border-[#1A8885]/40' : 'bg-[#F2B154]/20 border-[#F2B154]'}`}>
+    <div className={`border-2 rounded-xl p-3 text-sm ${all ? 'bg-[#157370]/10 border-[#1A8885]/40' : 'bg-[#F2B154]/20 border-[#F2B154]'}`}>
       <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="w-full flex items-center justify-between gap-2 text-left font-semibold">
         <span className="flex items-center gap-2">
           <ShieldCheck className="w-5 h-5 shrink-0" />
@@ -137,7 +140,7 @@ const OutcomeWidget: React.FC<{ outcome?: Outcome; count: number; onRate: (r: 'u
     <div className="ceramic-panel rounded-2xl p-4 space-y-2.5">
       <div className="font-display font-bold">How did this plan do?</div>
       <div className="flex flex-wrap items-center gap-2">
-        <button type="button" aria-pressed={rating === 'up'} onClick={() => onRate('up', stars)} className={`px-3 py-1.5 rounded-xl border-2 text-sm font-bold ${rating === 'up' ? 'bg-[#1A8885] text-white border-[#1A8885]' : 'bg-white border-[#D9C7AE]'}`}>👍 Worked</button>
+        <button type="button" aria-pressed={rating === 'up'} onClick={() => onRate('up', stars)} className={`px-3 py-1.5 rounded-xl border-2 text-sm font-bold ${rating === 'up' ? 'bg-[#157370] text-white border-[#1A8885]' : 'bg-white border-[#D9C7AE]'}`}>👍 Worked</button>
         <button type="button" aria-pressed={rating === 'down'} onClick={() => onRate('down', stars)} className={`px-3 py-1.5 rounded-xl border-2 text-sm font-bold ${rating === 'down' ? 'bg-[#B93829] text-white border-[#B93829]' : 'bg-white border-[#D9C7AE]'}`}>👎 Didn't work</button>
       </div>
       <div className="flex flex-wrap items-center gap-1.5 text-xs">
@@ -168,7 +171,7 @@ const Stepper: React.FC<{ step: 1 | 2 | 3 }> = ({ step }) => {
           <li key={label} className="flex items-center gap-2" aria-current={active ? 'step' : undefined}>
             <span
               className={`w-7 h-7 rounded-full flex items-center justify-center border-2 ${
-                done ? 'bg-[#1A8885] border-[#1A8885] text-white' : active ? 'bg-[#C8553D] border-[#C8553D] text-white' : 'bg-white border-[#D9C7AE] text-[#59473A]'
+                done ? 'bg-[#157370] border-[#1A8885] text-white' : active ? 'bg-[#B4452E] border-[#C8553D] text-white' : 'bg-white border-[#D9C7AE] text-[#59473A]'
               }`}
             >
               {done ? <Check className="w-4 h-4" /> : n}
@@ -303,9 +306,9 @@ export const GuidedScreen: React.FC<Props> = (p) => {
 
   const verdictUi = p.tortoise
     ? p.tortoise.verdict === 'APPROVED'
-      ? { icon: <ShieldCheck className="w-5 h-5" />, text: 'Checked: this plan passes the rules check', cls: 'bg-[#1A8885]/10 text-[#0D4E4C] border-[#1A8885]/40' }
+      ? { icon: <ShieldCheck className="w-5 h-5" />, text: 'Checked: this plan passes the rules check', cls: 'bg-[#157370]/10 text-[#0D4E4C] border-[#1A8885]/40' }
       : p.tortoise.verdict === 'NOT APPROVED'
-      ? { icon: <ShieldAlert className="w-5 h-5" />, text: 'Problems found: read the warnings before you attack', cls: 'bg-[#C8553D]/10 text-[#7F2B1B] border-[#C8553D]/40' }
+      ? { icon: <ShieldAlert className="w-5 h-5" />, text: 'Problems found: read the warnings before you attack', cls: 'bg-[#B4452E]/10 text-[#7F2B1B] border-[#C8553D]/40' }
       : { icon: <ShieldAlert className="w-5 h-5" />, text: 'Checked with warnings: a few things could not be verified', cls: 'bg-[#F2B154]/20 text-[#7A4A06] border-[#F2B154]' }
     : null;
 
@@ -441,7 +444,7 @@ export const GuidedScreen: React.FC<Props> = (p) => {
             <ActionBar>
             <button
               type="button" onClick={scan} disabled={!image || scanning}
-              className="canyon-btn w-full px-5 py-3.5 rounded-2xl bg-[#C8553D] hover:bg-[#B24731] disabled:opacity-50 text-white font-display font-bold flex items-center justify-center gap-2 shadow-[0_4px_0_#7F2B1B]"
+              className="canyon-btn w-full px-5 py-3.5 rounded-2xl bg-[#B4452E] hover:bg-[#9A3A25] disabled:opacity-50 text-white font-display font-bold flex items-center justify-center gap-2 shadow-[0_4px_0_#7F2B1B]"
             >
               {scanning ? <Loader2 className="w-5 h-5 animate-spin" /> : <ScanSearch className="w-5 h-5" />}
               {scanning ? 'Scanning...' : 'Scan this base'}
@@ -460,9 +463,14 @@ export const GuidedScreen: React.FC<Props> = (p) => {
             <p className="text-sm text-[#59473A]">Each numbered circle is a building the scout spotted. If one is wrong, remove it in the list.</p>
             {webgl && <ViewToggle view={view === 'replay' ? 'map' : view} options={[{ id: 'map', label: '2D map' }, { id: 'base', label: 'Enemy base in 3D' }]} onChange={setView} />}
             {view === 'base' && webgl ? (
-              <Suspense fallback={<div className="h-[420px] rounded-xl bg-[#2A1B0E] flex items-center justify-center text-[#F6E7BE] text-sm">Loading 3D view...</div>}>
+              <ErrorBoundary resetKey={view} fallback={(reset) => (
+                  <div role="status" className="rounded-xl bg-[#2A1B0E] text-[#F6E7BE] p-6 text-center text-sm">
+                    The 3D view could not start on this device.
+                    <button type="button" onClick={() => { reset(); setView('map'); }} className="ml-2 underline font-bold">Use the 2D map</button>
+                  </div>
+                )}><Suspense fallback={<div className="h-[420px] rounded-xl bg-[#2A1B0E] flex items-center justify-center text-[#F6E7BE] text-sm">Loading 3D view...</div>}>
                 <Plan3D report={p.report} reducedMotion={p.reducedMotion} />
-              </Suspense>
+              </Suspense></ErrorBoundary>
             ) : (
               <div className="relative rounded-xl overflow-hidden bg-[#232642]">
                 <img src={p.report.imageDataUrl} alt="Enemy base with detected buildings" className="w-full max-h-[460px] object-contain" />
@@ -478,11 +486,11 @@ export const GuidedScreen: React.FC<Props> = (p) => {
                   const g = glossary(String(m.type));
                   return (
                     <li key={m.id} className="flex gap-2 text-sm">
-                      <span className="w-6 h-6 shrink-0 rounded-full bg-[#1A1C30] text-white text-[11px] font-bold flex items-center justify-center">{i + 1}</span>
+                      <span className="w-6 h-6 shrink-0 rounded-full bg-[#1A1C30] text-white text-xs font-bold flex items-center justify-center">{i + 1}</span>
                       <div className="flex-1">
-                        <div className="font-bold">{g.full} <span className="font-mono text-[11px] text-[#59473A]">({g.code})</span></div>
+                        <div className="font-bold">{g.full} <span className="font-mono text-xs text-[#59473A]">({g.code})</span></div>
                         <div className="text-xs text-[#59473A]">{g.meaning}</div>
-                        <div className="text-[11px] font-semibold text-[#9D3B27]">{CONFIDENCE_PLAIN[m.confidence] ?? m.confidence}</div>
+                        <div className="text-xs font-semibold text-[#9D3B27]">{CONFIDENCE_PLAIN[m.confidence] ?? m.confidence}</div>
                       </div>
                       <button type="button" aria-label={`Remove ${g.full}`} onClick={() => p.onReport({ ...p.report!, markers: p.report!.markers.filter((x) => x.id !== m.id) })} className="p-1 h-fit rounded hover:bg-[#EFE3D0]">
                         <Trash2 className="w-4 h-4 text-[#B93829]" />
@@ -503,7 +511,7 @@ export const GuidedScreen: React.FC<Props> = (p) => {
             <ActionBar>
             <div className="flex gap-2">
               <button type="button" onClick={restart} className="px-4 py-3 rounded-2xl bg-[#FFFBF4] border-2 border-[#D9C7AE] font-bold text-sm">Start over</button>
-              <button type="button" onClick={makePlan} disabled={p.report.markers.length === 0} className="canyon-btn flex-1 px-5 py-3.5 rounded-2xl bg-[#1A8885] hover:bg-[#14706D] disabled:opacity-50 text-white font-display font-bold flex items-center justify-center gap-2 shadow-[0_4px_0_#0D4E4C]">
+              <button type="button" onClick={makePlan} disabled={p.report.markers.length === 0} className="canyon-btn flex-1 px-5 py-3.5 rounded-2xl bg-[#157370] hover:bg-[#0F5F5C] disabled:opacity-50 text-white font-display font-bold flex items-center justify-center gap-2 shadow-[0_4px_0_#0D4E4C]">
                 Looks right, make my plan <ChevronRight className="w-5 h-5" />
               </button>
             </div>
@@ -536,13 +544,23 @@ export const GuidedScreen: React.FC<Props> = (p) => {
                   />
                 )}
                 {view === 'replay' && webgl ? (
-                  <Suspense fallback={<div className="h-[420px] rounded-xl bg-[#2A1B0E] flex items-center justify-center text-[#F6E7BE] text-sm">Loading replay...</div>}>
+                  <ErrorBoundary resetKey={view} fallback={(reset) => (
+                  <div role="status" className="rounded-xl bg-[#2A1B0E] text-[#F6E7BE] p-6 text-center text-sm">
+                    The 3D view could not start on this device.
+                    <button type="button" onClick={() => { reset(); setView('map'); }} className="ml-2 underline font-bold">Use the 2D map</button>
+                  </div>
+                )}><Suspense fallback={<div className="h-[420px] rounded-xl bg-[#2A1B0E] flex items-center justify-center text-[#F6E7BE] text-sm">Loading replay...</div>}>
                     <AttackReplay report={p.report} plan={p.plan} reducedMotion={p.reducedMotion} />
-                  </Suspense>
+                  </Suspense></ErrorBoundary>
                 ) : view === 'base' && webgl ? (
-                  <Suspense fallback={<div className="h-[420px] rounded-xl bg-[#2A1B0E] flex items-center justify-center text-[#F6E7BE] text-sm">Loading 3D view...</div>}>
+                  <ErrorBoundary resetKey={view} fallback={(reset) => (
+                  <div role="status" className="rounded-xl bg-[#2A1B0E] text-[#F6E7BE] p-6 text-center text-sm">
+                    The 3D view could not start on this device.
+                    <button type="button" onClick={() => { reset(); setView('map'); }} className="ml-2 underline font-bold">Use the 2D map</button>
+                  </div>
+                )}><Suspense fallback={<div className="h-[420px] rounded-xl bg-[#2A1B0E] flex items-center justify-center text-[#F6E7BE] text-sm">Loading 3D view...</div>}>
                     <Plan3D report={p.report} plan={p.plan} reducedMotion={p.reducedMotion} />
-                  </Suspense>
+                  </Suspense></ErrorBoundary>
                 ) : (
                   <div className="relative rounded-xl overflow-hidden bg-[#232642]">
                     <img src={p.report.imageDataUrl} alt="Enemy base with attack plan drawn on it" className="w-full max-h-[460px] object-contain" />
@@ -582,7 +600,7 @@ export const GuidedScreen: React.FC<Props> = (p) => {
                     <div>
                       <div className="text-xs font-bold uppercase tracking-wide text-[#9D3B27]">Do this, in order</div>
                       <ol className="list-decimal ml-5 text-sm space-y-0.5">
-                        {[...p.plan.callouts].sort((a, b) => a.t - b.t).map((c, i) => <li key={i}><span className="font-mono text-[11px] text-[#59473A]">{Math.round(c.t)}s</span> {c.say}</li>)}
+                        {[...p.plan.callouts].sort((a, b) => a.t - b.t).map((c, i) => <li key={i}><span className="font-mono text-xs text-[#59473A]">{Math.round(c.t)}s</span> {c.say}</li>)}
                       </ol>
                     </div>
                   )}
@@ -594,7 +612,7 @@ export const GuidedScreen: React.FC<Props> = (p) => {
                 </div>
                 {p.onRate && <OutcomeWidget outcome={p.outcome} count={p.outcomesCount ?? 0} onRate={p.onRate} onExport={p.onExportOutcomes} />}
                 <div className="flex flex-wrap gap-2">
-                  <button type="button" onClick={p.onOpenLiveRaid} className="canyon-btn px-4 py-3 rounded-2xl bg-[#C8553D] text-white font-display font-bold text-sm flex items-center gap-2"><Radio className="w-4 h-4" /> Practice in Live Raid</button>
+                  <button type="button" onClick={p.onOpenLiveRaid} className="canyon-btn px-4 py-3 rounded-2xl bg-[#B4452E] text-white font-display font-bold text-sm flex items-center gap-2"><Radio className="w-4 h-4" /> Practice in Live Raid</button>
                   <button type="button" onClick={p.onOpenWarRoom} className="canyon-btn px-4 py-3 rounded-2xl bg-[#FFFBF4] border-2 border-[#D9C7AE] font-bold text-sm flex items-center gap-2"><Swords className="w-4 h-4" /> Full war room</button>
                   <button type="button" onClick={restart} className="px-4 py-3 rounded-2xl bg-[#FFFBF4] border-2 border-[#D9C7AE] font-bold text-sm flex items-center gap-2"><RefreshCw className="w-4 h-4" /> New base</button>
                 </div>
@@ -605,7 +623,7 @@ export const GuidedScreen: React.FC<Props> = (p) => {
           {!p.isRunning && !p.plan && (
             <div className="ceramic-panel rounded-2xl p-5 flex items-center justify-between gap-3">
               <span className="text-sm">No plan yet.</span>
-              <button type="button" onClick={makePlan} className="canyon-btn px-4 py-2.5 rounded-xl bg-[#1A8885] text-white font-bold text-sm">Try again</button>
+              <button type="button" onClick={makePlan} className="canyon-btn px-4 py-2.5 rounded-xl bg-[#157370] text-white font-bold text-sm">Try again</button>
             </div>
           )}
 
@@ -624,8 +642,8 @@ export const GuidedScreen: React.FC<Props> = (p) => {
                       <div className="text-sm">
                         <div className="font-bold flex flex-wrap items-center gap-x-2">
                           <span>{AGENTS[m.agentId].name} <span className="font-normal text-xs text-[#59473A]">· {AGENTS[m.agentId].title}</span></span>
-                          {m.round && <span className="text-[10px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded bg-[#8B5E34]/15 text-[#6B4423]">{m.round}</span>}
-                          {m.statusAfter === 'Objects' && <span className="text-[11px] font-bold text-[#B93829]">disagrees</span>}
+                          {m.round && <span className="text-xs font-bold uppercase tracking-wide px-1.5 py-0.5 rounded bg-[#8B5E34]/15 text-[#6B4423]">{m.round}</span>}
+                          {m.statusAfter === 'Objects' && <span className="text-xs font-bold text-[#B93829]">disagrees</span>}
                         </div>
                         <div>{m.text}</div>
                       </div>
@@ -636,6 +654,14 @@ export const GuidedScreen: React.FC<Props> = (p) => {
             </div>
           )}
         </section>
+      )}
+      {p.onOpenAdvanced && (
+        <p className="text-xs text-[#59473A] pt-2">
+          Advanced tools:{' '}
+          <button type="button" onClick={() => p.onOpenAdvanced?.('scout')} className="underline font-semibold">manual scouting</button>
+          {' · '}
+          <button type="button" onClick={() => p.onOpenAdvanced?.('warroom')} className="underline font-semibold">full War Room</button>
+        </p>
       )}
     </div>
   );
@@ -661,7 +687,7 @@ const Overlay: React.FC<{ report: ScoutReport; plan?: AttackPlan }> = ({ report,
         {report.markers.map((m, i) => (
           <span
             key={m.id}
-            className="absolute -translate-x-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-[#1A1C30]/90 text-white border-2 border-[#FFFBF4] text-[11px] font-bold flex items-center justify-center shadow"
+            className="absolute -translate-x-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-[#1A1C30]/90 text-white border-2 border-[#FFFBF4] text-xs font-bold flex items-center justify-center shadow"
             style={{ left: `${m.x * 100}%`, top: `${m.y * 100}%` }}
             title={String(m.type)}
           >
@@ -678,6 +704,6 @@ const PlanLegend: React.FC = () => (
     <li><span className="inline-block w-4 h-0.5 bg-[#2BB3A9] align-middle mr-1" />Main army path</li>
     <li><span className="inline-block w-4 border-t-2 border-dashed border-[#F2B154] align-middle mr-1" />Funnel (clear the sides first)</li>
     <li><span className="inline-block w-3 h-3 rounded-full bg-[#8B5CF6]/50 align-middle mr-1" />Spell drop</li>
-    <li><span className="inline-block w-3 h-3 rounded-full bg-[#C8553D]/30 border border-dashed border-[#C8553D] align-middle mr-1" />Risky area</li>
+    <li><span className="inline-block w-3 h-3 rounded-full bg-[#B4452E]/30 border border-dashed border-[#C8553D] align-middle mr-1" />Risky area</li>
   </ul>
 );

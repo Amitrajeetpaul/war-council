@@ -228,13 +228,13 @@ export const WarLibraryScreen: React.FC<WarLibraryScreenProps> = ({
             <button
               type="button"
               onClick={() => openEditor()}
-              className="canyon-btn px-3.5 py-2 rounded-xl bg-[#C8553D] text-white text-xs font-bold flex items-center gap-1.5"
+              className="canyon-btn px-3.5 py-2 rounded-xl bg-[#B4452E] text-white text-xs font-bold flex items-center gap-1.5"
             >
               <Plus className="w-4 h-4" />
               Add Entry
             </button>
 
-            <label className="canyon-btn px-3.5 py-2 rounded-xl bg-[#1A8885] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+            <label className="canyon-btn px-3.5 py-2 rounded-xl bg-[#157370] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer">
               <Camera className="w-4 h-4" />
               {extractingShot ? 'Reading Screen...' : 'Import Info Screenshot'}
               <input
@@ -300,7 +300,7 @@ export const WarLibraryScreen: React.FC<WarLibraryScreenProps> = ({
         <div className="flex flex-wrap items-center gap-3">
           <div className="relative flex-1 min-w-[220px]">
             <Search className="w-4 h-4 text-[#857363] absolute left-3 top-1/2 -translate-y-1/2" />
-            <input
+            <input aria-label="Search the War Library"
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -309,7 +309,7 @@ export const WarLibraryScreen: React.FC<WarLibraryScreenProps> = ({
             />
           </div>
 
-          <select
+          <select aria-label="Filter by category"
             value={catFilter}
             onChange={(e) => setCatFilter(e.target.value as KnowledgeCategory | 'all')}
             className="px-3 py-2 rounded-xl bg-white border border-[#CEB898] text-xs font-semibold text-[#1A1C30]"
@@ -404,14 +404,14 @@ export const WarLibraryScreen: React.FC<WarLibraryScreenProps> = ({
                     <h3 className="font-display text-base font-bold text-[#1A1C30]">
                       {entry.name}
                     </h3>
-                    <div className="text-[11px] text-[#6B5A4C]">
+                    <div className="text-xs text-[#6B5A4C]">
                       <span>{entry.category}</span>
                       <span aria-hidden="true"> · </span>
                       <span className="font-mono">{entry.id}</span>
                     </div>
                   </div>
                   <span
-                    className={`text-[11px] font-bold shrink-0 ${
+                    className={`text-xs font-bold shrink-0 ${
                       entry.status === 'Confirmed'
                         ? 'text-[#147A74]'
                         : 'text-[#B45D09]'
@@ -437,7 +437,7 @@ export const WarLibraryScreen: React.FC<WarLibraryScreenProps> = ({
                   ))}
                 </div>
 
-                <div className="text-[11px] text-[#59473A] space-y-0.5">
+                <div className="text-xs text-[#59473A] space-y-0.5">
                   <div>
                     <strong>Applies to:</strong> {entry.appliesTo || 'Not specified'}
                   </div>
@@ -459,7 +459,7 @@ export const WarLibraryScreen: React.FC<WarLibraryScreenProps> = ({
                     <button
                       type="button"
                       onClick={() => handleConfirmEntry(entry.id)}
-                      className="px-3 py-1.5 rounded-lg bg-[#1A8885] hover:bg-[#14706D] text-white text-xs font-bold flex items-center gap-1"
+                      className="px-3 py-1.5 rounded-lg bg-[#157370] hover:bg-[#0F5F5C] text-white text-xs font-bold flex items-center gap-1"
                     >
                       <CheckCircle2 className="w-3.5 h-3.5" />
                       Confirm Entry
@@ -628,7 +628,7 @@ export const WarLibraryScreen: React.FC<WarLibraryScreenProps> = ({
               <button
                 type="button"
                 onClick={handleSaveEntry}
-                className="canyon-btn px-4 py-2 rounded-xl bg-[#1A8885] text-white text-xs font-bold"
+                className="canyon-btn px-4 py-2 rounded-xl bg-[#157370] text-white text-xs font-bold"
               >
                 Save Entry
               </button>

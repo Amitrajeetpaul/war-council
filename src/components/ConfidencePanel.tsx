@@ -111,7 +111,7 @@ export const ConfidencePanel: React.FC<ConfidencePanelProps> = ({
                           <p className="text-[#59473A] leading-snug">
                             {claim.reason}
                           </p>
-                          <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] text-[#6B5A4C]">
+                          <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs text-[#6B5A4C]">
                             <span>Agent: {agent?.name ?? claim.agentId}</span>
                             {claim.sourceEntryId && (
                               <button

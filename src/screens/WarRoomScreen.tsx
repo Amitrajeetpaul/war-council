@@ -229,14 +229,14 @@ export const WarRoomScreen: React.FC<WarRoomScreenProps> = ({
           War Room Awaits a Scouted Base
         </h1>
         <p className="text-sm text-[#59473A]">
-          Scout an enemy base first or launch Full Demo Mode to watch all ten generals debate.
+          The War Room shows the full debate for a base you have already scanned. Start a plan first, or try the live demo to see how it works.
         </p>
         <button
           type="button"
           onClick={onGoToScout}
-          className="canyon-btn px-5 py-2.5 rounded-xl bg-[#C8553D] text-white font-display font-bold text-sm"
+          className="canyon-btn px-5 py-2.5 rounded-xl bg-[#B4452E] text-white font-display font-bold text-sm"
         >
-          Go to Scouting
+          Plan an attack
         </button>
       </div>
     );
@@ -255,7 +255,7 @@ export const WarRoomScreen: React.FC<WarRoomScreenProps> = ({
                 <span
                   className={`px-2.5 py-1 rounded-lg text-xs font-bold whitespace-nowrap ${
                     current
-                      ? 'bg-[#C8553D] text-white'
+                      ? 'bg-[#B4452E] text-white'
                       : done
                       ? 'bg-[#E6F7F5] text-[#147A74]'
                       : 'text-[#857363]'
@@ -317,7 +317,7 @@ export const WarRoomScreen: React.FC<WarRoomScreenProps> = ({
               type="button"
               disabled={isRunningCouncil}
               onClick={onRunRealCouncil}
-              className="canyon-btn px-4 py-1.5 rounded-lg bg-[#C8553D] text-white text-xs font-bold flex items-center gap-1.5 disabled:opacity-50 whitespace-nowrap"
+              className="canyon-btn px-4 py-1.5 rounded-lg bg-[#B4452E] text-white text-xs font-bold flex items-center gap-1.5 disabled:opacity-50 whitespace-nowrap"
             >
               <Play className="w-3.5 h-3.5" />
               {isRunningCouncil ? 'Council Debating...' : 'Convene Attack Council'}
@@ -403,11 +403,11 @@ export const WarRoomScreen: React.FC<WarRoomScreenProps> = ({
                       bristling={id === 'porcupine' && (status === 'Objects' || showSandstorm)}
                       size={38}
                     />
-                    <span className="mt-1 text-[11px] font-bold text-[#1A1C30] leading-tight">
+                    <span className="mt-1 text-xs font-bold text-[#1A1C30] leading-tight">
                       {agent.name}
                     </span>
                     <span
-                      className={`text-[10px] font-semibold leading-tight ${
+                      className={`text-xs font-semibold leading-tight ${
                         status === 'Objects'
                           ? 'text-[#B93829]'
                           : status === 'Agrees'
@@ -451,7 +451,7 @@ export const WarRoomScreen: React.FC<WarRoomScreenProps> = ({
                           key={cid}
                           type="button"
                           onClick={() => onOpenCitation(cid)}
-                          className="px-2 py-1 rounded bg-[#E6F7F5] text-[#147A74] font-mono text-[11px] hover:underline flex items-center gap-1"
+                          className="px-2 py-1 rounded bg-[#E6F7F5] text-[#147A74] font-mono text-xs hover:underline flex items-center gap-1"
                         >
                           <BookOpen className="w-3 h-3" /> {cid}
                         </button>
@@ -536,7 +536,7 @@ export const WarRoomScreen: React.FC<WarRoomScreenProps> = ({
                 <h2 className="font-display text-base font-bold text-[#1A1C30]">
                   Council Debate ({visibleMessages.length}/{messages.length})
                 </h2>
-                <p className="text-[11px] text-[#59473A]">
+                <p className="text-xs text-[#59473A]">
                   Messages appear one by one; click any citation to inspect the War Library entry.
                 </p>
               </div>
@@ -559,7 +559,7 @@ export const WarRoomScreen: React.FC<WarRoomScreenProps> = ({
               <button
                 type="button"
                 onClick={() => setAgentFilter('all')}
-                className={`px-2.5 py-1 rounded-md text-[11px] font-bold whitespace-nowrap ${
+                className={`px-2.5 py-1 rounded-md text-xs font-bold whitespace-nowrap ${
                   agentFilter === 'all'
                     ? 'bg-[#1A1C30] text-[#F6EFE4]'
                     : 'text-[#59473A] hover:bg-[#EFE3D0]'
@@ -573,7 +573,7 @@ export const WarRoomScreen: React.FC<WarRoomScreenProps> = ({
                     key={id}
                     type="button"
                     onClick={() => setAgentFilter(id)}
-                    className={`px-2.5 py-1 rounded-md text-[11px] font-bold whitespace-nowrap ${
+                    className={`px-2.5 py-1 rounded-md text-xs font-bold whitespace-nowrap ${
                       agentFilter === id
                         ? 'bg-[#1A1C30] text-[#F6EFE4]'
                         : 'text-[#59473A] hover:bg-[#EFE3D0]'
@@ -634,7 +634,7 @@ export const WarRoomScreen: React.FC<WarRoomScreenProps> = ({
                               </span>
                             </span>
                             <span
-                              className={`text-[11px] font-semibold ${
+                              className={`text-xs font-semibold ${
                                 isObject ? 'text-[#B93829]' : 'text-[#147A74]'
                               }`}
                             >
@@ -654,7 +654,7 @@ export const WarRoomScreen: React.FC<WarRoomScreenProps> = ({
                                     e.stopPropagation();
                                     onOpenCitation(cid);
                                   }}
-                                  className="inline-flex items-center gap-1 text-[11px] font-mono text-[#1A8885] hover:underline"
+                                  className="inline-flex items-center gap-1 text-xs font-mono text-[#1A8885] hover:underline"
                                 >
                                   <BookOpen className="w-3 h-3" />
                                   {cid}
@@ -710,7 +710,7 @@ export const WarRoomScreen: React.FC<WarRoomScreenProps> = ({
                         warAudio.playClick();
                         onGoToReplay();
                       }}
-                      className="canyon-btn px-3.5 py-2 rounded-xl bg-[#1A8885] text-white text-xs font-bold flex items-center gap-1 whitespace-nowrap"
+                      className="canyon-btn px-3.5 py-2 rounded-xl bg-[#157370] text-white text-xs font-bold flex items-center gap-1 whitespace-nowrap"
                     >
                       Blueprint Replay
                       <ArrowRight className="w-3.5 h-3.5" />
@@ -721,7 +721,7 @@ export const WarRoomScreen: React.FC<WarRoomScreenProps> = ({
                         warAudio.playClick();
                         onGoToLiveRaid();
                       }}
-                      className="canyon-btn px-3.5 py-2 rounded-xl bg-[#C8553D] text-white text-xs font-bold whitespace-nowrap"
+                      className="canyon-btn px-3.5 py-2 rounded-xl bg-[#B4452E] text-white text-xs font-bold whitespace-nowrap"
                     >
                       Live Raid
                     </button>
@@ -750,7 +750,7 @@ export const WarRoomScreen: React.FC<WarRoomScreenProps> = ({
                       <button
                         type="button"
                         onClick={() => onOpenCitation(chk.sourceEntryId!)}
-                        className="font-mono text-[11px] text-[#1A8885] hover:underline shrink-0"
+                        className="font-mono text-xs text-[#1A8885] hover:underline shrink-0"
                       >
                         {chk.sourceEntryId}
                       </button>
@@ -791,7 +791,7 @@ export const WarRoomScreen: React.FC<WarRoomScreenProps> = ({
                   <div className="font-bold text-[#1A1C30] capitalize">
                     {item.name || item.unit}
                   </div>
-                  <div className="text-[11px] text-[#6B5A4C] tabular-nums">
+                  <div className="text-xs text-[#6B5A4C] tabular-nums">
                     Level {item.level ?? '?'}
                   </div>
                 </div>
@@ -809,7 +809,7 @@ export const WarRoomScreen: React.FC<WarRoomScreenProps> = ({
                   <div className="font-bold text-[#1A1C30] capitalize">
                     {sp.name || sp.unit}
                   </div>
-                  <div className="text-[11px] text-[#5B4B9E] tabular-nums">
+                  <div className="text-xs text-[#5B4B9E] tabular-nums">
                     Level {sp.level ?? '?'}
                   </div>
                 </div>
@@ -829,7 +829,7 @@ export const WarRoomScreen: React.FC<WarRoomScreenProps> = ({
                 >
                   <div className="font-bold text-[#1A1C30]">{hr.hero}</div>
                   <div className="text-[#59473A]">{hr.role}</div>
-                  <div className="text-[11px] text-[#92400E] mt-0.5">
+                  <div className="text-xs text-[#92400E] mt-0.5">
                     Ability: {hr.abilityTiming}
                   </div>
                 </div>

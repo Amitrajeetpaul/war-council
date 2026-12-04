@@ -45,14 +45,14 @@ export const ConfirmScoutScreen: React.FC<ConfirmScoutScreenProps> = ({
           No Scout Report Yet
         </h1>
         <p className="text-sm text-[#59473A]">
-          Upload an enemy base screenshot on the Scouting screen first, or start Full Demo Mode.
+          Upload an enemy base screenshot first, or try the live demo.
         </p>
         <button
           type="button"
           onClick={onBackToScout}
-          className="canyon-btn px-5 py-2.5 rounded-xl bg-[#C8553D] text-white text-sm font-bold"
+          className="canyon-btn px-5 py-2.5 rounded-xl bg-[#B4452E] text-white text-sm font-bold"
         >
-          Go to Scouting
+          Start a plan
         </button>
       </div>
     );
@@ -88,7 +88,7 @@ export const ConfirmScoutScreen: React.FC<ConfirmScoutScreenProps> = ({
               warAudio.playApprove();
               onConfirmAndConvene();
             }}
-            className="canyon-btn px-5 py-2.5 rounded-xl bg-[#1A8885] hover:bg-[#14706D] text-white font-display font-bold text-sm shadow-[0_3px_0_#0D4E4C] flex items-center gap-2 whitespace-nowrap"
+            className="canyon-btn px-5 py-2.5 rounded-xl bg-[#157370] hover:bg-[#0F5F5C] text-white font-display font-bold text-sm shadow-[0_3px_0_#0D4E4C] flex items-center gap-2 whitespace-nowrap"
           >
             <CheckCircle2 className="w-4 h-4" />
             Confirm Markers & Enter War Room
@@ -142,7 +142,7 @@ export const ConfirmScoutScreen: React.FC<ConfirmScoutScreenProps> = ({
                   }`}
                 >
                   <span className="font-semibold truncate">{m.type}</span>
-                  <span className="font-mono text-[11px] opacity-75 tabular-nums">
+                  <span className="font-mono text-xs opacity-75 tabular-nums">
                     {m.x.toFixed(2)}, {m.y.toFixed(2)}
                   </span>
                 </button>

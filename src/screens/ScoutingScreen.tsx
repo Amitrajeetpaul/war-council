@@ -271,7 +271,7 @@ export const ScoutingScreen: React.FC<ScoutingScreenProps> = ({
           <button
             type="button"
             onClick={onOpenImportModal}
-            className="canyon-btn px-4 py-2 rounded-xl bg-[#1A8885] text-white text-xs font-bold flex items-center gap-1.5 whitespace-nowrap"
+            className="canyon-btn px-4 py-2 rounded-xl bg-[#157370] text-white text-xs font-bold flex items-center gap-1.5 whitespace-nowrap"
           >
             <FileJson className="w-4 h-4" />
             Import Village / API Sync
@@ -377,7 +377,7 @@ export const ScoutingScreen: React.FC<ScoutingScreenProps> = ({
               type="button"
               disabled={!previewUrl || scanning}
               onClick={handleRunHawkScout}
-              className="canyon-btn flex-1 px-5 py-3 rounded-xl bg-[#C8553D] hover:bg-[#B24731] text-white font-display font-bold text-sm shadow-[0_3px_0_#7F2B1B] disabled:opacity-45 flex items-center justify-center gap-2"
+              className="canyon-btn flex-1 px-5 py-3 rounded-xl bg-[#B4452E] hover:bg-[#9A3A25] text-white font-display font-bold text-sm shadow-[0_3px_0_#7F2B1B] disabled:opacity-45 flex items-center justify-center gap-2"
             >
               <Radar className="w-4 h-4" />
               {scanning ? 'Hawk Scanning...' : 'Run Hawk Vision Scout'}
@@ -489,7 +489,7 @@ export const ScoutingScreen: React.FC<ScoutingScreenProps> = ({
                     </label>
                     <div className="flex items-center gap-2">
                       <span className="text-[#6B5A4C]">Lvl</span>
-                      <input
+                      <input aria-label="Hero level"
                         type="number"
                         min={1}
                         max={120}
@@ -514,7 +514,7 @@ export const ScoutingScreen: React.FC<ScoutingScreenProps> = ({
                         className="w-16 px-2 py-1 rounded bg-white border border-[#CEB898] font-mono text-center tabular-nums"
                       />
                       <span className="text-[#6B5A4C]">Upg (h)</span>
-                      <input
+                      <input aria-label="Hero upgrade hours remaining"
                         type="number"
                         min={0}
                         max={400}
@@ -562,7 +562,7 @@ export const ScoutingScreen: React.FC<ScoutingScreenProps> = ({
                     </label>
                     <div className="flex items-center gap-1.5">
                       <span className="text-[#6B5A4C]">Level</span>
-                      <input
+                      <input aria-label={`${u.name} level`}
                         type="number"
                         min={1}
                         max={30}
@@ -583,7 +583,7 @@ export const ScoutingScreen: React.FC<ScoutingScreenProps> = ({
 
           {/* Add custom unit */}
           <div className="flex gap-2">
-            <input
+            <input aria-label={`Add ${activeArmyTab} name`}
               type="text"
               value={customUnitName}
               onChange={(e) => setCustomUnitName(e.target.value)}

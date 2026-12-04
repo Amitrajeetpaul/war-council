@@ -3,6 +3,7 @@ import {
   Crosshair, Radio, Hammer, BookOpen, PlayCircle, ShieldCheck, Upload, Music, VolumeX, Users,
 } from 'lucide-react';
 import { AgentAvatar } from '../components/AgentAvatar';
+import { ErrorBoundary } from '../components/ErrorBoundary';
 import { AGENTS, AGENT_ORDER } from '../data/agents';
 import type { ScreenId } from '../types/warCouncil';
 import { warAudio } from '../utils/audio';
@@ -86,9 +87,11 @@ export const WarCampScreen: React.FC<WarCampScreenProps> = ({
       />
 
       {showEmbers && (
-        <Suspense fallback={null}>
-          <HomeEmbers />
-        </Suspense>
+        <ErrorBoundary fallback={() => null}>
+          <Suspense fallback={null}>
+            <HomeEmbers />
+          </Suspense>
+        </ErrorBoundary>
       )}
 
       <button
@@ -120,7 +123,7 @@ export const WarCampScreen: React.FC<WarCampScreenProps> = ({
               <React.Fragment key={t}>
                 {i > 0 && <li aria-hidden className="text-[#F2B154]">→</li>}
                 <li className="flex items-center gap-1.5">
-                  <span className="w-5 h-5 rounded-full bg-[#F2B154] text-[#1A1C30] text-[11px] font-bold flex items-center justify-center">{i + 1}</span>
+                  <span className="w-5 h-5 rounded-full bg-[#F2B154] text-[#1A1C30] text-xs font-bold flex items-center justify-center">{i + 1}</span>
                   {t}
                 </li>
               </React.Fragment>
@@ -168,14 +171,14 @@ export const WarCampScreen: React.FC<WarCampScreenProps> = ({
               <button
                 type="button"
                 onClick={() => { warAudio.playClick(); onStartGuided(); }}
-                className="canyon-btn gloss flex-1 px-5 py-3.5 rounded-2xl bg-[#C8553D]/90 hover:bg-[#C8553D] border border-white/30 text-white font-display font-bold text-base shadow-[0_8px_22px_rgba(200,85,61,0.45),inset_0_1px_0_rgba(255,255,255,0.5)] flex items-center justify-center gap-2"
+                className="canyon-btn gloss flex-1 px-5 py-3.5 rounded-2xl bg-[#B4452E]/90 hover:bg-[#B4452E] border border-white/30 text-white font-display font-bold text-base shadow-[0_8px_22px_rgba(200,85,61,0.45),inset_0_1px_0_rgba(255,255,255,0.5)] flex items-center justify-center gap-2"
               >
                 <Crosshair className="w-5 h-5" /> Plan my attack
               </button>
               <button
                 type="button"
                 onClick={() => { warAudio.playApprove(); onStartLiveDemo(); }}
-                className="canyon-btn gloss flex-1 px-5 py-3.5 rounded-2xl bg-[#1A8885]/90 hover:bg-[#1A8885] border border-white/30 text-white font-display font-bold text-base shadow-[0_8px_22px_rgba(26,136,133,0.45),inset_0_1px_0_rgba(255,255,255,0.5)] flex items-center justify-center gap-2"
+                className="canyon-btn gloss flex-1 px-5 py-3.5 rounded-2xl bg-[#157370]/90 hover:bg-[#157370] border border-white/30 text-white font-display font-bold text-base shadow-[0_8px_22px_rgba(26,136,133,0.45),inset_0_1px_0_rgba(255,255,255,0.5)] flex items-center justify-center gap-2"
               >
                 <PlayCircle className="w-5 h-5" /> Try the live demo
               </button>
@@ -221,7 +224,7 @@ export const WarCampScreen: React.FC<WarCampScreenProps> = ({
                   <div key={id} className="flex flex-col items-center text-center p-2 rounded-xl bg-white/10 border border-white/25">
                     <AgentAvatar agentId={id} size={38} />
                     <span className="mt-1 text-xs font-bold text-white">{agent.name}</span>
-                    <span className="hidden sm:block text-[11px] text-white/80 leading-tight">{agent.title}</span>
+                    <span className="hidden sm:block text-xs text-white/80 leading-tight">{agent.title}</span>
                   </div>
                 );
               })}

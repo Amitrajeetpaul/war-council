@@ -257,7 +257,7 @@ export const VillagePlannerScreen: React.FC<VillagePlannerScreenProps> = ({
               type="button"
               disabled={running}
               onClick={handleRunVillageCouncil}
-              className="canyon-btn px-5 py-2.5 rounded-xl bg-[#C8553D] hover:bg-[#B24731] text-white font-display font-bold text-xs shadow-[0_3px_0_#7F2B1B] flex items-center gap-1.5 disabled:opacity-50"
+              className="canyon-btn px-5 py-2.5 rounded-xl bg-[#B4452E] hover:bg-[#9A3A25] text-white font-display font-bold text-xs shadow-[0_3px_0_#7F2B1B] flex items-center gap-1.5 disabled:opacity-50"
             >
               <Play className="w-4 h-4" />
               {running ? 'Village Council Debating...' : 'Run Village Council'}
@@ -330,7 +330,7 @@ export const VillagePlannerScreen: React.FC<VillagePlannerScreenProps> = ({
                     Builder {b.id} · {b.task}
                   </span>
                   <div className="flex items-center gap-1 tabular-nums">
-                    <input
+                    <input aria-label={`Builder ${b.id} hours remaining`}
                       type="number"
                       min={0}
                       max={400}
@@ -364,7 +364,7 @@ export const VillagePlannerScreen: React.FC<VillagePlannerScreenProps> = ({
 
             <div className="flex items-center justify-between">
               <span className="font-semibold text-[#59473A]">Laboratory</span>
-              <select
+              <select aria-label="Laboratory status"
                 disabled={isDemoMode}
                 value={villageData.laboratory.status}
                 onChange={(e) =>
@@ -431,14 +431,14 @@ export const VillagePlannerScreen: React.FC<VillagePlannerScreenProps> = ({
                 <div className="h-2.5 rounded-full bg-[#EDE2D0] overflow-hidden">
                   <div
                     className={`h-full rounded-full ${
-                      (goldPct ?? 0) >= 85 ? 'bg-[#C8553D]' : 'bg-[#F2B154]'
+                      (goldPct ?? 0) >= 85 ? 'bg-[#B4452E]' : 'bg-[#F2B154]'
                     }`}
                     style={{ width: `${goldPct ?? 0}%` }}
                   />
                 </div>
                 {!isDemoMode && (
                   <div className="flex gap-2">
-                    <input
+                    <input aria-label="Current gold"
                       type="number"
                       placeholder="Current Gold"
                       value={villageData.storage.gold.current ?? ''}
@@ -456,7 +456,7 @@ export const VillagePlannerScreen: React.FC<VillagePlannerScreenProps> = ({
                       }
                       className="w-1/2 px-2 py-1 rounded bg-white border border-[#CEB898] font-mono"
                     />
-                    <input
+                    <input aria-label="Gold capacity"
                       type="number"
                       placeholder="Gold Cap"
                       value={villageData.storage.gold.cap ?? ''}
@@ -491,14 +491,14 @@ export const VillagePlannerScreen: React.FC<VillagePlannerScreenProps> = ({
                 <div className="h-2.5 rounded-full bg-[#EDE2D0] overflow-hidden">
                   <div
                     className={`h-full rounded-full ${
-                      (elixirPct ?? 0) >= 85 ? 'bg-[#C8553D]' : 'bg-[#9333EA]'
+                      (elixirPct ?? 0) >= 85 ? 'bg-[#B4452E]' : 'bg-[#9333EA]'
                     }`}
                     style={{ width: `${elixirPct ?? 0}%` }}
                   />
                 </div>
                 {!isDemoMode && (
                   <div className="flex gap-2">
-                    <input
+                    <input aria-label="Current elixir"
                       type="number"
                       placeholder="Current Elixir"
                       value={villageData.storage.elixir.current ?? ''}
@@ -516,7 +516,7 @@ export const VillagePlannerScreen: React.FC<VillagePlannerScreenProps> = ({
                       }
                       className="w-1/2 px-2 py-1 rounded bg-white border border-[#CEB898] font-mono"
                     />
-                    <input
+                    <input aria-label="Elixir capacity"
                       type="number"
                       placeholder="Elixir Cap"
                       value={villageData.storage.elixir.cap ?? ''}
@@ -548,7 +548,7 @@ export const VillagePlannerScreen: React.FC<VillagePlannerScreenProps> = ({
               <Shield className="w-4 h-4 text-[#1A8885]" />
               War Schedule & Editable Hero Rules
             </h2>
-            <select
+            <select aria-label="War type"
               value={warType}
               onChange={(e) =>
                 setWarType(e.target.value as 'clanWarLeague' | 'regularWar' | 'friendlyWar')
@@ -648,7 +648,7 @@ export const VillagePlannerScreen: React.FC<VillagePlannerScreenProps> = ({
             </div>
             {!isDemoMode && (
               <div className="flex gap-2">
-                <input
+                <input aria-label="War target note"
                   type="text"
                   value={newTargetLabel}
                   onChange={(e) => setNewTargetLabel(e.target.value)}
@@ -740,7 +740,7 @@ export const VillagePlannerScreen: React.FC<VillagePlannerScreenProps> = ({
                       <span className="font-bold text-[#1A1C30]">{item.task}</span>
                       <span className="text-[#6B5A4C]"> · {item.lane}</span>
                     </div>
-                    <span className="font-mono text-[11px] font-semibold text-[#59473A] tabular-nums">
+                    <span className="font-mono text-xs font-semibold text-[#59473A] tabular-nums">
                       Start T+{item.startInHours}h · Duration {item.durationHours}h
                     </span>
                   </div>
@@ -761,12 +761,12 @@ export const VillagePlannerScreen: React.FC<VillagePlannerScreenProps> = ({
 
                     {/* Task Bar */}
                     <div
-                      className={`absolute top-1 bottom-1 rounded-md px-2 flex items-center text-[11px] font-bold text-white truncate shadow-sm ${
+                      className={`absolute top-1 bottom-1 rounded-md px-2 flex items-center text-xs font-bold text-white truncate shadow-sm ${
                         item.conflict
                           ? 'bg-[#B93829]'
                           : item.lane.toLowerCase().includes('lab')
                           ? 'bg-[#5B4B9E]'
-                          : 'bg-[#1A8885]'
+                          : 'bg-[#157370]'
                       }`}
                       style={{
                         left: `${Math.min(90, leftPct)}%`,
@@ -846,7 +846,7 @@ export const VillagePlannerScreen: React.FC<VillagePlannerScreenProps> = ({
                             key={cid}
                             type="button"
                             onClick={() => onOpenCitation(cid)}
-                            className="inline-flex items-center gap-1 font-mono text-[11px] text-[#1A8885] hover:underline"
+                            className="inline-flex items-center gap-1 font-mono text-xs text-[#1A8885] hover:underline"
                           >
                             <BookOpen className="w-3 h-3" /> {cid}
                           </button>

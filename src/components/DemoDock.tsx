@@ -61,7 +61,7 @@ export const DemoDock: React.FC<DemoDockProps> = ({
               <button
                 type="button"
                 onClick={onTryWithMyBase}
-                className="canyon-btn px-6 py-3 rounded-xl bg-[#C8553D] hover:bg-[#B24731] text-white font-display font-bold text-sm shadow-[0_3px_0_#7F2B1B] flex items-center gap-2"
+                className="canyon-btn px-6 py-3 rounded-xl bg-[#B4452E] hover:bg-[#9A3A25] text-white font-display font-bold text-sm shadow-[0_3px_0_#7F2B1B] flex items-center gap-2"
               >
                 Try With My Base
                 <ArrowRight className="w-4 h-4" />
@@ -91,7 +91,7 @@ export const DemoDock: React.FC<DemoDockProps> = ({
         {/* Caption & Badge Row */}
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="space-y-0.5 flex-1 min-w-[240px]">
-            <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold">
+            <div className="flex flex-wrap items-center gap-2 text-xs font-bold">
               <span className="text-[#F2B154]">DEMO: SAMPLE DATA</span>
               <span className="text-[#8F96C4]" aria-hidden="true">
                 ·
@@ -119,7 +119,7 @@ export const DemoDock: React.FC<DemoDockProps> = ({
             <button
               type="button"
               onClick={onToggleAutoPlay}
-              className="canyon-btn px-3 py-1.5 rounded-lg bg-[#1A8885] hover:bg-[#14706D] text-white text-xs font-bold flex items-center gap-1.5 whitespace-nowrap"
+              className="canyon-btn px-3 py-1.5 rounded-lg bg-[#157370] hover:bg-[#0F5F5C] text-white text-xs font-bold flex items-center gap-1.5 whitespace-nowrap"
             >
               {autoPlay ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
               {autoPlay ? 'Pause Auto' : 'Auto Play'}

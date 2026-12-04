@@ -1,18 +1,26 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Volume2, VolumeX, Sparkles, Monitor, Castle, Cloud, CloudOff, LogOut, Loader2, Check, Home, Crosshair, Swords, Radio, Hammer, BookOpen } from 'lucide-react';
 import { AuthModal } from './components/AuthModal';
 import { CanyonBackdrop } from './components/CanyonBackdrop';
 import { useCloudSync } from './hooks/useCloudSync';
 import { WarCampScreen } from './screens/WarCampScreen';
 import { GuidedScreen } from './screens/GuidedScreen';
+import { ErrorBoundary } from './components/ErrorBoundary';
+const ScoutingScreen = lazy(() => import('./screens/ScoutingScreen').then((m) => ({ default: m.ScoutingScreen })));
+const ConfirmScoutScreen = lazy(() => import('./screens/ConfirmScoutScreen').then((m) => ({ default: m.ConfirmScoutScreen })));
+const WarRoomScreen = lazy(() => import('./screens/WarRoomScreen').then((m) => ({ default: m.WarRoomScreen })));
+const BlueprintReplayScreen = lazy(() => import('./screens/BlueprintReplayScreen').then((m) => ({ default: m.BlueprintReplayScreen })));
+const LiveRaidScreen = lazy(() => import('./screens/LiveRaidScreen').then((m) => ({ default: m.LiveRaidScreen })));
+const VillagePlannerScreen = lazy(() => import('./screens/VillagePlannerScreen').then((m) => ({ default: m.VillagePlannerScreen })));
+const WarLibraryScreen = lazy(() => import('./screens/WarLibraryScreen').then((m) => ({ default: m.WarLibraryScreen })));
 import { DEMO_TH5_PLAYER, DEMO_RECORDING, shouldReplayDemo } from './data/demoPlayer';
-import { ScoutingScreen } from './screens/ScoutingScreen';
-import { ConfirmScoutScreen } from './screens/ConfirmScoutScreen';
-import { WarRoomScreen } from './screens/WarRoomScreen';
-import { BlueprintReplayScreen } from './screens/BlueprintReplayScreen';
-import { LiveRaidScreen } from './screens/LiveRaidScreen';
-import { VillagePlannerScreen } from './screens/VillagePlannerScreen';
-import { WarLibraryScreen } from './screens/WarLibraryScreen';
+
+
+
+
+
+
+
 import { VillageImportModal } from './components/VillageImportModal';
 import { DemoDock } from './components/DemoDock';
 import type {
@@ -1019,8 +1027,6 @@ export default function App() {
 
   const navItems: Array<{ id: ScreenId; label: string; icon: React.ReactNode }> = [
     { id: 'guided', label: 'Plan', icon: <Crosshair className="w-5 h-5" /> },
-    { id: 'scout', label: 'Scout', icon: <Crosshair className="w-5 h-5" /> },
-    { id: 'warroom', label: 'War Room', icon: <Swords className="w-5 h-5" /> },
     { id: 'liveraid', label: 'Live Raid', icon: <Radio className="w-5 h-5" /> },
     { id: 'village', label: 'Village', icon: <Hammer className="w-5 h-5" /> },
     { id: 'library', label: 'Library', icon: <BookOpen className="w-5 h-5" /> },
@@ -1028,9 +1034,7 @@ export default function App() {
 
   const isActiveNav = (id: ScreenId) =>
     screen === id ||
-    (id === 'guided' && screen === 'guided') ||
-    (id === 'scout' && screen === 'confirm') ||
-    (id === 'warroom' && screen === 'replay');
+    (id === 'guided' && ['scout', 'confirm', 'warroom', 'replay'].includes(screen));
 
   const goNav = (id: ScreenId) => {
     warAudio.playClick();
@@ -1130,7 +1134,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => handleExitDemo('scout')}
-              className="canyon-btn px-4 py-2 rounded-xl bg-[#C8553D] text-white text-xs font-bold whitespace-nowrap shrink-0"
+              className="canyon-btn px-4 py-2 rounded-xl bg-[#B4452E] text-white text-xs font-bold whitespace-nowrap shrink-0"
             >
               Try My Base
             </button>
@@ -1139,7 +1143,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => openGuided('my')}
-                className="canyon-btn px-4 py-2 rounded-xl bg-[#C8553D] text-white text-xs font-bold whitespace-nowrap shrink-0"
+                className="canyon-btn px-4 py-2 rounded-xl bg-[#B4452E] text-white text-xs font-bold whitespace-nowrap shrink-0"
               >
                 Use my own base
               </button>
@@ -1147,7 +1151,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => openGuided('demo')}
-                className="canyon-btn px-4 py-2 rounded-xl bg-[#1A8885] hover:bg-[#14706D] text-white text-xs font-bold whitespace-nowrap shrink-0"
+                className="canyon-btn px-4 py-2 rounded-xl bg-[#157370] hover:bg-[#0F5F5C] text-white text-xs font-bold whitespace-nowrap shrink-0"
               >
                 Live Demo
               </button>
@@ -1160,13 +1164,13 @@ export default function App() {
       {!isDemoMode && (
         <nav
           aria-label="Primary mobile"
-          className="medieval-bar md:hidden fixed bottom-0 inset-x-0 z-30 border-t-[3px] grid grid-cols-7 pb-[env(safe-area-inset-bottom)]"
+          className="medieval-bar md:hidden fixed bottom-0 inset-x-0 z-30 border-t-[3px] grid grid-cols-5 pb-[env(safe-area-inset-bottom)]"
         >
           <button
             type="button"
             onClick={() => goNav('camp')}
             aria-current={screen === 'camp' ? 'page' : undefined}
-            className={`flex flex-col items-center gap-0.5 py-2 text-[10px] font-bold ${screen === 'camp' ? 'text-[#C8553D]' : 'text-[#59473A]'}`}
+            className={`flex flex-col items-center gap-0.5 py-2 text-xs font-bold ${screen === 'camp' ? 'text-[#C8553D]' : 'text-[#59473A]'}`}
           >
             <Home className="w-5 h-5" />
             Home
@@ -1177,7 +1181,7 @@ export default function App() {
               type="button"
               onClick={() => goNav(item.id)}
               aria-current={isActiveNav(item.id) ? 'page' : undefined}
-              className={`flex flex-col items-center gap-0.5 py-2 text-[10px] font-bold ${isActiveNav(item.id) ? 'text-[#C8553D]' : 'text-[#59473A]'}`}
+              className={`flex flex-col items-center gap-0.5 py-2 text-xs font-bold ${isActiveNav(item.id) ? 'text-[#C8553D]' : 'text-[#59473A]'}`}
             >
               {item.icon}
               {item.label}
@@ -1195,6 +1199,17 @@ export default function App() {
             : 'mx-2 sm:mx-4 my-3 rounded-3xl bg-[#F3E4C4]/78 backdrop-blur-xl backdrop-saturate-150 border-2 border-[#B08440]/70 shadow-[0_12px_44px_rgba(30,18,6,0.38),inset_0_1px_0_rgba(255,255,255,0.6)]'
         }`}
       >
+        <ErrorBoundary
+          resetKey={screen}
+          fallback={(reset) => (
+            <div role="alert" className="max-w-xl mx-auto p-8 text-center space-y-3">
+              <h2 className="font-display text-xl font-extrabold">Something went wrong on this screen</h2>
+              <p className="text-sm text-[#59473A]">Your saved data is safe. You can go back to the start and try again.</p>
+              <button type="button" onClick={() => { reset(); setScreen('camp'); }} className="canyon-btn px-5 py-2.5 rounded-xl bg-[#B4452E] text-white font-display font-bold text-sm">Back to Home</button>
+            </div>
+          )}
+        >
+        <Suspense fallback={<div role="status" className="p-10 text-center text-sm font-semibold text-[#59473A]">Loading...</div>}>
         {screen === 'camp' && (
           <WarCampScreen
             onNavigate={setScreen}
@@ -1221,6 +1236,7 @@ export default function App() {
             onUpdatePlayer={(patch) => setPlayerData({ ...playerData, ...patch })}
             deepDebate={deepDebate}
             onChangeDeepDebate={setDeepDebate}
+            onOpenAdvanced={(s) => goNav(s)}
             outcome={outcomes.find((o) => o.id === activePlan?.id)}
             outcomesCount={outcomes.length}
             onRate={
@@ -1306,7 +1322,7 @@ export default function App() {
               }
               setScreen('warroom');
             }}
-            onBackToScout={() => setScreen('scout')}
+            onBackToScout={() => openGuided('my')}
             lowGraphics={lowGraphics}
             reducedMotion={reducedMotion}
             demoHint={currentDemoScene?.demoHint}
@@ -1341,7 +1357,7 @@ export default function App() {
             onOpenCitation={handleOpenCitation}
             onGoToReplay={() => setScreen('replay')}
             onGoToLiveRaid={() => setScreen('liveraid')}
-            onGoToScout={() => setScreen('scout')}
+            onGoToScout={() => openGuided('my')}
             lowGraphics={lowGraphics}
             reducedMotion={reducedMotion}
             showCompareDefault={Boolean(currentDemoScene?.showCompare)}
@@ -1414,6 +1430,8 @@ export default function App() {
             isDemoMode={isDemoMode}
           />
         )}
+        </Suspense>
+        </ErrorBoundary>
       </main>
 
       {/* Quiet Utility Footer for Mute, Reduced Motion & Low Graphics (2D Fallback) */}

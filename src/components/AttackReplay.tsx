@@ -234,7 +234,7 @@ export default function AttackReplay({ report, plan, reducedMotion }: { report: 
             {current ? current.say : plan.summary.split('. ')[0]}
           </div>
         </div>
-        <div className="absolute bottom-2 left-2 right-2 text-center text-[11px] font-semibold text-[#F6E7BE]/90 pointer-events-none">Drag to rotate · pinch to zoom</div>
+        <div className="absolute bottom-2 left-2 right-2 text-center text-xs font-semibold text-[#F6E7BE]/90 pointer-events-none">Drag to rotate · pinch to zoom</div>
       </div>
 
       {/* Controls */}
@@ -259,7 +259,7 @@ export default function AttackReplay({ report, plan, reducedMotion }: { report: 
         <li className="flex items-center gap-1.5"><span className="inline-block w-3 h-3 rounded-full bg-[#8B5CF6]/60" />Spell</li>
         <li className="flex items-center gap-1.5"><span className="inline-block w-4 h-0.5 bg-[#FFB347]" />Defense fire</li>
       </ul>
-      <p className="text-[11px] text-[#59473A]">A visual walkthrough of the plan, not a prediction of the result.</p>
+      <p className="text-xs text-[#59473A]">A visual walkthrough of the plan, not a prediction of the result.</p>
     </div>
   );
 }

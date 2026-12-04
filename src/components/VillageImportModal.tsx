@@ -180,7 +180,7 @@ export const VillageImportModal: React.FC<VillageImportModalProps> = ({
           {tab === 'json' && (
             <>
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <label className="canyon-btn inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#1A8885] text-white text-xs font-bold cursor-pointer hover:bg-[#14706D]">
+                <label className="canyon-btn inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#157370] text-white text-xs font-bold cursor-pointer hover:bg-[#0F5F5C]">
                   <Upload className="w-4 h-4" />
                   Upload JSON File
                   <input
@@ -364,7 +364,7 @@ export const VillageImportModal: React.FC<VillageImportModalProps> = ({
                 <button
                   type="button"
                   onClick={handleSaveCodeMap}
-                  className="canyon-btn px-4 py-2 rounded-xl bg-[#1A8885] text-white text-xs font-bold flex items-center gap-1.5 ml-auto"
+                  className="canyon-btn px-4 py-2 rounded-xl bg-[#157370] text-white text-xs font-bold flex items-center gap-1.5 ml-auto"
                 >
                   <Wrench className="w-3.5 h-3.5" />
                   Save Code Map
@@ -390,7 +390,7 @@ export const VillageImportModal: React.FC<VillageImportModalProps> = ({
                   type="button"
                   disabled={apiLoading}
                   onClick={handleOfficialApiSync}
-                  className="canyon-btn px-4 py-2 rounded-xl bg-[#C8553D] text-white text-xs font-bold flex items-center gap-1.5 disabled:opacity-50"
+                  className="canyon-btn px-4 py-2 rounded-xl bg-[#B4452E] text-white text-xs font-bold flex items-center gap-1.5 disabled:opacity-50"
                 >
                   <RefreshCw className={`w-3.5 h-3.5 ${apiLoading ? 'animate-spin' : ''}`} />
                   {apiLoading ? 'Syncing...' : 'Sync Player Levels'}
@@ -426,7 +426,7 @@ export const VillageImportModal: React.FC<VillageImportModalProps> = ({
               type="button"
               disabled={!preview}
               onClick={handleApplyPreview}
-              className="canyon-btn px-4 py-2 rounded-xl bg-[#C8553D] text-white text-xs font-bold disabled:opacity-40"
+              className="canyon-btn px-4 py-2 rounded-xl bg-[#B4452E] text-white text-xs font-bold disabled:opacity-40"
             >
               Apply Reviewed Village Data
             </button>

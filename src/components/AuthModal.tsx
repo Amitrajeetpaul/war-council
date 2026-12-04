@@ -102,7 +102,7 @@ export const AuthModal: React.FC<Props> = ({ open, onClose, onSuccess }) => {
           </label>
 
           {error && (
-            <p role="alert" className="text-sm font-semibold text-[#9D3B27] bg-[#C8553D]/10 border border-[#C8553D]/40 rounded-lg px-3 py-2">
+            <p role="alert" className="text-sm font-semibold text-[#9D3B27] bg-[#B4452E]/10 border border-[#C8553D]/40 rounded-lg px-3 py-2">
               {error}
             </p>
           )}
@@ -110,7 +110,7 @@ export const AuthModal: React.FC<Props> = ({ open, onClose, onSuccess }) => {
           <button
             type="submit"
             disabled={busy}
-            className="canyon-btn w-full px-4 py-3 rounded-xl bg-[#1A8885] hover:bg-[#14706D] disabled:opacity-60 text-white font-display font-bold flex items-center justify-center gap-2"
+            className="canyon-btn w-full px-4 py-3 rounded-xl bg-[#157370] hover:bg-[#0F5F5C] disabled:opacity-60 text-white font-display font-bold flex items-center justify-center gap-2"
           >
             {busy && <Loader2 className="w-4 h-4 animate-spin" />}
             {mode === 'login' ? 'Sign in' : 'Create account'}

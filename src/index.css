@@ -244,3 +244,13 @@ html {
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .glass, .glass-soft { background: rgba(22, 28, 48, 0.82); }
 }
+
+/* Comfortable touch targets */
+button, select, input:not([type='range']):not([type='checkbox']):not([type='radio']):not([type='file']) {
+  min-height: 36px;
+}
+@media (pointer: coarse) {
+  button, select, input:not([type='range']):not([type='checkbox']):not([type='radio']):not([type='file']) {
+    min-height: 44px;
+  }
+}
