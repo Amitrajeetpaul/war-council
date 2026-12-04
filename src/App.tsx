@@ -362,7 +362,44 @@ export default function App() {
     setShowSandstorm(false);
     setShowApprovalBurst(false);
 
+    // The rule engine can build a complete, checked plan by itself (no AI calls).
+    const publishRulesOnlyPlan = (label: string, text: string, reason: string, status: 'Agrees' | 'Objects') => {
+      const ctx = buildContext(playerData, scoutReport.markers, goal);
+      let p = normalizeAttackPlanFromApi(composeBaselinePlan(ctx), `plan-rules-${Date.now()}`, label);
+      const side = p.entry.toLowerCase();
+      p.callouts = [
+        { t: 0, say: `Send the tanks in first from the ${side}.` },
+        { t: 10, say: 'Wall Breakers open the wall behind the tanks.' },
+        { t: 18, say: 'Ranged troops follow and clean up.' },
+        { t: 40, say: 'Use your spells on the main push.' },
+      ];
+      p = repairPlan(p, ctx);
+      const tc = runTortoiseAttackChecks({ plan: p, player: playerData, knowledgeBase, village: villageData, isDemoMode: false });
+      setActivePlan(p);
+      setTortoiseAttackResult(tc);
+      setCouncilMessages([
+        {
+          id: `msg-rules-only-${Date.now()}`,
+          agentId: 'tortoise',
+          stage: 'verdict',
+          text,
+          reasoningSummary: reason,
+          contribution: 'Rule-based plan: valid and rule-checked, but not debated by the generals.',
+          citations: [],
+          statusAfter: status,
+          timestamp: new Date().toISOString(),
+        },
+      ]);
+      setVisibleMessageCount(1);
+      setCouncilError(null);
+    };
+
     try {
+      if (debateMode === 'rules') {
+        setCouncilProgress('The rule engine is building your plan...');
+        publishRulesOnlyPlan('Rule-based plan', 'Rules-only mode: this plan was built by the rule engine, with no AI debate.', 'You chose Rules only.', 'Agrees');
+        return;
+      }
       const markerQuery = scoutReport.markers.map((m) => m.type).join(' ');
       const unitLevels = [
         ...playerData.troops.filter((t) => t.unlocked),
@@ -484,7 +521,7 @@ export default function App() {
               knowledgeBase: knowledgeBase.filter((e) => !e.demoOnly),
               village: villageData,
               knowledgeByAgent: kbByAgent,
-              deep: deepDebate,
+              deep: debateMode === 'deep',
               goal,
               playbook: selectPlaybook(outcomes, typeof playerData.townHall === 'number' ? playerData.townHall : null, buildContext(playerData, scoutReport.markers, goal).analysis, goal),
             },
@@ -906,33 +943,7 @@ export default function App() {
       const reason = err instanceof Error ? err.message : 'unknown error';
       // Safety net: if the AI council cannot run at all, the rule engine still produces a valid plan.
       try {
-        const ctx = buildContext(playerData, scoutReport.markers, goal);
-        let fallback = normalizeAttackPlanFromApi(composeBaselinePlan(ctx), `plan-rules-${Date.now()}`, 'Rule-based plan (AI unavailable)');
-        fallback.callouts = [
-          { t: 0, say: 'Send the tanks in first at the entry side.' },
-          { t: 10, say: 'Wall Breakers open the wall behind the tanks.' },
-          { t: 18, say: 'Ranged troops follow and clean up.' },
-          { t: 40, say: 'Use your spells on the main push.' },
-        ];
-        fallback = repairPlan(fallback, ctx);
-        const tc = runTortoiseAttackChecks({ plan: fallback, player: playerData, knowledgeBase, village: villageData, isDemoMode: false });
-        setActivePlan(fallback);
-        setTortoiseAttackResult(tc);
-        setCouncilMessages([
-          {
-            id: `msg-rules-fallback-${Date.now()}`,
-            agentId: 'tortoise',
-            stage: 'verdict',
-            text: 'The AI generals could not be reached, so this plan was built by the rule engine alone.',
-            reasoningSummary: `Reason: ${reason.slice(0, 220)}`,
-            contribution: 'Rule-based plan: valid and rule-checked, but not debated by the generals.',
-            citations: [],
-            statusAfter: 'Objects',
-            timestamp: new Date().toISOString(),
-          },
-        ]);
-        setVisibleMessageCount(1);
-        setCouncilError(null);
+        publishRulesOnlyPlan('Rule-based plan (AI unavailable)', 'The AI generals could not be reached, so this plan was built by the rule engine alone.', `Reason: ${reason.slice(0, 220)}`, 'Objects');
       } catch {
         warAudio.playReject();
         setCouncilError(reason);
@@ -945,7 +956,7 @@ export default function App() {
 
   const [guidedMode, setGuidedMode] = useState<'my' | 'demo'>('my');
   const [pendingImage, setPendingImage] = useState<string | null>(null);
-  const [deepDebate, setDeepDebate] = useState(true);
+  const [debateMode, setDebateMode] = useState<'rules' | 'quick' | 'deep'>('deep');
   const [goal, setGoalState] = useState<AttackGoal>(() => {
     try {
       const g = window.localStorage.getItem('warcouncil_goal_v1');
@@ -1252,8 +1263,8 @@ export default function App() {
             playerData={guidedMode === 'demo' ? DEMO_TH5_PLAYER : playerData}
             onUpdateTownHall={(th) => setPlayerData({ ...playerData, townHall: th })}
             onUpdatePlayer={(patch) => setPlayerData({ ...playerData, ...patch })}
-            deepDebate={deepDebate}
-            onChangeDeepDebate={setDeepDebate}
+            debateMode={debateMode}
+            onChangeDebateMode={setDebateMode}
             goal={goal}
             onChangeGoal={setGoal}
             onOpenAdvanced={(s) => goNav(s)}

@@ -33,6 +33,11 @@ Code: [server/adkCouncil.ts](server/adkCouncil.ts) (ADK `ParallelAgent`, `Sequen
 `LoopAgent` plus custom agents), streamed to the browser as server-sent events. If the ADK path
 fails, the app falls back to a direct-API council in [src/App.tsx](src/App.tsx).
 
+### Rules only mode (saves AI quota)
+Choose **Rules only** under "How should the plan be made?" to use the AI for the scan only (1 call per base). The rule engine then
+builds and checks the whole plan with no debate. **Quick debate** costs about 10 to 14 AI calls and **Deep debate** about 16 to 20.
+With a free-tier key (about 20 requests per model per day) Rules only lets you plan many more bases.
+
 ### Attack goal
 Before planning, choose **Loot**, **Trophies** or **War 3-star**. The goal changes the entry side (toward the storages for
 loot, toward the Town Hall for trophies, the easiest side for war), the army (Goblin-heavy for loot, leaner for trophies,

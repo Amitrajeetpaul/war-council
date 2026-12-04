@@ -53,8 +53,8 @@ interface Props {
   playerData: PlayerData;
   onUpdateTownHall?: (th: number | null) => void;
   onUpdatePlayer?: (patch: Partial<PlayerData>) => void;
-  deepDebate?: boolean;
-  onChangeDeepDebate?: (v: boolean) => void;
+  debateMode?: 'rules' | 'quick' | 'deep';
+  onChangeDebateMode?: (m: 'rules' | 'quick' | 'deep') => void;
   goal?: AttackGoal;
   onChangeGoal?: (g: AttackGoal) => void;
   outcome?: Outcome;
@@ -483,13 +483,26 @@ export const GuidedScreen: React.FC<Props> = (p) => {
                   </div>
                 </div>
                 <div className="col-span-2">
-                  <div className="text-sm font-semibold mb-1">Debate depth</div>
-                  <div role="group" aria-label="Debate depth" className="inline-flex rounded-lg border-2 border-[#8B5E34] overflow-hidden text-xs font-bold">
-                    {[{ v: false, label: 'Quick' }, { v: true, label: 'Deep (recommended)' }].map((o) => (
-                      <button key={o.label} type="button" aria-pressed={(p.deepDebate ?? true) === o.v} onClick={() => p.onChangeDeepDebate?.(o.v)} className={`px-3 py-1.5 ${(p.deepDebate ?? true) === o.v ? 'bg-[#2A1B0E] text-[#F6E7BE]' : 'bg-[#F5E8CB] text-[#59473A]'}`}>{o.label}</button>
-                    ))}
+                  <div className="text-sm font-semibold mb-1">How should the plan be made?</div>
+                  <div role="group" aria-label="Debate depth" className="inline-flex flex-wrap rounded-lg border-2 border-[#8B5E34] overflow-hidden text-xs font-bold">
+                    {([
+                      { v: 'rules', label: 'Rules only' },
+                      { v: 'quick', label: 'Quick debate' },
+                      { v: 'deep', label: 'Deep debate' },
+                    ] as Array<{ v: 'rules' | 'quick' | 'deep'; label: string }>).map((o) => {
+                      const on = (p.debateMode ?? 'deep') === o.v;
+                      return (
+                        <button key={o.v} type="button" aria-pressed={on} onClick={() => p.onChangeDebateMode?.(o.v)} className={`px-3 py-1.5 ${on ? 'bg-[#2A1B0E] text-[#F6E7BE]' : 'bg-[#F5E8CB] text-[#59473A]'}`}>{o.label}</button>
+                      );
+                    })}
                   </div>
-                  <p className="text-xs font-normal text-[#59473A] mt-1">Deep adds a round where generals answer each other's objections, plus a vote on the plan. It uses about 6 more AI calls.</p>
+                  <p className="text-xs font-normal text-[#59473A] mt-1">
+                    {(p.debateMode ?? 'deep') === 'rules'
+                      ? 'Rules only: the scan is the only AI call. The rule engine builds and checks the plan. Best when your AI quota is low.'
+                      : (p.debateMode ?? 'deep') === 'quick'
+                      ? 'Quick: the generals debate once. About 10 to 14 AI calls.'
+                      : 'Deep: the generals answer each other and vote. About 16 to 20 AI calls.'}
+                  </p>
                 </div>
               </div>
             )}
@@ -623,7 +636,13 @@ export const GuidedScreen: React.FC<Props> = (p) => {
                 <PlanLegend />
               </div>
               <div className="lg:col-span-2 order-1 lg:order-2 space-y-4">
-                {p.plan.label.startsWith('Rule-based') && (
+                {p.plan.label === 'Rule-based plan' && (
+                  <div role="status" className="border-2 border-[#8B5E34] bg-[#157370]/10 rounded-xl p-3 text-sm font-semibold flex gap-2">
+                    <Info className="w-5 h-5 shrink-0" />
+                    <span>Rules-only plan: built and checked by the rule engine, with no AI debate. Choose Quick or Deep debate for the full council.</span>
+                  </div>
+                )}
+                {p.plan.label.startsWith('Rule-based plan (AI') && (
                   <div role="status" className="border-2 border-[#8B5E34] bg-[#F2B154]/25 rounded-xl p-3 text-sm font-semibold flex gap-2">
                     <Info className="w-5 h-5 shrink-0" />
                     <span>The AI generals could not be reached, so this plan comes from the rule engine only. It is valid and rule-checked, but not debated. Try again later for the full council.</span>

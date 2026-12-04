@@ -29,3 +29,10 @@ SOFTWARE.
 
 The game data itself belongs to Supercell. This project is a non-commercial fan tool and is not affiliated with or
 endorsed by Supercell.
+
+## Find This Base "Clash of Clans" object-detection dataset (CC BY 4.0)
+`scripts/eval-scout.ts` measures the scout against images from the dataset curated by
+[Find This Base](https://findthisbase.com/), mirrored on Hugging Face as
+[keremberke/clash-of-clans-object-detection](https://huggingface.co/datasets/keremberke/clash-of-clans-object-detection),
+licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The images are used only for testing on a developer's
+machine and are not included in this repository.
