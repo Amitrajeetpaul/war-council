@@ -75,7 +75,7 @@ export const WarCampScreen: React.FC<WarCampScreenProps> = ({
         type="button"
         onClick={onToggleMusic}
         aria-pressed={musicOn}
-        className="absolute z-30 top-3 right-4 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#1A1C30]/70 hover:bg-[#1A1C30] border border-[#F2B154]/40 text-[#FFFBF4] text-xs font-bold"
+        className="glass-soft absolute z-30 top-3 right-4 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold"
       >
         {musicOn ? <Music className="w-3.5 h-3.5 text-[#F2B154]" /> : <VolumeX className="w-3.5 h-3.5" />}
         Music {musicOn ? 'on' : 'off'}
@@ -110,13 +110,13 @@ export const WarCampScreen: React.FC<WarCampScreenProps> = ({
 
         {/* Mission card: drop a screenshot to begin */}
         <div className="lg:col-span-6">
-          <div className="rounded-3xl bg-[#1A1C30]/72 backdrop-blur-md border border-[#F2B154]/45 shadow-2xl p-5 sm:p-6 space-y-4">
-            <div className="flex items-center justify-center gap-3 text-[#F2B154]" aria-hidden>
+          <div className="glass rounded-[28px] p-5 sm:p-6 space-y-4">
+            <div className="flex items-center justify-center gap-3 text-white/90" aria-hidden>
               <span>✦</span>
               <h2 className="font-display text-xl sm:text-2xl font-bold text-[#FFFBF4] tracking-wide">Begin Reconnaissance</h2>
               <span>✦</span>
             </div>
-            <p className="text-center text-sm text-[#E8DFCF] -mt-2">Bring an enemy village into the war room.</p>
+            <p className="text-center text-sm text-white/85 -mt-2">Bring an enemy village into the war room.</p>
 
             <div
               onDragEnter={(e) => { e.preventDefault(); setDragging(true); }}
@@ -129,12 +129,12 @@ export const WarCampScreen: React.FC<WarCampScreenProps> = ({
               onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && fileRef.current?.click()}
               aria-label="Upload an enemy base screenshot"
               className={`cursor-pointer rounded-2xl border-2 border-dashed px-4 py-8 text-center transition-colors ${
-                dragging ? 'border-[#9BE0A0] bg-[#9BE0A0]/15' : 'border-[#F2B154]/60 hover:bg-white/5'
+                dragging ? 'border-[#9BE0A0] bg-[#9BE0A0]/20' : 'border-white/50 bg-white/[0.06] hover:bg-white/15'
               }`}
             >
-              <Upload className="w-7 h-7 mx-auto text-[#F2B154]" />
+              <Upload className="w-7 h-7 mx-auto text-white" />
               <p className="mt-2 font-semibold text-[#FFFBF4]">Drop a screenshot, click to browse, or paste</p>
-              <p className="text-xs text-[#D6CEBE] mt-1">PNG · JPG · WebP</p>
+              <p className="text-xs text-white/75 mt-1">PNG · JPG · WebP</p>
             </div>
             <input
               ref={fileRef}
@@ -148,14 +148,14 @@ export const WarCampScreen: React.FC<WarCampScreenProps> = ({
               <button
                 type="button"
                 onClick={() => { warAudio.playClick(); onStartGuided(); }}
-                className="canyon-btn flex-1 px-5 py-3.5 rounded-2xl bg-[#C8553D] hover:bg-[#B24731] text-[#FFFBF4] font-display font-bold text-base shadow-[0_4px_0_#7F2B1B] flex items-center justify-center gap-2"
+                className="canyon-btn gloss flex-1 px-5 py-3.5 rounded-2xl bg-[#C8553D]/90 hover:bg-[#C8553D] border border-white/30 text-white font-display font-bold text-base shadow-[0_8px_22px_rgba(200,85,61,0.45),inset_0_1px_0_rgba(255,255,255,0.5)] flex items-center justify-center gap-2"
               >
                 <Crosshair className="w-5 h-5" /> Plan my attack
               </button>
               <button
                 type="button"
                 onClick={() => { warAudio.playApprove(); onStartLiveDemo(); }}
-                className="canyon-btn flex-1 px-5 py-3.5 rounded-2xl bg-[#1A8885] hover:bg-[#14706D] text-[#FFFBF4] font-display font-bold text-base shadow-[0_4px_0_#0D4E4C] flex items-center justify-center gap-2"
+                className="canyon-btn gloss flex-1 px-5 py-3.5 rounded-2xl bg-[#1A8885]/90 hover:bg-[#1A8885] border border-white/30 text-white font-display font-bold text-base shadow-[0_8px_22px_rgba(26,136,133,0.45),inset_0_1px_0_rgba(255,255,255,0.5)] flex items-center justify-center gap-2"
               >
                 <PlayCircle className="w-5 h-5" /> Try the live demo
               </button>
@@ -171,7 +171,7 @@ export const WarCampScreen: React.FC<WarCampScreenProps> = ({
               { label: 'War Library', icon: <BookOpen className="w-3.5 h-3.5" />, onClick: () => go('library') },
               { label: 'Scripted tour', icon: <PlayCircle className="w-3.5 h-3.5" />, onClick: () => { warAudio.playClick(); onStartDemo(); } },
             ].map((l) => (
-              <button key={l.label} type="button" onClick={l.onClick} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#1A1C30]/70 hover:bg-[#1A1C30] border border-[#F2B154]/30 text-[#FFFBF4] font-semibold">
+              <button key={l.label} type="button" onClick={l.onClick} className="glass-soft inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full font-semibold">
                 {l.icon}{l.label}
               </button>
             ))}
@@ -181,9 +181,9 @@ export const WarCampScreen: React.FC<WarCampScreenProps> = ({
 
       {/* The council */}
       <div className="relative z-20 max-w-6xl w-full mx-auto px-5 sm:px-6 pb-8">
-        <details className="rounded-2xl bg-[#1A1C30]/85 backdrop-blur border border-[#F2B154]/30" open={typeof window !== 'undefined' && window.innerWidth >= 1024}>
+        <details className="glass rounded-2xl" open={typeof window !== 'undefined' && window.innerWidth >= 1024}>
           <summary className="cursor-pointer list-none flex items-center justify-between gap-3 p-3.5">
-            <span className="flex items-center gap-2 font-display text-sm font-bold text-[#F2B154]">
+            <span className="flex items-center gap-2 font-display text-sm font-bold text-white">
               <Users className="w-4 h-4" /> Full war council · 10 specialists
             </span>
             <span className="flex -space-x-2" aria-hidden>
@@ -193,15 +193,15 @@ export const WarCampScreen: React.FC<WarCampScreenProps> = ({
             </span>
           </summary>
           <div className="px-3.5 pb-3.5">
-            <p className="text-xs text-[#D6CEBE] mb-3">Each general is a separate AI with one job. They argue, a critic rejects weak plans, and a rules-checker verifies the result.</p>
+            <p className="text-xs text-white/85 mb-3">Each general is a separate AI with one job. They argue, a critic rejects weak plans, and a rules-checker verifies the result.</p>
             <div className="grid grid-cols-5 lg:grid-cols-10 gap-2">
               {AGENT_ORDER.map((id) => {
                 const agent = AGENTS[id];
                 return (
-                  <div key={id} className="flex flex-col items-center text-center p-2 rounded-xl bg-[#252845] border border-[#3A3F68]">
+                  <div key={id} className="flex flex-col items-center text-center p-2 rounded-xl bg-white/10 border border-white/25">
                     <AgentAvatar agentId={id} size={38} />
-                    <span className="mt-1 text-xs font-bold text-[#FFFBF4]">{agent.name}</span>
-                    <span className="hidden sm:block text-[11px] text-[#C9C1B2] leading-tight">{agent.title}</span>
+                    <span className="mt-1 text-xs font-bold text-white">{agent.name}</span>
+                    <span className="hidden sm:block text-[11px] text-white/80 leading-tight">{agent.title}</span>
                   </div>
                 );
               })}
