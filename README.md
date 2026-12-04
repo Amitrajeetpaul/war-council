@@ -21,8 +21,10 @@ The demo needs no API key.
 | Step | Agents | What happens |
 |------|--------|--------------|
 | Round 1 (parallel) | Fox, Owl, Lion | Each proposes a plan from their own specialty, without seeing the others |
-| Round 2 (parallel) | Fox, Owl, Lion | Each reads the others' proposals and objects or agrees |
+| Round 2 (parallel) | Fox, Owl, Lion | Each reads the others' proposals and files objections addressed to a specific general |
+| Round 3 (parallel, deep mode) | Fox, Owl, Lion | Each answers the objections aimed at them: concede or hold |
 | Plan | Jackal | Resolves the objections into one plan |
+| Vote (deep mode) | Fox, Owl, Lion | Each votes on Jackal's plan; a majority against forces a revision |
 | Critic loop (max 3) | Porcupine, accused general, Jackal | Critic rejects or approves; the accused general defends; Jackal revises |
 | Rules check | Tortoise | **Plain code, not AI**: checks capacities, unlocked units and levels |
 | Raid script | Falcon | Timed callouts and emergency responses |

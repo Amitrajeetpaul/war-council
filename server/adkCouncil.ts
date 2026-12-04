@@ -51,6 +51,8 @@ const PERSONAS: Record<string, string> = {
 
 const AGENT_JSON =
   'Reply with ONLY a JSON object: {"text": string, "stance": "Agrees"|"Objects", "reasoningSummary": string, "contribution": string, "proposal": string, "citations": string[]}.';
+const RESPOND_JSON =
+  AGENT_JSON.replace(/\}\.$/, ', "objections": [{"to": "fox"|"owl"|"lion", "point": string, "requiredChange": string}]}. List EVERY objection you have, each addressed to one specific general (empty array if none).');
 const PLAN_JSON =
   '"plan" = {"entry": string, "summary": string, "army": [{"unit": string,"name": string,"count": number,"level": number}], "spells": [same shape], "siegeMachine": string, "clanCastleTroops": string, "heroRoles": [{"hero","role","abilityTiming"}], "westFunnel": [[x,y]], "eastFunnel": [[x,y]], "mainPath": [[x,y]], "spellDrops": [{"spell","x","y","t"}], "backupPlan": string}. All x,y are 0..1. Use ONLY units unlocked in playerData at their exact levels.';
 
@@ -60,6 +62,8 @@ export interface AdkCouncilInput {
   knowledgeBase: any[];
   village?: any;
   knowledgeByAgent: Record<string, unknown[]>;
+  /** Deep debate adds an objection-reply round and a council vote (about 6 more model calls). Default on. */
+  deep?: boolean;
 }
 
 export type AdkEmit = (e: Record<string, unknown>) => void;
@@ -165,6 +169,7 @@ export async function runAdkAttackCouncil(input: AdkCouncilInput, emit: AdkEmit,
       'gemini-4-hydrogen',
     ])
   );
+  const deep = input.deep !== false;
   const model = new ChainGemini(chain, apiKey);
   const ruleCtx = buildContext(input.playerData, input.scoutReport.markers as any[]);
   const reference = composeBaselinePlan(ruleCtx);
@@ -234,6 +239,48 @@ export async function runAdkAttackCouncil(input: AdkCouncilInput, emit: AdkEmit,
           common(s, id),
           wrap('otherGeneralsProposals', others),
           'TASK: Disagree where you genuinely see a conflict with YOUR specialty (name the general and the exact point). Agree only where it holds up. If you object, state the change you require. Do not repeat your own proposal.',
+          RESPOND_JSON,
+        ].join('\n\n');
+      },
+    });
+
+  // Round 3 (deep): each general answers the objections aimed at them.
+  const rebutter = (id: 'fox' | 'owl' | 'lion') =>
+    new LlmAgent({
+      name: `${id}_rebut`,
+      model,
+      outputKey: `${id}_rebuttal2`,
+      generateContentConfig: jsonCfg,
+      beforeAgentCallback: progress('Round 3: the generals answer each other\u2019s objections...'),
+      instruction: (ctx) => {
+        const s = ctx.state.toRecord() as Record<string, any>;
+        const aimedAtMe = (['fox', 'owl', 'lion'] as const)
+          .filter((o) => o !== id)
+          .flatMap((o) => (parseJson(s[`${o}_rebuttal`]).objections ?? []).filter((x: any) => x?.to === id).map((x: any) => ({ from: o, ...x })));
+        return [
+          common(s, id),
+          wrap('yourOwnProposal', parseJson(s[`${id}_proposal`]).proposal ?? null),
+          wrap('objectionsAimedAtYou', aimedAtMe),
+          'TASK: Answer EACH objection aimed at you: either CONCEDE (state the exact change you accept) or HOLD with a concrete reason. If nothing was aimed at you, say what you will push for in the final plan. Never ignore an objection.',
+          AGENT_JSON,
+        ].join('\n\n');
+      },
+    });
+
+  // After Jackal's draft (deep): each general votes on it.
+  const voter = (id: 'fox' | 'owl' | 'lion') =>
+    new LlmAgent({
+      name: `${id}_vote`,
+      model,
+      outputKey: `${id}_vote`,
+      generateContentConfig: jsonCfg,
+      beforeAgentCallback: progress('The generals vote on Jackal\u2019s plan...'),
+      instruction: (ctx) => {
+        const s = ctx.state.toRecord() as Record<string, any>;
+        return [
+          common(s, id),
+          wrap('jackalPlan', parseJson(s.plan_current).plan),
+          'TASK: Vote on Jackal\u2019s plan from YOUR specialty. Your stance MUST match your own text: if you name ANY concern or required change (including "but ..."), your stance is "Objects" and the exact change goes in "proposal". Use "Agrees" only when you have no required change. Do not rubber-stamp.',
           AGENT_JSON,
         ].join('\n\n');
       },
@@ -250,11 +297,12 @@ export async function runAdkAttackCouncil(input: AdkCouncilInput, emit: AdkEmit,
       const debate = {
         proposals: Object.fromEntries(['fox', 'owl', 'lion'].map((id) => [id, parseJson(s[`${id}_proposal`]).proposal ?? null])),
         rebuttals: Object.fromEntries(['fox', 'owl', 'lion'].map((id) => [id, parseJson(s[`${id}_rebuttal`])])),
+        repliesToObjections: Object.fromEntries(['fox', 'owl', 'lion'].map((id) => [id, s[`${id}_rebuttal2`] ? parseJson(s[`${id}_rebuttal2`]) : null])),
       };
       return [
         `You are ${PERSONAS.jackal}`,
         SAFETY,
-        'Fox, Owl and Lion debated INDEPENDENTLY in two rounds (below). Resolve every objection explicitly and produce ONE combined plan.',
+        'Fox, Owl and Lion debated INDEPENDENTLY, then objected to each other and replied (below). Resolve every objection explicitly and produce ONE combined plan.',
         wrap('debate', debate),
         wrap('confirmedScoutMarkers', s.scout),
         wrap('playerData', s.player),
@@ -316,9 +364,13 @@ export async function runAdkAttackCouncil(input: AdkCouncilInput, emit: AdkEmit,
         tortoise = { verdict: 'APPROVED', summary: '' };
       }
       const hard = validatePlan(plan, ruleCtx).filter((c) => c.severity === 'hard' && !c.passed);
-      emit({ type: 'critique', iter, rejected, critique, plan: planRaw, ruleFailures: hard.map((c) => c.id) });
+      const objectors = (['fox', 'owl', 'lion'] as const).filter((id) => s[`${id}_vote`] && /object/i.test(String(parseJson(s[`${id}_vote`]).stance)));
+      const voteFeedback = objectors.map((id) => `${id.toUpperCase()} objects: ${parseJson(s[`${id}_vote`]).proposal ?? parseJson(s[`${id}_vote`]).text}`).join(' | ');
+      // A majority vote against the plan forces at least one revision, even if the Critic is satisfied.
+      const majorityAgainst = iter === 1 && objectors.length >= 2;
+      emit({ type: 'critique', iter, rejected, critique, plan: planRaw, ruleFailures: hard.map((c) => c.id), votesAgainst: objectors });
       // Only hard failures justify another revision; "unverified" risks cannot be fixed by revising.
-      const done = (!rejected && tortoise.verdict !== 'NOT APPROVED' && hard.length === 0) || iter > 2;
+      const done = (!rejected && !majorityAgainst && tortoise.verdict !== 'NOT APPROVED' && hard.length === 0) || iter > 2;
       yield createEvent({
         invocationId: ctx.invocationId,
         author: this.name,
@@ -326,6 +378,7 @@ export async function runAdkAttackCouncil(input: AdkCouncilInput, emit: AdkEmit,
           stateDelta: {
             iter,
             stop: done,
+            vote_feedback: voteFeedback,
             tortoise_feedback: [tortoise.verdict === 'NOT APPROVED' ? tortoise.summary : '', ...hard.map((c) => `${c.label}: ${c.detail}`)].filter(Boolean).join(' | '),
           },
           escalate: done,
@@ -378,6 +431,7 @@ export async function runAdkAttackCouncil(input: AdkCouncilInput, emit: AdkEmit,
         wrap('criticRejection', { reasons: c.reasons, text: c.text }),
         wrap('accusedGeneralReply', s.defense ? parseJson(s.defense) : null),
         wrap('ruleCheckFeedback', s.tortoise_feedback || ''),
+        wrap('councilVoteObjections', s.vote_feedback || ''),
         wrap('playerData', s.player),
         `<RULE_ENGINE_FACTS>\n${JSON.stringify(s.facts)}\n</RULE_ENGINE_FACTS>`,
         'Reply with ONLY JSON: {"text": string (max 2 short sentences), "reasoningSummary": string, "contribution": string, "citations": string[], "plan": ...}. ' + PLAN_JSON,
@@ -429,7 +483,9 @@ export async function runAdkAttackCouncil(input: AdkCouncilInput, emit: AdkEmit,
     subAgents: [
       new ParallelAgent({ name: 'round1', subAgents: [proposer('fox'), proposer('owl'), proposer('lion')] }),
       new ParallelAgent({ name: 'round2', subAgents: [responder('fox'), responder('owl'), responder('lion')] }),
+      ...(deep ? [new ParallelAgent({ name: 'round3', subAgents: [rebutter('fox'), rebutter('owl'), rebutter('lion')] })] : []),
       jackalPlan,
+      ...(deep ? [new ParallelAgent({ name: 'vote', subAgents: [voter('fox'), voter('owl'), voter('lion')] })] : []),
       new LoopAgent({
         name: 'critic_loop',
         maxIterations: 3,

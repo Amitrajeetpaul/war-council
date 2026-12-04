@@ -444,12 +444,13 @@ export default function App() {
           let falconData: Record<string, any> = {};
           let serverRules: Record<string, any> | null = null;
           let adkReplies = 0;
-          const push = (agentId: AgentId, stage: CouncilMessage['stage'], d: Record<string, any>, contribution?: string) => {
+          const push = (agentId: AgentId, stage: CouncilMessage['stage'], d: Record<string, any>, contribution?: string, round?: string) => {
             const cites = validateCitations(Array.isArray(d.citations) ? d.citations : [], allProvidedKb);
             stream.push({
               id: `msg-adk-${agentId}-${stream.length}-${Date.now()}`,
               agentId,
               stage,
+              round,
               text: String(d.text || ''),
               reasoningSummary: String(d.reasoningSummary || ''),
               contribution: String(contribution ?? d.contribution ?? ''),
@@ -470,6 +471,7 @@ export default function App() {
               knowledgeBase: knowledgeBase.filter((e) => !e.demoOnly),
               village: villageData,
               knowledgeByAgent: kbByAgent,
+              deep: deepDebate,
             },
             (e) => {
               if (e.type === 'progress') setCouncilProgress(String(e.text));
@@ -478,10 +480,14 @@ export default function App() {
                 const author = String(e.author);
                 const id = author.split('_')[0];
                 const d = e.data ?? {};
-                if (author.endsWith('_propose') && GENERALS.includes(id)) push(id as AgentId, 'specialists', d);
+                if (author.endsWith('_propose') && GENERALS.includes(id)) push(id as AgentId, 'specialists', d, undefined, 'Opening position');
+                else if (author.endsWith('_rebut') && GENERALS.includes(id))
+                  push(id as AgentId, /object|hold|disagree/i.test(String(d.stance)) ? 'disagreement' : 'specialists', d, undefined, 'Reply to objections');
+                else if (author.endsWith('_vote') && GENERALS.includes(id))
+                  push(id as AgentId, /object/i.test(String(d.stance)) ? 'disagreement' : 'specialists', d, undefined, 'Vote on the plan');
                 else if (author.endsWith('_respond') && GENERALS.includes(id))
-                  push(id as AgentId, /object|disagree/i.test(String(d.stance)) ? 'disagreement' : 'specialists', d);
-                else if (author === 'jackal_plan') push('jackal', 'plan', d);
+                  push(id as AgentId, /object|disagree/i.test(String(d.stance)) ? 'disagreement' : 'specialists', d, undefined, 'Objections');
+                else if (author === 'jackal_plan') push('jackal', 'plan', d, undefined, 'Jackal\'s plan');
                 else if (author === 'porcupine') {
                   const rejected = String(d.decision || '').toUpperCase() === 'REJECT';
                   lastRiskZones = Array.isArray(d.riskZones) ? d.riskZones : [];
@@ -495,11 +501,11 @@ export default function App() {
                       window.setTimeout(() => setShowSandstorm(false), 1600);
                     }
                   }
-                  push('porcupine', 'critique', d, rejected ? `Rejected plan: ${lastRejectReason}` : 'Approved funnel and risk profile.');
-                } else if (author === 'defender') push(accused, 'disagreement', d);
+                  push('porcupine', 'critique', d, rejected ? `Rejected plan: ${lastRejectReason}` : 'Approved funnel and risk profile.', 'Critic');
+                } else if (author === 'defender') push(accused, 'disagreement', d, undefined, 'Answer to the Critic');
                 else if (author === 'jackal_revise') {
                   revisions += 1;
-                  push('jackal', 'revision', d, `Delivered revision ${revisions}.`);
+                  push('jackal', 'revision', d, `Delivered revision ${revisions}.`, `Revision ${revisions}`);
                 } else if (author === 'falcon') falconData = d;
               } else if (e.type === 'done') {
                 planRaw = e.plan ?? {};
@@ -924,6 +930,7 @@ export default function App() {
 
   const [guidedMode, setGuidedMode] = useState<'my' | 'demo'>('my');
   const [pendingImage, setPendingImage] = useState<string | null>(null);
+  const [deepDebate, setDeepDebate] = useState(true);
   const [musicOn, setMusicOn] = useState(false);
   const toggleMusic = () => {
     const next = !musicOn;
@@ -1207,6 +1214,8 @@ export default function App() {
             playerData={guidedMode === 'demo' ? DEMO_TH5_PLAYER : playerData}
             onUpdateTownHall={(th) => setPlayerData({ ...playerData, townHall: th })}
             onUpdatePlayer={(patch) => setPlayerData({ ...playerData, ...patch })}
+            deepDebate={deepDebate}
+            onChangeDeepDebate={setDeepDebate}
             knowledgeBase={knowledgeBase}
             report={scoutReport}
             onReport={(r) => {

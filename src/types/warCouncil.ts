@@ -276,6 +276,8 @@ export interface CouncilMessage {
   citations: string[];
   rejectedCitations?: string[];
   statusAfter: AgentStatus;
+  /** Which part of the debate this message belongs to (shown as a small label). */
+  round?: string;
   focusMarkerId?: string;
   focusPoint?: { x: number; y: number };
   timestamp: string;

@@ -49,6 +49,8 @@ interface Props {
   playerData: PlayerData;
   onUpdateTownHall?: (th: number | null) => void;
   onUpdatePlayer?: (patch: Partial<PlayerData>) => void;
+  deepDebate?: boolean;
+  onChangeDeepDebate?: (v: boolean) => void;
   knowledgeBase: KnowledgeEntry[];
   report: ScoutReport | null;
   onReport: (r: ScoutReport | null) => void;
@@ -112,6 +114,14 @@ const RulesPanel: React.FC<{ plan: AttackPlan }> = ({ plan }) => {
       )}
     </div>
   );
+};
+
+/** "Council vote: 2 for, 1 against" when the generals voted on Jackal's plan. */
+const voteTally = (msgs: CouncilMessage[]) => {
+  const votes = msgs.filter((m) => m.round === 'Vote on the plan');
+  if (!votes.length) return '';
+  const against = votes.filter((m) => m.statusAfter === 'Objects').length;
+  return ` · vote ${votes.length - against} for, ${against} against`;
 };
 
 const STEP_LABELS = ['Show the base', 'Check what we found', 'Get your plan'];
@@ -387,6 +397,15 @@ export const GuidedScreen: React.FC<Props> = (p) => {
                 <p className="col-span-2 text-xs font-normal text-[#59473A] -mt-1">
                   Optional. Read them from your Army Camps and Spell Factory so the rules can check the plan fits.
                 </p>
+                <div className="col-span-2">
+                  <div className="text-sm font-semibold mb-1">Debate depth</div>
+                  <div role="group" aria-label="Debate depth" className="inline-flex rounded-lg border-2 border-[#8B5E34] overflow-hidden text-xs font-bold">
+                    {[{ v: false, label: 'Quick' }, { v: true, label: 'Deep (recommended)' }].map((o) => (
+                      <button key={o.label} type="button" aria-pressed={(p.deepDebate ?? true) === o.v} onClick={() => p.onChangeDeepDebate?.(o.v)} className={`px-3 py-1.5 ${(p.deepDebate ?? true) === o.v ? 'bg-[#2A1B0E] text-[#F6E7BE]' : 'bg-[#F5E8CB] text-[#59473A]'}`}>{o.label}</button>
+                    ))}
+                  </div>
+                  <p className="text-xs font-normal text-[#59473A] mt-1">Deep adds a round where generals answer each other's objections, plus a vote on the plan. It uses about 6 more AI calls.</p>
+                </div>
               </div>
             )}
             <ActionBar>
@@ -563,7 +582,7 @@ export const GuidedScreen: React.FC<Props> = (p) => {
           {visibleMsgs.length > 0 && (
             <div className="ceramic-panel rounded-2xl p-5">
               <button type="button" onClick={() => setShowReasoning((s) => !s)} className="w-full flex items-center justify-between font-display font-bold text-left" aria-expanded={showReasoning || p.isRunning}>
-                How the generals argued ({visibleMsgs.length} messages)
+                How the generals argued ({visibleMsgs.length} messages){voteTally(visibleMsgs)}
                 <ChevronDown className={`w-5 h-5 transition-transform ${showReasoning || p.isRunning ? 'rotate-180' : ''}`} />
               </button>
               {(showReasoning || p.isRunning) && (
@@ -572,9 +591,10 @@ export const GuidedScreen: React.FC<Props> = (p) => {
                     <li key={m.id} className="flex gap-2.5 items-start">
                       <AgentAvatar agentId={m.agentId} size={34} />
                       <div className="text-sm">
-                        <div className="font-bold">
-                          {AGENTS[m.agentId].name} <span className="font-normal text-xs text-[#59473A]">· {AGENTS[m.agentId].title}</span>
-                          {m.statusAfter === 'Objects' && <span className="ml-2 text-[11px] font-bold text-[#B93829]">disagrees</span>}
+                        <div className="font-bold flex flex-wrap items-center gap-x-2">
+                          <span>{AGENTS[m.agentId].name} <span className="font-normal text-xs text-[#59473A]">· {AGENTS[m.agentId].title}</span></span>
+                          {m.round && <span className="text-[10px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded bg-[#8B5E34]/15 text-[#6B4423]">{m.round}</span>}
+                          {m.statusAfter === 'Objects' && <span className="text-[11px] font-bold text-[#B93829]">disagrees</span>}
                         </div>
                         <div>{m.text}</div>
                       </div>
