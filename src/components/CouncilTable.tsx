@@ -52,6 +52,31 @@ const MARKER_TYPES: MarkerType[] = [
   'Other Defence',
 ];
 
+const MARKER_CODES: Record<string, string> = {
+  'Town Hall': 'TH',
+  Scattershot: 'SC',
+  'Inferno Tower': 'IT',
+  'Air Defense': 'AD',
+  'Eagle Artillery': 'EA',
+  Monolith: 'ML',
+  'X-Bow': 'XB',
+  'Clan Castle range': 'CC',
+  'Air Sweeper': 'AS',
+  Cannon: 'CN',
+  Mortar: 'MT',
+  'Archer Tower': 'AT',
+  'Wizard Tower': 'WT',
+  'Bomb Tower': 'BT',
+  'Hidden Tesla': 'HT',
+  Storage: 'ST',
+  'Trap Risk Zone': 'TR',
+  'Other Defence': '??',
+};
+
+function getMarkerCode(type: string): string {
+  return MARKER_CODES[type] ?? type.replace(/[^A-Za-z]/g, '').slice(0, 2).toUpperCase();
+}
+
 function getMarkerColor(type: string): string {
   const lower = type.toLowerCase();
   if (lower.includes('scatter')) return '#9D3B27';
@@ -1172,7 +1197,7 @@ export const CouncilTable: React.FC<CouncilTableProps> = ({
                           border: '2px solid #FFFBF4',
                         }}
                       >
-                        {marker.type.slice(0, 2).toUpperCase()}
+                        {getMarkerCode(marker.type)}
                       </span>
                       <span className="opacity-0 group-hover:opacity-100 pointer-events-none absolute left-1/2 -translate-x-1/2 -top-8 px-2 py-0.5 rounded bg-[#1A1C30] text-[#F6EFE4] text-[11px] font-medium whitespace-nowrap shadow">
                         {marker.type}
@@ -1355,6 +1380,30 @@ export const CouncilTable: React.FC<CouncilTableProps> = ({
             )}
           </div>
         )}
+
+        {/* Legend: what each marker pointer means */}
+        <details className="mt-2 text-xs text-[#59473A]" open>
+          <summary className="cursor-pointer font-bold text-[#1A1C30]">What do the markers mean?</summary>
+          <p className="mt-1">
+            Each circle is a building or defence found on the enemy base. The dashed ring around it is roughly how far it can shoot. Drag a circle to fix its position.
+          </p>
+          <ul className="mt-1.5 grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-1">
+            {Array.from(new Set(scoutReport.markers.map((m) => m.type))).map((t) => (
+              <li key={t} className="flex items-center gap-1.5">
+                <span
+                  className="inline-flex items-center justify-center w-6 h-6 rounded-full text-[10px] font-bold text-white border-2 border-[#FFFBF4]"
+                  style={{ backgroundColor: getMarkerColor(t) }}
+                >
+                  {getMarkerCode(t)}
+                </span>
+                {t}
+              </li>
+            ))}
+          </ul>
+          <p className="mt-1.5">
+            <b>Estimated</b> = the scout guessed it, <b>Unsure</b> = hard to see, <b>Verified</b> = you confirmed it.
+          </p>
+        </details>
       </div>
     </div>
   );
