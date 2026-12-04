@@ -57,6 +57,12 @@ not from hard-coded tables.
 These measure rule compliance on generated bases, not whether a plan would win a real battle. Five real-agent
 cases is a small sample.
 
+### Weak points
+After scanning your own base, step 2 shows **Where this base is weak**: lightly defended sides, anti-air gaps, sides with
+little splash damage, a Town Hall near an edge, exposed storages, and defenses the scan did not find compared with what
+that Town Hall can have. Each comes with the move that exploits it. It also lists what no screenshot can show (traps,
+Clan Castle troops, building levels). The agents receive the same list.
+
 ### Real game data
 Troop housing space, unlock levels, defense targeting, army/spell/Clan Castle capacity per Town Hall come from the MIT-licensed
 [clash-of-clans-data](https://github.com/chiefpansancolt/clash-of-clans-data) package (v0.19.1), converted by

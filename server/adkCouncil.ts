@@ -28,7 +28,7 @@ import {
 import { runTortoiseAttackChecks } from '../src/utils/tortoiseChecks.ts';
 import { normalizeAttackPlanFromApi } from '../src/utils/api.ts';
 import { GOAL_TEXT, buildContext, composeBaselinePlan, planToRaw, repairPlan, validatePlan } from '../src/rules/engine.ts';
-import { orderSides } from '../src/rules/analysis.ts';
+import { INVISIBLE_RISKS, findWeakPoints, orderSides } from '../src/rules/analysis.ts';
 import { SPELLS, TROOPS } from '../src/rules/gameData.ts';
 
 const SAFETY =
@@ -181,6 +181,8 @@ export async function runAdkAttackCouncil(input: AdkCouncilInput, emit: AdkEmit,
   const reference = composeBaselinePlan(ruleCtx);
   const facts = {
     attackGoal: GOAL_TEXT[goal],
+    weakPointsRankedBySeverity: findWeakPoints(input.scoutReport.markers as any[], ruleCtx.analysis, ruleCtx.th),
+    thingsNoScreenshotCanShow: INVISIBLE_RISKS,
     bestEntrySidesForThisGoal: orderSides(ruleCtx.analysis, goal, false).slice(0, 2),
     analysis: ruleCtx.analysis,
     armyCapacity: ruleCtx.armyCapacity ?? 'not entered',

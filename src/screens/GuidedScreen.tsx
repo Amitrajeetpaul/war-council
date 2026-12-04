@@ -15,6 +15,7 @@ import { CONFIDENCE_PLAIN, MARKER_GLOSSARY } from '../data/markerGlossary';
 import { fileToCompressedDataUrl } from '../utils/image';
 import { runHawkScout } from '../utils/scout';
 import { warAudio } from '../utils/audio';
+import { INVISIBLE_RISKS, analyzeBase, findWeakPoints } from '../rules/analysis';
 import type { Outcome } from '../utils/playbook';
 
 const Plan3D = lazy(() => import('../components/Plan3D'));
@@ -156,6 +157,39 @@ const OutcomeWidget: React.FC<{ outcome?: Outcome; count: number; onRate: (r: 'u
         {rating ? 'Saved. ' : ''}Plans that worked are shown to the generals as examples next time you attack a similar base ({count} saved).
         {onExport && count > 0 && <button type="button" onClick={onExport} className="ml-1 underline font-semibold">Export my plan data</button>}
       </p>
+    </div>
+  );
+};
+
+/** Where the scouted base is weak, ranked, plus what no screenshot can show. */
+const WeakPointsCard: React.FC<{ report: ScoutReport; th: number | null }> = ({ report, th }) => {
+  const points = findWeakPoints(report.markers, analyzeBase(report.markers), th);
+  const tone = { high: 'bg-[#B4452E] text-white', medium: 'bg-[#F2B154] text-[#3A2614]', low: 'bg-[#D9C7AE] text-[#3A2614]' } as const;
+  return (
+    <div className="ceramic-panel rounded-2xl p-5 space-y-3">
+      <h3 className="font-display font-bold">Where this base is weak</h3>
+      {points.length === 0 ? (
+        <p className="text-sm text-[#59473A]">No clear weak spot found. The defenses look evenly spread, so use the easiest side shown in the plan.</p>
+      ) : (
+        <ul className="space-y-2.5">
+          {points.map((w) => (
+            <li key={w.id} className="text-sm">
+              <div className="flex items-start gap-2">
+                <span className={`mt-0.5 shrink-0 text-xs font-bold uppercase px-1.5 py-0.5 rounded ${tone[w.severity]}`}>{w.severity}</span>
+                <div>
+                  <div className="font-bold">{w.title}</div>
+                  <div className="text-xs text-[#59473A]">{w.detail}</div>
+                  <div className="text-xs font-semibold text-[#157370]">→ {w.exploit}</div>
+                </div>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+      <details className="text-xs text-[#59473A]">
+        <summary className="cursor-pointer font-bold text-[#3A2614]">What a screenshot cannot show</summary>
+        <ul className="list-disc ml-5 mt-1 space-y-0.5">{INVISIBLE_RISKS.map((r) => <li key={r}>{r}</li>)}</ul>
+      </details>
     </div>
   );
 };
@@ -526,6 +560,7 @@ export const GuidedScreen: React.FC<Props> = (p) => {
                 <div className="text-xs text-[#59473A]"><b>Hard to see:</b> {p.report.unclearAreas.join('; ')}</div>
               )}
             </div>
+            {p.mode === 'my' && <WeakPointsCard report={p.report} th={typeof player.townHall === 'number' ? player.townHall : null} />}
             <ActionBar>
             <div className="flex gap-2">
               <button type="button" onClick={restart} className="px-4 py-3 rounded-2xl bg-[#FFFBF4] border-2 border-[#D9C7AE] font-bold text-sm">Start over</button>
