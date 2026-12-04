@@ -56,6 +56,7 @@ import {
 import { runTortoiseAttackChecks } from './utils/tortoiseChecks';
 import { normalizeAttackPlanFromApi, runAttackCouncilStage, runCouncilAgent, streamAdkCouncil, type AgentTurn } from './utils/api';
 import { warAudio } from './utils/audio';
+import { fileToCompressedDataUrl } from './utils/image';
 
 const INITIAL_LAYERS: TableLayerState = {
   markers: true,
@@ -877,6 +878,21 @@ export default function App() {
   };
 
   const [guidedMode, setGuidedMode] = useState<'my' | 'demo'>('my');
+  const [pendingImage, setPendingImage] = useState<string | null>(null);
+  const [musicOn, setMusicOn] = useState(false);
+  const toggleMusic = () => {
+    const next = !musicOn;
+    setMusicOn(next);
+    warAudio.setMusicEnabled(next);
+  };
+  const handleHomeImage = async (file: File) => {
+    try {
+      setPendingImage(await fileToCompressedDataUrl(file));
+      openGuided('my');
+    } catch {
+      /* unreadable image: stay on Home */
+    }
+  };
 
   // Replays the stored run for the demo photo, with the same pacing as a live council.
   const playDemoRecording = async () => {
@@ -1116,6 +1132,9 @@ export default function App() {
           <WarCampScreen
             onNavigate={setScreen}
             onStartDemo={handleStartDemo}
+            onPickImage={handleHomeImage}
+            musicOn={musicOn}
+            onToggleMusic={toggleMusic}
             onStartGuided={() => openGuided('my')}
             onStartLiveDemo={() => openGuided('demo')}
             lowGraphics={lowGraphics}
@@ -1125,6 +1144,8 @@ export default function App() {
 
         {screen === 'guided' && (
           <GuidedScreen
+            initialImage={pendingImage}
+            onConsumeInitialImage={() => setPendingImage(null)}
             reducedMotion={reducedMotion}
             lowGraphics={lowGraphics}
             mode={guidedMode}
@@ -1318,6 +1339,17 @@ export default function App() {
           >
             {muted ? <VolumeX className="w-3.5 h-3.5 text-[#B93829]" /> : <Volume2 className="w-3.5 h-3.5 text-[#1A8885]" />}
             {muted ? 'Audio Muted' : 'Audio On'}
+          </button>
+
+          <button
+            type="button"
+            onClick={toggleMusic}
+            aria-pressed={musicOn}
+            className={`px-2.5 py-1 rounded-lg border font-semibold flex items-center gap-1.5 ${
+              musicOn ? 'bg-[#1A1C30] text-[#F6EFE4] border-[#1A1C30]' : 'bg-[#FFFBF4] text-[#1A1C30] border-[#D9C7AE]'
+            }`}
+          >
+            {musicOn ? 'Music: On' : 'Music: Off'}
           </button>
 
           <button

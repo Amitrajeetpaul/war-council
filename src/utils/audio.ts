@@ -7,6 +7,9 @@ class WarCouncilAudio {
   private ctx: AudioContext | null = null;
   private muted = false;
   private voiceMuted = false;
+  private musicVolume = 0.22;
+  private ambience: HTMLAudioElement | null = null;
+  private musicFadeTimer: number | null = null;
 
   private ensureContext(): AudioContext | null {
     if (this.muted || typeof window === 'undefined') return null;
@@ -22,6 +25,42 @@ class WarCouncilAudio {
       this.ctx.resume().catch(() => {});
     }
     return this.ctx;
+  }
+
+  /** Looping kingdom ambience. Only starts from a user gesture; fades in and out. */
+  public setMusicEnabled(enabled: boolean) {
+    if (typeof window === 'undefined') return;
+    if (!this.ambience) {
+      this.ambience = new Audio('/assets/audio/kingdom-ambience.mp3');
+      this.ambience.loop = true;
+      this.ambience.preload = 'metadata';
+    }
+    const audio = this.ambience;
+    if (this.musicFadeTimer) window.clearInterval(this.musicFadeTimer);
+    const started = window.performance.now();
+    if (enabled) {
+      audio.volume = 0;
+      audio.play().catch(() => {});
+      this.musicFadeTimer = window.setInterval(() => {
+        const elapsed = window.performance.now() - started;
+        audio.volume = Math.min(this.musicVolume, (elapsed / 900) * this.musicVolume);
+        if (elapsed >= 900 && this.musicFadeTimer) {
+          window.clearInterval(this.musicFadeTimer);
+          this.musicFadeTimer = null;
+        }
+      }, 50);
+    } else {
+      const startVol = audio.volume;
+      this.musicFadeTimer = window.setInterval(() => {
+        const elapsed = window.performance.now() - started;
+        audio.volume = Math.max(0, startVol * (1 - elapsed / 450));
+        if (elapsed >= 450 && this.musicFadeTimer) {
+          window.clearInterval(this.musicFadeTimer);
+          this.musicFadeTimer = null;
+          audio.pause();
+        }
+      }, 30);
+    }
   }
 
   public setMuted(muted: boolean) {

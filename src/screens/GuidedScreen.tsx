@@ -37,6 +37,9 @@ const ViewToggle: React.FC<{ is3d: boolean; onChange: (v: boolean) => void }> = 
 );
 
 interface Props {
+  /** A screenshot dropped on the Home page (data URL). */
+  initialImage?: string | null;
+  onConsumeInitialImage?: () => void;
   reducedMotion?: boolean;
   lowGraphics?: boolean;
   mode: 'my' | 'demo';
@@ -122,6 +125,18 @@ export const GuidedScreen: React.FC<Props> = (p) => {
       setLocalError(e instanceof Error ? e.message : 'Could not read that image.');
     }
   }, []);
+
+  // An image dropped on the Home page arrives ready to scan.
+  useEffect(() => {
+    if (!p.initialImage || p.mode !== 'my' || p.report) return;
+    const url = p.initialImage;
+    const img = new Image();
+    img.onload = () => {
+      setImage({ url, w: img.naturalWidth || 1200, h: img.naturalHeight || 900 });
+      p.onConsumeInitialImage?.();
+    };
+    img.src = url;
+  }, [p.initialImage]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Demo mode: the sample base is already "uploaded".
   useEffect(() => {
