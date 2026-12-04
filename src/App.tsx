@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Volume2, VolumeX, Sparkles, Monitor, Cloud, CloudOff, LogOut, Loader2, Check, Home, Crosshair, Swords, Radio, Hammer, BookOpen } from 'lucide-react';
 import { AuthModal } from './components/AuthModal';
+import { CanyonBackdrop } from './components/CanyonBackdrop';
 import { useCloudSync } from './hooks/useCloudSync';
 import { WarCampScreen } from './screens/WarCampScreen';
 import { GuidedScreen } from './screens/GuidedScreen';
@@ -966,10 +967,14 @@ export default function App() {
 
   return (
     <div
-      className={`min-h-screen flex flex-col bg-[#F6EFE4] text-[#1A1C30] ${
+      className={`relative min-h-screen flex flex-col text-[#1A1C30] ${
+        screen === 'camp' ? 'bg-[#F6EFE4]' : ''
+      } ${
         reducedMotion ? 'reduced-motion' : ''
       } ${isDemoMode ? 'pb-28' : 'pb-16 md:pb-0'}`}
     >
+      {screen !== 'camp' && <CanyonBackdrop />}
+
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2 focus:rounded-lg focus:bg-[#1A1C30] focus:text-white"
@@ -1106,7 +1111,7 @@ export default function App() {
       )}
 
       {/* Main Screen Content */}
-      <main id="main" className="flex-1">
+      <main id="main" className="relative z-10 flex-1">
         {screen === 'camp' && (
           <WarCampScreen
             onNavigate={setScreen}
@@ -1301,7 +1306,7 @@ export default function App() {
       </main>
 
       {/* Quiet Utility Footer for Mute, Reduced Motion & Low Graphics (2D Fallback) */}
-      <footer className="bg-[#EFE3D0] border-t border-[#D9C7AE] px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs text-[#59473A]">
+      <footer className="relative z-10 bg-[#EFE3D0]/90 border-t border-[#D9C7AE] px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs text-[#59473A]">
         <div>
           WAR COUNCIL · Advisory Strategy Assistant · Original Canyon Kingdom Edition
         </div>

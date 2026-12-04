@@ -162,3 +162,14 @@ html {
     scroll-behavior: auto;
   }
 }
+
+/* Slow cloud drift for the canyon backdrop */
+@keyframes cloudDrift {
+  from { transform: translateX(0); }
+  to { transform: translateX(120vw); }
+}
+.canyon-cloud { animation: cloudDrift 90s linear infinite; }
+.canyon-cloud-slow { animation-duration: 140s; animation-direction: reverse; }
+@media (prefers-reduced-motion: reduce) {
+  .canyon-cloud { animation: none; }
+}
