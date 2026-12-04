@@ -1,6 +1,6 @@
 import type { AttackPlan, BaseMarker, PlayerData, PlanUnitItem, RuleCheck, RulesReport } from '../types/warCouncil';
-import { analyzeBase, pathsForEntry, parseSides, type BaseAnalysis, type Side } from './analysis';
-import { findSpell, findTroop, normalizeUnitName } from './gameData';
+import { analyzeBase, pathsForEntry, parseSides, type BaseAnalysis, type Side } from './analysis.ts';
+import { findSpell, findTroop, normalizeUnitName } from './gameData.ts';
 
 export interface RuleContext {
   th: number | null;

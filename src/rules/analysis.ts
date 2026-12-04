@@ -1,5 +1,5 @@
 import type { BaseMarker } from '../types/warCouncil';
-import { DEFENSES } from './gameData';
+import { DEFENSES } from './gameData.ts';
 
 export type Side = 'north' | 'south' | 'east' | 'west';
 const SIDES: Side[] = ['north', 'south', 'east', 'west'];
