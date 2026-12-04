@@ -50,8 +50,11 @@ async function open(): Promise<Db> {
       },
     };
   } else {
+    if (process.env.VERCEL) {
+      throw new Error('Accounts are not enabled yet: DATABASE_URL is not configured on the server.');
+    }
     const { DatabaseSync } = await import('node:sqlite');
-    const dir = process.env.VERCEL ? '/tmp' : path.resolve(process.cwd(), '.data');
+    const dir = path.resolve(process.cwd(), '.data');
     fs.mkdirSync(dir, { recursive: true });
     const sqlite = new DatabaseSync(path.join(dir, 'war-council.db'));
     db = {
