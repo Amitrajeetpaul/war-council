@@ -4,6 +4,7 @@ import {
   Radio, ShieldCheck, ShieldAlert, RefreshCw, ChevronDown, Info,
 } from 'lucide-react';
 import type {
+  AttackGoal,
   AttackPlan, CouncilMessage, KnowledgeEntry, PlayerData, ScoutReport, TortoiseCheckResult,
 } from '../types/warCouncil';
 import { AgentAvatar } from '../components/AgentAvatar';
@@ -53,6 +54,8 @@ interface Props {
   onUpdatePlayer?: (patch: Partial<PlayerData>) => void;
   deepDebate?: boolean;
   onChangeDeepDebate?: (v: boolean) => void;
+  goal?: AttackGoal;
+  onChangeGoal?: (g: AttackGoal) => void;
   outcome?: Outcome;
   outcomesCount?: number;
   onRate?: (rating: 'up' | 'down', stars: number | null) => void;
@@ -430,6 +433,21 @@ export const GuidedScreen: React.FC<Props> = (p) => {
                 <p className="col-span-2 text-xs font-normal text-[#59473A] -mt-1">
                   Optional. Read them from your Army Camps and Spell Factory so the rules can check the plan fits.
                 </p>
+                <div className="col-span-2">
+                  <div className="text-sm font-semibold mb-1">What is your goal?</div>
+                  <div role="group" aria-label="Attack goal" className="grid grid-cols-3 gap-2">
+                    {([
+                      { v: 'loot', title: 'Loot', hint: 'Steal gold and elixir' },
+                      { v: 'trophies', title: 'Trophies', hint: 'Quick Town Hall win' },
+                      { v: 'war', title: 'War 3-star', hint: 'Destroy everything' },
+                    ] as Array<{ v: AttackGoal; title: string; hint: string }>).map((o) => (
+                      <button key={o.v} type="button" aria-pressed={(p.goal ?? 'trophies') === o.v} onClick={() => p.onChangeGoal?.(o.v)} className={`rounded-xl border-2 px-2 py-2 text-left ${(p.goal ?? 'trophies') === o.v ? 'bg-[#2A1B0E] text-[#F6E7BE] border-[#2A1B0E]' : 'bg-white border-[#D9C7AE]'}`}>
+                        <div className="text-sm font-bold">{o.title}</div>
+                        <div className={`text-xs ${(p.goal ?? 'trophies') === o.v ? 'text-[#F6E7BE]/80' : 'text-[#59473A]'}`}>{o.hint}</div>
+                      </button>
+                    ))}
+                  </div>
+                </div>
                 <div className="col-span-2">
                   <div className="text-sm font-semibold mb-1">Debate depth</div>
                   <div role="group" aria-label="Debate depth" className="inline-flex rounded-lg border-2 border-[#8B5E34] overflow-hidden text-xs font-bold">

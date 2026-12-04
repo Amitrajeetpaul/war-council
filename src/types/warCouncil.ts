@@ -239,6 +239,9 @@ export interface AttackPlan {
   rules?: RulesReport;
 }
 
+/** What the player wants from this attack. It changes the army, the entry side and the checks. */
+export type AttackGoal = 'loot' | 'trophies' | 'war';
+
 export interface RuleCheck {
   id: string;
   label: string;

@@ -277,7 +277,7 @@ export async function startServer() {
 
   // 2b. ADK ATTACK COUNCIL (Google Agent Development Kit): streams the debate as server-sent events.
   app.post('/api/council/adk', async (req, res) => {
-    const { scoutReport, playerData, knowledgeBase, village, knowledgeByAgent, deep, playbook } = req.body ?? {};
+    const { scoutReport, playerData, knowledgeBase, village, knowledgeByAgent, deep, playbook, goal } = req.body ?? {};
     if (!scoutReport || !playerData) {
       return res.status(400).json({ error: 'Scout report and player data are required.' });
     }
@@ -295,7 +295,7 @@ export async function startServer() {
     const ping = setInterval(() => res.write(': ping\n\n'), 15000);
     try {
       await runAdkAttackCouncil(
-        { scoutReport, playerData, knowledgeBase: knowledgeBase ?? [], village, knowledgeByAgent: knowledgeByAgent ?? {}, deep: deep !== false, playbook: Array.isArray(playbook) ? playbook.slice(0, 2) : [] },
+        { scoutReport, playerData, knowledgeBase: knowledgeBase ?? [], village, knowledgeByAgent: knowledgeByAgent ?? {}, deep: deep !== false, playbook: Array.isArray(playbook) ? playbook.slice(0, 2) : [], goal },
         send,
         apiKey
       );

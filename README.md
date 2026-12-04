@@ -33,6 +33,11 @@ Code: [server/adkCouncil.ts](server/adkCouncil.ts) (ADK `ParallelAgent`, `Sequen
 `LoopAgent` plus custom agents), streamed to the browser as server-sent events. If the ADK path
 fails, the app falls back to a direct-API council in [src/App.tsx](src/App.tsx).
 
+### Attack goal
+Before planning, choose **Loot**, **Trophies** or **War 3-star**. The goal changes the entry side (toward the storages for
+loot, toward the Town Hall for trophies, the easiest side for war), the army (Goblin-heavy for loot, leaner for trophies,
+full capacity for war), the Clan Castle advice, and the rules the plan is checked against.
+
 ### Rule engine (deterministic, no AI)
 [src/rules/](src/rules) holds the game rules in code: which defenses hit air or ground, what each troop targets,
 a base analysis that ranks the four sides from easiest to hardest, a reference-plan composer, a validator with

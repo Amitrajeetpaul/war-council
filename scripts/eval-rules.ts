@@ -54,6 +54,7 @@ const FAULTS: Array<[string, (p: AttackPlan, ctx: ReturnType<typeof buildContext
 ];
 
 const N = Number(process.argv[2]) || 300;
+const goalFit: Record<string, { n: number; ok: number }> = {};
 let composedOk = 0, composedHard = 0, composedTotal = 0;
 let injected = 0, detected = 0, repaired = 0, collateral = 0, unchanged = 0;
 const perFault: Record<string, { n: number; det: number; rep: number }> = {};
@@ -62,11 +63,16 @@ for (let i = 0; i < N; i++) {
   const th = int(3, 12);
   const player = makePlayer(th);
   const markers = makeBase(th);
-  const ctx = buildContext(player, markers);
+  const goal = pick(['loot', 'trophies', 'war'] as const);
+  const ctx = buildContext(player, markers, goal);
   const raw = composeBaselinePlan(ctx);
   const plan = normalizeAttackPlanFromApi(raw, `p${i}`, 'baseline');
   plan.callouts = [{ t: 0, say: 'go' }, { t: 10, say: 'next' }, { t: 30, say: 'heal' }];
 
+  const gf = validatePlan(plan, ctx).find((c) => c.id === 'goal_fit');
+  goalFit[goal] ??= { n: 0, ok: 0 };
+  goalFit[goal].n += 1;
+  if (gf?.passed) goalFit[goal].ok += 1;
   composedTotal += 1;
   const hf = hardFail(plan, ctx);
   if (hf.length === 0) composedOk += 1; else composedHard += hf.length;
@@ -96,6 +102,7 @@ console.log(`1. Rule-composed plans passing every hard rule: ${composedOk}/${com
 console.log(`2. Valid plans left untouched by repair:         ${unchanged}/${N} (${pct(unchanged, N)})`);
 console.log(`3. Injected agent mistakes detected:             ${detected}/${injected} (${pct(detected, injected)})`);
 console.log(`4. Injected mistakes fully repaired:             ${repaired}/${injected} (${pct(repaired, injected)})`);
+console.log('Goal fit of rule-composed plans: ' + Object.entries(goalFit).map(([k, v]) => `${k} ${pct(v.ok, v.n)}`).join(', '));
 console.log('Per mistake type (detected / repaired):');
 for (const [k, v] of Object.entries(perFault)) console.log(`   ${k.padEnd(22)} n=${String(v.n).padStart(3)}  detected ${pct(v.det, v.n).padStart(6)}  repaired ${pct(v.rep, v.n).padStart(6)}`);
 void DEFENSES; void parseSides;

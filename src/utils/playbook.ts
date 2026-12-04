@@ -1,4 +1,4 @@
-import type { AttackPlan } from '../types/warCouncil';
+import type { AttackGoal, AttackPlan } from '../types/warCouncil';
 import type { BaseAnalysis } from '../rules/analysis';
 
 /** What happened when the player used (or judged) a plan. This is the app's own training data. */
@@ -7,6 +7,7 @@ export interface Outcome {
   at: string;
   th: number | null;
   rating: 'up' | 'down';
+  goal?: AttackGoal;
   /** Stars the player actually got, if they attacked. */
   stars: number | null;
   entry: string;
@@ -35,8 +36,9 @@ export function saveOutcomes(list: Outcome[]) {
   }
 }
 
-export function makeOutcome(plan: AttackPlan, th: number | null, analysis: BaseAnalysis, rating: 'up' | 'down', stars: number | null): Outcome {
+export function makeOutcome(plan: AttackPlan, th: number | null, analysis: BaseAnalysis, rating: 'up' | 'down', stars: number | null, goal: AttackGoal = 'trophies'): Outcome {
   return {
+    goal,
     id: plan.id,
     at: new Date().toISOString(),
     th,
@@ -57,8 +59,8 @@ export const upsertOutcome = (list: Outcome[], o: Outcome) => [...list.filter((x
  * Up to 2 past plans that worked for a similar situation (same Town Hall +/- 1, similar anti-air count).
  * They are passed to the agents as examples, never as rules.
  */
-export function selectPlaybook(list: Outcome[], th: number | null, analysis: BaseAnalysis): Outcome[] {
-  const good = list.filter((o) => o.rating === 'up' && (o.stars === null || o.stars >= 2));
+export function selectPlaybook(list: Outcome[], th: number | null, analysis: BaseAnalysis, goal: AttackGoal = 'trophies'): Outcome[] {
+  const good = list.filter((o) => o.rating === 'up' && (o.stars === null || o.stars >= 2) && (o.goal ?? 'trophies') === goal);
   const score = (o: Outcome) => {
     let s = 0;
     if (th !== null && o.th !== null) s += Math.max(0, 3 - Math.abs(o.th - th) * 2);

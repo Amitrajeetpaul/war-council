@@ -40,6 +40,7 @@ import type {
   VillageData,
   VillageScheduleItem,
   RulesReport,
+  AttackGoal,
 } from './types/warCouncil';
 import {
   loadKnowledgeBase,
@@ -484,7 +485,8 @@ export default function App() {
               village: villageData,
               knowledgeByAgent: kbByAgent,
               deep: deepDebate,
-              playbook: selectPlaybook(outcomes, typeof playerData.townHall === 'number' ? playerData.townHall : null, buildContext(playerData, scoutReport.markers).analysis),
+              goal,
+              playbook: selectPlaybook(outcomes, typeof playerData.townHall === 'number' ? playerData.townHall : null, buildContext(playerData, scoutReport.markers, goal).analysis, goal),
             },
             (e) => {
               if (e.type === 'progress') setCouncilProgress(String(e.text));
@@ -842,7 +844,7 @@ export default function App() {
       // Rule engine: check the plan against the game rules and correct anything that breaks them.
       const serverRules = (plan as any)._serverRules as RulesReport | null | undefined;
       delete (plan as any)._serverRules;
-      plan = repairPlan(plan, buildContext(playerData, scoutReport.markers));
+      plan = repairPlan(plan, buildContext(playerData, scoutReport.markers, goal));
       if (serverRules && plan.rules) {
         // Keep what the server-side engine corrected before Falcon wrote the callouts.
         plan.rules = { ...plan.rules, fixes: [...serverRules.fixes, ...plan.rules.fixes], rawFailed: serverRules.rawFailed, rawTotal: serverRules.rawTotal };
@@ -904,7 +906,7 @@ export default function App() {
       const reason = err instanceof Error ? err.message : 'unknown error';
       // Safety net: if the AI council cannot run at all, the rule engine still produces a valid plan.
       try {
-        const ctx = buildContext(playerData, scoutReport.markers);
+        const ctx = buildContext(playerData, scoutReport.markers, goal);
         let fallback = normalizeAttackPlanFromApi(composeBaselinePlan(ctx), `plan-rules-${Date.now()}`, 'Rule-based plan (AI unavailable)');
         fallback.callouts = [
           { t: 0, say: 'Send the tanks in first at the entry side.' },
@@ -944,6 +946,22 @@ export default function App() {
   const [guidedMode, setGuidedMode] = useState<'my' | 'demo'>('my');
   const [pendingImage, setPendingImage] = useState<string | null>(null);
   const [deepDebate, setDeepDebate] = useState(true);
+  const [goal, setGoalState] = useState<AttackGoal>(() => {
+    try {
+      const g = window.localStorage.getItem('warcouncil_goal_v1');
+      return g === 'loot' || g === 'war' ? g : 'trophies';
+    } catch {
+      return 'trophies';
+    }
+  });
+  const setGoal = (g: AttackGoal) => {
+    setGoalState(g);
+    try {
+      window.localStorage.setItem('warcouncil_goal_v1', g);
+    } catch {
+      /* blocked storage */
+    }
+  };
   const [musicOn, setMusicOn] = useState(false);
   const toggleMusic = () => {
     const next = !musicOn;
@@ -1236,6 +1254,8 @@ export default function App() {
             onUpdatePlayer={(patch) => setPlayerData({ ...playerData, ...patch })}
             deepDebate={deepDebate}
             onChangeDeepDebate={setDeepDebate}
+            goal={goal}
+            onChangeGoal={setGoal}
             onOpenAdvanced={(s) => goNav(s)}
             outcome={outcomes.find((o) => o.id === activePlan?.id)}
             outcomesCount={outcomes.length}
@@ -1244,8 +1264,8 @@ export default function App() {
                 ? undefined
                 : (rating, stars) => {
                     const th = typeof playerData.townHall === 'number' ? playerData.townHall : null;
-                    const analysis = buildContext(playerData, scoutReport.markers).analysis;
-                    setOutcomes((list) => upsertOutcome(list, makeOutcome(activePlan, th, analysis, rating, stars)));
+                    const analysis = buildContext(playerData, scoutReport.markers, goal).analysis;
+                    setOutcomes((list) => upsertOutcome(list, makeOutcome(activePlan, th, analysis, rating, stars, goal)));
                   }
             }
             onExportOutcomes={() => {

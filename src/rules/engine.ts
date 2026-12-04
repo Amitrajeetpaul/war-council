@@ -1,5 +1,5 @@
-import type { AttackPlan, BaseMarker, PlayerData, PlanUnitItem, RuleCheck, RulesReport } from '../types/warCouncil';
-import { analyzeBase, pathsForEntry, parseSides, type BaseAnalysis, type Side } from './analysis.ts';
+import type { AttackGoal, AttackPlan, BaseMarker, PlayerData, PlanUnitItem, RuleCheck, RulesReport } from '../types/warCouncil';
+import { analyzeBase, orderSides, pathsForEntry, parseSides, type BaseAnalysis, type Side } from './analysis.ts';
 import { findSpell, findTroop, normalizeUnitName } from './gameData.ts';
 
 export interface RuleContext {
@@ -9,12 +9,13 @@ export interface RuleContext {
   armyCapacity: number | null;
   spellCapacity: number | null;
   analysis: BaseAnalysis;
+  goal: AttackGoal;
   /** False when the player has not entered which troops/spells they have: unlock and level rules are then skipped. */
   hasTroopData: boolean;
   hasSpellData: boolean;
 }
 
-export function buildContext(player: PlayerData, markers: BaseMarker[]): RuleContext {
+export function buildContext(player: PlayerData, markers: BaseMarker[], goal: AttackGoal = 'trophies'): RuleContext {
   const cap = (v: unknown) => (typeof v === 'number' && v > 0 ? v : null);
   return {
     th: typeof player.townHall === 'number' ? player.townHall : null,
@@ -23,6 +24,7 @@ export function buildContext(player: PlayerData, markers: BaseMarker[]): RuleCon
     armyCapacity: cap(player.armyCapacity),
     spellCapacity: cap(player.spellCapacity),
     analysis: analyzeBase(markers),
+    goal,
     hasTroopData: player.troops.some((t) => t.unlocked),
     hasSpellData: player.spells.some((t) => t.unlocked),
   };
@@ -40,8 +42,14 @@ const airHousing = (plan: AttackPlan) => plan.army.reduce((n, u) => n + (findTro
 const isAirPlan = (plan: AttackPlan) => totalHousing(plan) > 0 && airHousing(plan) / totalHousing(plan) > 0.4;
 
 function sideOrderFor(plan: AttackPlan, ctx: RuleContext): Side[] {
-  return isAirPlan(plan) ? ctx.analysis.airOrder : ctx.analysis.groundOrder;
+  return orderSides(ctx.analysis, ctx.goal, isAirPlan(plan));
 }
+
+export const GOAL_TEXT: Record<AttackGoal, string> = {
+  loot: 'LOOT: take gold and elixir. Do not chase the Town Hall. Bring Goblins, hit the storages, and stop when the loot is gone.',
+  trophies: 'TROPHIES: a quick win. Aim for the Town Hall star and about 50% destruction with a lean, fast army.',
+  war: 'WAR 3-STAR: destroy everything. Use the whole army, clear BOTH outer edges first, lure out the Clan Castle troops, then push the core.',
+};
 
 /** ---------- Composer: a rule-based reference plan (used as the agents' starting point) ---------- */
 export function composeBaselinePlan(ctx: RuleContext): Record<string, unknown> {
@@ -67,24 +75,40 @@ export function composeBaselinePlan(ctx: RuleContext): Record<string, unknown> {
       used += n * hs;
     }
   };
+  // Trophies use a leaner army (faster, cheaper); loot and war use the full housing space.
+  const budget = ctx.goal === 'trophies' ? 0.8 : 1;
+  const Bq = Math.floor(B * budget);
 
   if (useAir && has('Dragon')) {
-    push('Dragon', Math.floor((B * 0.7) / 20));
-    push('Minion', Math.floor((B * 0.1) / 2));
+    push('Dragon', Math.floor((Bq * 0.7) / 20));
+    push('Minion', Math.floor((Bq * 0.1) / 2));
   } else if (useAir && has('Balloon')) {
-    push('Balloon', Math.floor((B * 0.55) / 5));
-    push('Minion', Math.floor((B * 0.1) / 2));
+    push('Balloon', Math.floor((Bq * 0.55) / 5));
+    push('Minion', Math.floor((Bq * 0.1) / 2));
   } else {
+    const tankShare = ctx.goal === 'loot' ? 0.15 : 0.3;
     if (has('Giant')) {
-      push('Giant', Math.max(1, Math.floor((B * 0.3) / 5)));
-      push('Wall Breaker', Math.max(2, Math.floor((B * 0.07) / 2)));
+      push('Giant', Math.max(1, Math.floor((Bq * tankShare) / 5)));
+      push('Wall Breaker', Math.max(2, Math.floor((Bq * 0.07) / 2)));
     }
-    push('Wizard', Math.floor((B * 0.1) / 4));
-    if (has('Goblin') && ctx.analysis.storageCount >= 2 && (ctx.th ?? 0) <= 8) push('Goblin', Math.floor(B * 0.08));
-    push('Archer', Math.floor(B * 0.3));
+    push('Wizard', Math.floor((Bq * 0.1) / 4));
+    // Loot: lots of Goblins when there is something to steal. Other goals: a few if storages are exposed.
+    if (has('Goblin') && ctx.analysis.storageCount >= 2) {
+      push('Goblin', Math.floor(Bq * (ctx.goal === 'loot' ? 0.3 : (ctx.th ?? 0) <= 8 ? 0.08 : 0)));
+    }
+    push('Archer', Math.floor(Bq * 0.3));
   }
-  push('Barbarian', room());
-  push('Archer', room());
+  // Fill the rest, but only up to the goal's budget.
+  const fill = (name: string) => {
+    const hs = findTroop(name)?.housing ?? 1;
+    const n = Math.max(0, Math.floor((Bq - used) / hs));
+    if (n > 0 && has(name)) {
+      add(name, n);
+      used += n * hs;
+    }
+  };
+  fill('Barbarian');
+  fill('Archer');
 
   const spells: PlanUnitItem[] = [];
   const sCap = ctx.spellCapacity ?? 2;
@@ -106,7 +130,7 @@ export function composeBaselinePlan(ctx: RuleContext): Record<string, unknown> {
     addSpell('Lightning');
   }
 
-  const side = useAir ? ctx.analysis.recommendedAirEntry : ctx.analysis.recommendedGroundEntry;
+  const side = orderSides(ctx.analysis, ctx.goal, useAir)[0];
   const pth = pathsForEntry(side, ctx.analysis.center);
   const drops = spells.map((s, i) => {
     const frac = 0.35 + 0.2 * i;
@@ -116,14 +140,15 @@ export function composeBaselinePlan(ctx: RuleContext): Record<string, unknown> {
   const cap = ctx.armyCapacity ? '' : ' (army capacity not entered, assumed 120)';
   return {
     entry: `${side[0].toUpperCase()}${side.slice(1)} side`,
-    summary: `${useAir ? 'Air' : 'Ground'} attack from the ${side}: ${ctx.analysis.summary}${cap}`,
+    summary: `${GOAL_TEXT[ctx.goal].split(':')[0]} plan, ${useAir ? 'air' : 'ground'} attack from the ${side}. ${ctx.analysis.summary}${cap}`,
+    clanCastleTroops: useAir ? 'Ask your clan for Dragons or Minions.' : ctx.goal === 'war' ? 'Ask for Giants or Wizards, and lure the defending castle troops out with one Barbarian first.' : 'Ask your clan for Wizards or Giants.',
     army,
     spells,
     westFunnel: pth.westFunnel,
     eastFunnel: pth.eastFunnel,
     mainPath: pth.main,
     spellDrops: drops,
-    backupPlan: 'If the funnel fails, hold the ranged troops back and re-deploy the tanks first.',
+    backupPlan: ctx.goal === 'loot' ? 'If the storages are guarded by splash defenses, skip that corner and take the other storage.' : 'If the funnel fails, hold the ranged troops back and re-deploy the tanks first.',
   };
 }
 
@@ -174,6 +199,22 @@ export function validatePlan(plan: AttackPlan, ctx: RuleContext): RuleCheck[] {
     'hard',
     sides.some((s) => weakest.includes(s)),
     `Weakest sides for this ${isAirPlan(plan) ? 'air' : 'ground'} army: ${weakest.join(' then ')}. Plan enters ${sides.join(' / ') || 'unknown'}.`
+  );
+
+  // Does the army fit the goal?
+  const goblins = plan.army.filter((u) => findTroop(label(u))?.role === 'loot').reduce((n, u) => n + housingOf(u), 0);
+  const goalOk =
+    ctx.goal === 'loot'
+      ? ctx.analysis.storageCount < 2 || !(ctx.hasTroopData ? troops.has('goblin') : true) || goblins >= 0.12 * Math.max(1, hs)
+      : ctx.goal === 'war'
+      ? ctx.armyCapacity === null || hs >= 0.85 * ctx.armyCapacity
+      : ctx.armyCapacity === null || hs <= ctx.armyCapacity;
+  ok(
+    'goal_fit',
+    ctx.goal === 'loot' ? 'Army suits a loot attack' : ctx.goal === 'war' ? 'Army uses the full capacity for war' : 'Army suits a quick trophy attack',
+    'soft',
+    goalOk,
+    goalOk ? 'OK.' : ctx.goal === 'loot' ? 'Few Goblins for a loot attack (aim for about 12%+ of the army).' : ctx.goal === 'war' ? 'A war attack should use about 85%+ of your capacity.' : 'Army is larger than your capacity.'
   );
 
   const hasWB = plan.army.some((u) => findTroop(label(u))?.role === 'breaker');

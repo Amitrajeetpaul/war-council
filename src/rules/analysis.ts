@@ -1,4 +1,4 @@
-import type { BaseMarker } from '../types/warCouncil';
+import type { AttackGoal, BaseMarker } from '../types/warCouncil';
 import { DEFENSES } from './gameData.ts';
 
 export type Side = 'north' | 'south' | 'east' | 'west';
@@ -12,6 +12,10 @@ export interface BaseAnalysis {
   /** Danger to AIR troops entering from each side. */
   airThreat: Record<Side, number>;
   splash: Record<Side, number>;
+  /** How much loot (storages) sits toward each side. */
+  storage: Record<Side, number>;
+  /** 0..1: how close the Town Hall is to each edge (1 = right at the edge). */
+  thProximity: Record<Side, number>;
   /** Sides sorted easiest to hardest for ground troops. */
   groundOrder: Side[];
   airOrder: Side[];
@@ -30,13 +34,20 @@ export function analyzeBase(markers: BaseMarker[]): BaseAnalysis {
   const ground = zero();
   const air = zero();
   const splash = zero();
+  const storage = zero();
   let defenseCount = 0;
   let antiAir = 0;
-  let storage = 0;
+  let storageCount = 0;
 
   for (const m of markers) {
     const type = String(m.type);
-    if (type === 'Storage') storage += 1;
+    if (type === 'Storage') {
+      storageCount += 1;
+      const sx = m.x - center.x;
+      const sy = m.y - center.y;
+      const sl = Math.hypot(sx, sy);
+      for (const sd of SIDES) storage[sd] += sl < 0.04 ? 0.5 : Math.max(0, (sx * DIR[sd][0] + sy * DIR[sd][1]) / sl);
+    }
     const rule = DEFENSES[type];
     if (!rule) continue;
     defenseCount += 1;
@@ -66,11 +77,34 @@ export function analyzeBase(markers: BaseMarker[]): BaseAnalysis {
     airOrder,
     defenseCount,
     antiAirCount: antiAir,
-    storageCount: storage,
+    storageCount,
+    storage: Object.fromEntries(SIDES.map((sd) => [sd, r1(storage[sd])])) as Record<Side, number>,
+    thProximity: {
+      north: r1(1 - center.y),
+      south: r1(center.y),
+      west: r1(1 - center.x),
+      east: r1(center.x),
+    } as Record<Side, number>,
     recommendedGroundEntry: groundOrder[0],
     recommendedAirEntry: airOrder[0],
     summary: `Easiest ground entry: ${groundOrder[0]} (threat ${r1(ground[groundOrder[0]])}) then ${groundOrder[1]}. Hardest: ${groundOrder[3]} (${r1(ground[groundOrder[3]])}). Anti-air defenses: ${antiAir}. Easiest air entry: ${airOrder[0]}.`,
   };
+}
+
+/**
+ * Sides ordered best-first for the goal.
+ *  loot: easy side that also points at the storages.
+ *  trophies: easy side that is close to the Town Hall (a quick Town Hall star).
+ *  war: simply the easiest side (a full 3-star needs the weakest approach).
+ */
+export function orderSides(a: BaseAnalysis, goal: AttackGoal, air: boolean): Side[] {
+  const base = air ? a.airThreat : a.groundThreat;
+  const score = (s: Side) => {
+    if (goal === 'loot') return base[s] - 1.2 * a.storage[s];
+    if (goal === 'trophies') return base[s] - 2.5 * Math.max(0, a.thProximity[s] - 0.5);
+    return base[s];
+  };
+  return [...SIDES].sort((x, y) => score(x) - score(y));
 }
 
 const avg = (a: number[]) => a.reduce((x, y) => x + y, 0) / Math.max(1, a.length);
