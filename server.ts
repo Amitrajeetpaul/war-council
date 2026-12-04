@@ -11,7 +11,9 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const PORT = Number(process.env.PORT) || 3000;
-const GEMINI_MODEL = 'gemini-4-hydrogen';
+const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-4-hydrogen';
+// Stable fallback used when the primary model is overloaded or unavailable.
+const GEMINI_FALLBACK_MODEL = process.env.GEMINI_FALLBACK_MODEL || 'gemini-flash-latest';
 const EMBED_MODEL = 'gemini-embedding-2';
 
 const ALLOWED_IMAGE_MIMES = new Set(['image/png', 'image/jpeg', 'image/webp']);
@@ -31,6 +33,34 @@ function getGeminiClient(): GoogleGenAI {
       },
     },
   });
+}
+
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+function isRetryable(err: unknown): boolean {
+  const msg = err instanceof Error ? err.message : String(err);
+  return /\b(429|500|503|504)\b|UNAVAILABLE|RESOURCE_EXHAUSTED|overloaded|high demand|NOT_FOUND/i.test(msg);
+}
+
+/** generateContent with retry on transient errors, then one fallback model. */
+async function generate(ai: GoogleGenAI, params: any) {
+  const attempts: Array<{ model: string; wait: number }> = [
+    { model: GEMINI_MODEL, wait: 0 },
+    { model: GEMINI_MODEL, wait: 1200 },
+    { model: GEMINI_FALLBACK_MODEL, wait: 600 },
+  ];
+  let lastErr: unknown;
+  for (const a of attempts) {
+    if (a.wait) await sleep(a.wait);
+    try {
+      return await ai.models.generateContent({ ...params, model: a.model });
+    } catch (err) {
+      lastErr = err;
+      if (!isRetryable(err)) throw err;
+    }
+  }
+  throw lastErr;
 }
 
 function parseDataUrl(dataUrl: string): { mimeType: string; data: string } | null {
@@ -98,8 +128,7 @@ export async function startServer() {
         wrapUntrustedData('hawkKnowledgeEntries', knowledgeEntries ?? []),
       ].join('\n\n');
 
-      const response = await ai.models.generateContent({
-        model: GEMINI_MODEL,
+      const response = await generate(ai, {
         contents: {
           parts: [
             { inlineData: { mimeType: parsedImg.mimeType, data: parsedImg.data } },
@@ -184,8 +213,7 @@ export async function startServer() {
           wrapUntrustedData('knowledgeByAgent', knowledgeByAgent ?? {}),
         ].join('\n\n');
 
-        const response = await ai.models.generateContent({
-          model: GEMINI_MODEL,
+        const response = await generate(ai, {
           contents: prompt,
           config: {
             systemInstruction: DATA_SAFETY_DIRECTIVE,
@@ -311,8 +339,7 @@ export async function startServer() {
           wrapUntrustedData('porcupineKnowledge', knowledgeByAgent?.porcupine ?? []),
         ].join('\n\n');
 
-        const response = await ai.models.generateContent({
-          model: GEMINI_MODEL,
+        const response = await generate(ai, {
           contents: prompt,
           config: {
             systemInstruction: DATA_SAFETY_DIRECTIVE,
@@ -360,8 +387,7 @@ export async function startServer() {
           wrapUntrustedData('knowledgeByAgent', knowledgeByAgent ?? {}),
         ].join('\n\n');
 
-        const response = await ai.models.generateContent({
-          model: GEMINI_MODEL,
+        const response = await generate(ai, {
           contents: prompt,
           config: {
             systemInstruction: DATA_SAFETY_DIRECTIVE,
@@ -493,8 +519,7 @@ export async function startServer() {
         wrapUntrustedData('knowledgeByAgent', knowledgeByAgent ?? {}),
       ].join('\n\n');
 
-      const response = await ai.models.generateContent({
-        model: GEMINI_MODEL,
+      const response = await generate(ai, {
         contents: prompt,
         config: {
           systemInstruction: DATA_SAFETY_DIRECTIVE,
@@ -567,8 +592,7 @@ export async function startServer() {
         wrapUntrustedData('context', { elapsedSeconds, planSummary, nextCallout }),
       ].join('\n\n');
 
-      const response = await ai.models.generateContent({
-        model: GEMINI_MODEL,
+      const response = await generate(ai, {
         contents: {
           parts: [
             { inlineData: { mimeType: parsedImg.mimeType, data: parsedImg.data } },
@@ -616,8 +640,7 @@ export async function startServer() {
         'Choose category from: troops, spells, siege machines, heroes, pets, equipment, defences, traps, buildings, magic items, resources, capacities, war rules, strategies.',
       ].join('\n');
 
-      const response = await ai.models.generateContent({
-        model: GEMINI_MODEL,
+      const response = await generate(ai, {
         contents: {
           parts: [
             { inlineData: { mimeType: parsedImg.mimeType, data: parsedImg.data } },
