@@ -1,20 +1,72 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# WAR COUNCIL: ten AI generals argue over your attack
 
-# Run and deploy your AI Studio app
+An advisory strategy war room for Clash of Clans. Instead of one chatbot guessing, a team of
+specialised AI agents **propose, argue, critique and verify** an attack plan before you risk it.
+It only gives advice. It never touches, automates or modifies the game.
 
-This contains everything you need to run your app locally.
+**Live app:** https://war-council-ochre.vercel.app
 
-View your app in AI Studio: https://ai.studio/apps/3779f907-5e47-42d8-8cfa-c0eeac2ec706
+## Try it in 30 seconds
+Open the live app and press **Live Demo**. A sample enemy base is already loaded. Click
+*Scan this base*, then *Looks right, make my plan*, and watch the council work.
+The demo needs no API key.
 
-## Run Locally
+## How it works
+1. **Show the base.** Upload a screenshot (drag and drop, click, or paste).
+2. **Check what we found.** The scout lists every building with plain-language meanings.
+3. **Get your plan.** The council debates and returns one plan: where to attack from, what to
+   bring, a timed step list, risks, and a verification badge. The plan is drawn on your photo.
 
-**Prerequisites:**  Node.js
+### The council (built on Google ADK)
+| Step | Agents | What happens |
+|------|--------|--------------|
+| Round 1 (parallel) | Fox, Owl, Lion | Each proposes a plan from their own specialty, without seeing the others |
+| Round 2 (parallel) | Fox, Owl, Lion | Each reads the others' proposals and objects or agrees |
+| Plan | Jackal | Resolves the objections into one plan |
+| Critic loop (max 3) | Porcupine, accused general, Jackal | Critic rejects or approves; the accused general defends; Jackal revises |
+| Rules check | Tortoise | **Plain code, not AI**: checks capacities, unlocked units and levels |
+| Raid script | Falcon | Timed callouts and emergency responses |
 
+Code: [server/adkCouncil.ts](server/adkCouncil.ts) (ADK `ParallelAgent`, `SequentialAgent`,
+`LoopAgent` plus custom agents), streamed to the browser as server-sent events. If the ADK path
+fails, the app falls back to a direct-API council in [src/App.tsx](src/App.tsx).
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+### Other screens
+Live Raid (timed callouts and emergency buttons), Village Planner, War Library (editable game
+knowledge with citations), a 3D / top-down war table, accounts with sync across devices.
+
+## Run locally
+```bash
+npm install            # .npmrc enables legacy-peer-deps
+cp .env.example .env.local
+# set GEMINI_API_KEY in .env.local, then:
+npm run dev            # http://localhost:3000
+```
+Local accounts use a SQLite file in `.data/`. Set `DATABASE_URL` to use Postgres.
+
+## Deploy to Vercel
+Set these environment variables, then deploy:
+
+| Variable | Purpose |
+|----------|---------|
+| `GEMINI_API_KEY` | Required for live scans and the council (not for the Live Demo) |
+| `DATABASE_URL` | Postgres (for example Neon) for accounts and sync |
+| `SESSION_SECRET` | Random string used to sign login cookies |
+| `GEMINI_MODEL`, `GEMINI_FALLBACK_MODEL` | Optional model overrides |
+
+`scripts/set-gemini-key.sh "<key>"` publishes a new Gemini key to Vercel and redeploys.
+Never commit keys. `.env*` is gitignored.
+
+## Tech
+React 19, TypeScript, Tailwind 4, Vite, React Three Fiber, Express, Google ADK (`@google/adk`),
+Gemini (`@google/genai`), Postgres / SQLite.
+
+## Honest limits
+- The agents are separate model calls orchestrated by ADK, not autonomous agents with tools.
+- The Live Demo replays a stored result for the sample photo so it always works.
+- Early-game library entries are marked **Unconfirmed** until you verify them in game.
+- The free Gemini tier allows roughly 20 requests per model per day, and one council run uses
+  about 10. Use a billing-enabled key for heavy use.
+- Plans are advice and are not guaranteed to win.
+
+*Fan project. Clash of Clans is a trademark of Supercell. This app is not affiliated with or endorsed by Supercell.*
