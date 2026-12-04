@@ -4,6 +4,8 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { GoogleGenAI, Type } from '@google/genai';
+import { createApiRouter } from './server/routes.ts';
+import { rateLimit } from './server/auth.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -55,7 +57,11 @@ const DATA_SAFETY_DIRECTIVE =
 
 export async function startServer() {
   const app = express();
+  app.set('trust proxy', 1);
   app.use(express.json({ limit: '15mb' }));
+  app.use('/api', createApiRouter());
+  // Protect paid Gemini endpoints from abuse.
+  app.use(['/api/scout', '/api/council', '/api/raid', '/api/library', '/api/embed'], rateLimit('ai', 40, 60_000));
 
   // Health check
   app.get('/api/health', (_req, res) => {

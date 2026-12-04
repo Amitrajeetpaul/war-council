@@ -141,3 +141,24 @@
     animation-iteration-count: 1 !important;
   }
 }
+
+/* Keyboard focus visibility for every interactive control */
+:focus-visible {
+  outline: 3px solid #1A8885;
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}

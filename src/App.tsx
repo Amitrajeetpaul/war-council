@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Volume2, VolumeX, Sparkles, Monitor } from 'lucide-react';
+import { Volume2, VolumeX, Sparkles, Monitor, Cloud, CloudOff, LogOut, Loader2, Check, Home, Crosshair, Swords, Radio, Hammer, BookOpen } from 'lucide-react';
+import { AuthModal } from './components/AuthModal';
+import { useCloudSync } from './hooks/useCloudSync';
 import { WarCampScreen } from './screens/WarCampScreen';
 import { ScoutingScreen } from './screens/ScoutingScreen';
 import { ConfirmScoutScreen } from './screens/ConfirmScoutScreen';
@@ -118,6 +120,18 @@ export default function App() {
 
   const demoBundle = useMemo(() => buildDemoBundle(), []);
   const demoCouncilMessages = useMemo(() => buildDemoCouncilMessages(), []);
+
+  // Account + server sync (optional; app stays fully local when signed out)
+  const [authOpen, setAuthOpen] = useState(false);
+  const sync = useCloudSync(
+    [
+      { kind: 'knowledge', value: knowledgeBase, set: setKnowledgeBase },
+      { kind: 'player', value: playerData, set: setPlayerData },
+      { kind: 'village', value: villageData, set: setVillageData },
+      { kind: 'codemap', value: codeMap, set: setCodeMap },
+    ],
+    isDemoMode ? null : activePlan
+  );
 
   // Persist real user data changes to localStorage
   useEffect(() => {
@@ -599,48 +613,57 @@ export default function App() {
     setScreen('library');
   };
 
-  const navItems: Array<{ id: ScreenId; label: string }> = [
-    { id: 'scout', label: 'Scout' },
-    { id: 'warroom', label: 'War Room' },
-    { id: 'liveraid', label: 'Live Raid' },
-    { id: 'village', label: 'Village' },
-    { id: 'library', label: 'Library' },
+  const navItems: Array<{ id: ScreenId; label: string; icon: React.ReactNode }> = [
+    { id: 'scout', label: 'Scout', icon: <Crosshair className="w-5 h-5" /> },
+    { id: 'warroom', label: 'War Room', icon: <Swords className="w-5 h-5" /> },
+    { id: 'liveraid', label: 'Live Raid', icon: <Radio className="w-5 h-5" /> },
+    { id: 'village', label: 'Village', icon: <Hammer className="w-5 h-5" /> },
+    { id: 'library', label: 'Library', icon: <BookOpen className="w-5 h-5" /> },
   ];
+
+  const isActiveNav = (id: ScreenId) =>
+    screen === id ||
+    (id === 'scout' && screen === 'confirm') ||
+    (id === 'warroom' && screen === 'replay');
+
+  const goNav = (id: ScreenId) => {
+    warAudio.playClick();
+    setScreen(id);
+    window.scrollTo({ top: 0 });
+  };
 
   return (
     <div
       className={`min-h-screen flex flex-col bg-[#F6EFE4] text-[#1A1C30] ${
         reducedMotion ? 'reduced-motion' : ''
-      } ${isDemoMode ? 'pb-28' : ''}`}
+      } ${isDemoMode ? 'pb-28' : 'pb-16 md:pb-0'}`}
     >
-      {/* Clean 3-Zone Top Bar Contract */}
-      <header className="sticky top-0 z-30 h-16 bg-[#FFFBF4]/95 border-b-2 border-[#D9C7AE] px-4 sm:px-6 flex items-center justify-between gap-8">
-        {/* Zone 1: Single-line Wordmark */}
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2 focus:rounded-lg focus:bg-[#1A1C30] focus:text-white"
+      >
+        Skip to content
+      </a>
+
+      <header className="sticky top-0 z-30 h-16 bg-[#FFFBF4]/95 backdrop-blur border-b-2 border-[#D9C7AE] px-4 sm:px-6 flex items-center justify-between gap-4">
         <button
           type="button"
-          onClick={() => {
-            warAudio.playClick();
-            setScreen('camp');
-          }}
+          onClick={() => goNav('camp')}
           className="font-display text-xl font-extrabold tracking-tight text-[#1A1C30] whitespace-nowrap shrink-0 hover:text-[#C8553D] transition-colors"
+          aria-label="War Council home"
         >
           WAR COUNCIL
         </button>
 
-        {/* Zone 2: 5 Concise Single-Line Navigation Links */}
-        <nav className="hidden md:flex items-center gap-6 text-sm font-semibold text-[#59473A]">
+        <nav aria-label="Primary" className="hidden md:flex items-center gap-6 text-sm font-semibold text-[#59473A]">
           {navItems.map((item) => (
             <button
               key={item.id}
               type="button"
-              onClick={() => {
-                warAudio.playClick();
-                setScreen(item.id);
-              }}
+              onClick={() => goNav(item.id)}
+              aria-current={isActiveNav(item.id) ? 'page' : undefined}
               className={`whitespace-nowrap shrink-0 py-1 border-b-2 transition-colors ${
-                screen === item.id ||
-                (item.id === 'scout' && screen === 'confirm') ||
-                (item.id === 'warroom' && screen === 'replay')
+                isActiveNav(item.id)
                   ? 'border-[#C8553D] text-[#1A1C30]'
                   : 'border-transparent hover:text-[#1A1C30]'
               }`}
@@ -650,8 +673,46 @@ export default function App() {
           ))}
         </nav>
 
-        {/* Zone 3: 1 Primary Action */}
-        <div className="shrink-0">
+        <div className="shrink-0 flex items-center gap-2">
+          {sync.user ? (
+            <div className="flex items-center gap-1.5">
+              <span
+                className="hidden sm:flex items-center gap-1.5 text-xs font-semibold text-[#59473A] px-2.5 py-1.5 rounded-lg bg-[#EFE3D0]"
+                title={sync.error ?? `Signed in as ${sync.user.email}`}
+                role="status"
+              >
+                {sync.status === 'syncing' ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                ) : sync.status === 'error' ? (
+                  <CloudOff className="w-3.5 h-3.5 text-[#B93829]" />
+                ) : (
+                  <Check className="w-3.5 h-3.5 text-[#1A8885]" />
+                )}
+                {sync.status === 'syncing' ? 'Syncing…' : sync.status === 'error' ? 'Sync issue' : sync.user.name}
+              </span>
+              <button
+                type="button"
+                onClick={sync.signOut}
+                aria-label="Sign out"
+                title="Sign out"
+                className="p-2 rounded-lg hover:bg-[#EFE3D0] text-[#59473A]"
+              >
+                <LogOut className="w-4 h-4" />
+              </button>
+            </div>
+          ) : (
+            !sync.checking && (
+              <button
+                type="button"
+                onClick={() => setAuthOpen(true)}
+                className="canyon-btn px-3 py-2 rounded-xl bg-[#FFFBF4] border-2 border-[#D9C7AE] text-xs font-bold flex items-center gap-1.5 whitespace-nowrap"
+              >
+                <Cloud className="w-4 h-4 text-[#1A8885]" />
+                <span className="hidden sm:inline">Sign in to sync</span>
+                <span className="sm:hidden">Sign in</span>
+              </button>
+            )
+          )}
           {isDemoMode ? (
             <button
               type="button"
@@ -672,24 +733,38 @@ export default function App() {
         </div>
       </header>
 
-      {/* Mobile Nav Bar */}
-      <div className="md:hidden bg-[#EFE3D0] border-b border-[#D9C7AE] px-3 py-1.5 flex items-center gap-2 overflow-x-auto">
-        {navItems.map((item) => (
+      {/* Mobile bottom tab bar */}
+      {!isDemoMode && (
+        <nav
+          aria-label="Primary mobile"
+          className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-[#FFFBF4] border-t-2 border-[#D9C7AE] grid grid-cols-6 pb-[env(safe-area-inset-bottom)]"
+        >
           <button
-            key={item.id}
             type="button"
-            onClick={() => setScreen(item.id)}
-            className={`px-3 py-1 rounded-lg text-xs font-bold whitespace-nowrap ${
-              screen === item.id ? 'bg-[#1A1C30] text-[#F6EFE4]' : 'text-[#59473A]'
-            }`}
+            onClick={() => goNav('camp')}
+            aria-current={screen === 'camp' ? 'page' : undefined}
+            className={`flex flex-col items-center gap-0.5 py-2 text-[10px] font-bold ${screen === 'camp' ? 'text-[#C8553D]' : 'text-[#59473A]'}`}
           >
-            {item.label}
+            <Home className="w-5 h-5" />
+            Home
           </button>
-        ))}
-      </div>
+          {navItems.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => goNav(item.id)}
+              aria-current={isActiveNav(item.id) ? 'page' : undefined}
+              className={`flex flex-col items-center gap-0.5 py-2 text-[10px] font-bold ${isActiveNav(item.id) ? 'text-[#C8553D]' : 'text-[#59473A]'}`}
+            >
+              {item.icon}
+              {item.label}
+            </button>
+          ))}
+        </nav>
+      )}
 
       {/* Main Screen Content */}
-      <main className="flex-1">
+      <main id="main" className="flex-1">
         {screen === 'camp' && (
           <WarCampScreen
             onNavigate={setScreen}
@@ -885,6 +960,8 @@ export default function App() {
           </button>
         </div>
       </footer>
+
+      <AuthModal open={authOpen} onClose={() => setAuthOpen(false)} onSuccess={sync.signedIn} />
 
       {/* Import Village / Official Player API Sync Modal */}
       <VillageImportModal
