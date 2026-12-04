@@ -3,6 +3,7 @@
 @theme {
   --font-display: "Cinzel", Georgia, "Times New Roman", serif;
   --font-sans: "Source Sans 3", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+  --font-game: "Lilita One", "Cinzel", Georgia, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
   --color-canyon-cream: #F6EFE4;
@@ -253,4 +254,22 @@ button, select, input:not([type='range']):not([type='checkbox']):not([type='radi
   button, select, input:not([type='range']):not([type='checkbox']):not([type='radio']):not([type='file']) {
     min-height: 44px;
   }
+}
+
+/* Game-style buttons: chunky Lilita One, with a dark outline on white-on-colour buttons */
+button {
+  font-family: var(--font-game);
+  letter-spacing: 0.02em;
+  font-weight: 400;
+}
+button.text-white,
+button.text-\[\#FFFBF4\] {
+  text-shadow: 0 -1px 0 rgba(20, 10, 0, 0.55), 0 1px 0 rgba(20, 10, 0, 0.55), -1px 0 0 rgba(20, 10, 0, 0.55), 1px 0 0 rgba(20, 10, 0, 0.55), 0 2px 0 rgba(20, 10, 0, 0.35);
+}
+
+/* The logo is a button too, but it keeps the medieval heading font */
+header button[aria-label="War Council home"] {
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: normal;
 }
