@@ -56,7 +56,9 @@ export function saveKnowledgeBase(entries: KnowledgeEntry[]) {
 }
 
 export function loadPlayerData(): PlayerData {
-  return safeRead<PlayerData>(KEYS.player, DEFAULT_PLAYER_DATA);
+  const p = safeRead<PlayerData>(KEYS.player, DEFAULT_PLAYER_DATA);
+  // Guard against corrupt or partial saved data so screens never crash on load.
+  return Array.isArray(p?.troops) && Array.isArray(p?.heroes) ? p : DEFAULT_PLAYER_DATA;
 }
 
 export function savePlayerData(player: PlayerData) {

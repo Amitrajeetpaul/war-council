@@ -125,10 +125,10 @@ export default function App() {
   const [authOpen, setAuthOpen] = useState(false);
   const sync = useCloudSync(
     [
-      { kind: 'knowledge', value: knowledgeBase, set: setKnowledgeBase },
-      { kind: 'player', value: playerData, set: setPlayerData },
-      { kind: 'village', value: villageData, set: setVillageData },
-      { kind: 'codemap', value: codeMap, set: setCodeMap },
+      { kind: 'knowledge', value: knowledgeBase, set: setKnowledgeBase, accept: (v) => Array.isArray(v) },
+      { kind: 'player', value: playerData, set: setPlayerData, accept: (v: any) => Array.isArray(v?.troops) && Array.isArray(v?.heroes) },
+      { kind: 'village', value: villageData, set: setVillageData, accept: (v: any) => v && typeof v === 'object' },
+      { kind: 'codemap', value: codeMap, set: setCodeMap, accept: (v: any) => v && typeof v === 'object' && v.troops },
     ],
     isDemoMode ? null : activePlan
   );

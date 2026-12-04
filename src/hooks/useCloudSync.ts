@@ -7,6 +7,8 @@ interface Slice<T> {
   kind: string;
   value: T;
   set: (v: T) => void;
+  /** Reject malformed server data so a bad document can never crash the app. */
+  accept?: (v: unknown) => boolean;
 }
 
 /**
@@ -32,7 +34,7 @@ export function useCloudSync(slices: Slice<any>[], planToSave: { id: string } | 
       const remote = await cloud.pull();
       for (const s of slicesRef.current) {
         const doc = remote[s.kind] as SyncDoc | undefined;
-        if (doc && !Array.isArray(doc)) s.set(doc.data);
+        if (doc && !Array.isArray(doc) && (!s.accept || s.accept(doc.data))) s.set(doc.data);
         else await cloud.put(s.kind, s.value);
       }
       hydrated.current = true;

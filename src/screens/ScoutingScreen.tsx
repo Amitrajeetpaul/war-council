@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Upload,
   Radar,
@@ -63,9 +63,19 @@ export const ScoutingScreen: React.FC<ScoutingScreenProps> = ({
     isDemoMode
   );
 
-  const handleImageFile = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
+  const [dragging, setDragging] = useState(false);
+  const fileInputRef = React.useRef<HTMLInputElement>(null);
+
+  const processFile = (file: File | undefined | null) => {
     if (!file) return;
+    if (!/^image\/(png|jpeg|webp)$/.test(file.type)) {
+      setError('Please use a PNG, JPG or WebP screenshot.');
+      return;
+    }
+    if (file.size > 8 * 1024 * 1024) {
+      setError('That image is over 8 MB. Please use a smaller screenshot.');
+      return;
+    }
     setError(null);
     const reader = new FileReader();
     reader.onload = () => {
@@ -79,6 +89,27 @@ export const ScoutingScreen: React.FC<ScoutingScreenProps> = ({
     };
     reader.readAsDataURL(file);
   };
+
+  const handleImageFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+    processFile(e.target.files?.[0]);
+    e.target.value = '';
+  };
+
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    setDragging(false);
+    processFile(e.dataTransfer.files?.[0]);
+  };
+
+  // Paste a screenshot straight from the clipboard.
+  useEffect(() => {
+    const onPaste = (e: ClipboardEvent) => {
+      const file = Array.from(e.clipboardData?.files ?? []).find((f) => f.type.startsWith('image/'));
+      if (file) processFile(file);
+    };
+    window.addEventListener('paste', onPaste);
+    return () => window.removeEventListener('paste', onPaste);
+  }, []);
 
   const handleRunHawkScout = async () => {
     if (!previewUrl) {
@@ -245,6 +276,7 @@ export const ScoutingScreen: React.FC<ScoutingScreenProps> = ({
               <Upload className="w-3.5 h-3.5" />
               Upload Screenshot
               <input
+                ref={fileInputRef}
                 type="file"
                 accept="image/png,image/jpeg,image/webp"
                 onChange={handleImageFile}
@@ -253,7 +285,21 @@ export const ScoutingScreen: React.FC<ScoutingScreenProps> = ({
             </label>
           </div>
 
-          <div className="relative rounded-xl overflow-hidden border-2 border-dashed border-[#CEB898] bg-[#232642] min-h-[290px] flex items-center justify-center">
+          <div
+            onDragEnter={(e) => { e.preventDefault(); setDragging(true); }}
+            onDragOver={(e) => { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; setDragging(true); }}
+            onDragLeave={(e) => { if (e.currentTarget === e.target || !e.currentTarget.contains(e.relatedTarget as Node)) setDragging(false); }}
+            onDrop={handleDrop}
+            onClick={() => !previewUrl && fileInputRef.current?.click()}
+            className={`relative rounded-xl overflow-hidden border-2 border-dashed bg-[#232642] min-h-[290px] flex items-center justify-center transition-colors ${
+              dragging ? 'border-[#2BB3A9] bg-[#1d3a46] ring-4 ring-[#2BB3A9]/30' : 'border-[#CEB898]'
+            } ${previewUrl ? '' : 'cursor-pointer'}`}
+          >
+            {dragging && (
+              <div className="absolute inset-0 z-10 flex items-center justify-center bg-[#1A1C30]/70 text-[#2BB3A9] font-display font-bold pointer-events-none">
+                Drop screenshot to load it
+              </div>
+            )}
             {previewUrl ? (
               <>
                 <img
@@ -277,7 +323,7 @@ export const ScoutingScreen: React.FC<ScoutingScreenProps> = ({
               <div className="text-center p-8 space-y-2">
                 <Radar className="w-10 h-10 text-[#F2B154] mx-auto opacity-80" />
                 <p className="text-sm font-semibold text-[#F6EFE4]">
-                  Drop or upload an enemy base screenshot (PNG, JPG, WebP)
+                  Drag and drop, click, or paste (Ctrl/Cmd+V) an enemy base screenshot (PNG, JPG, WebP)
                 </p>
                 <p className="text-xs text-[#C9C1B2]">
                   Hawk detects defences from Cannons and Archer Towers up to Scattershots and Inferno Towers, plus storages and Clan Castle range. You confirm every marker next.
