@@ -21,10 +21,10 @@ const COLORS: Record<string, string> = {
   Storage: '#CA8A04',
   'Clan Castle range': '#1A8885',
 };
-const colorFor = (t: string) => COLORS[t] ?? '#7A5C3E';
-const heightFor = (t: string) => (t === 'Town Hall' ? 0.95 : t === 'Storage' ? 0.38 : t === 'Clan Castle range' ? 0.34 : 0.7);
+export const colorFor = (t: string) => COLORS[t] ?? '#7A5C3E';
+export const heightFor = (t: string) => (t === 'Town Hall' ? 0.95 : t === 'Storage' ? 0.38 : t === 'Clan Castle range' ? 0.34 : 0.7);
 
-function useBoard(report: ScoutReport) {
+export function useBoard(report: ScoutReport) {
   const aspect = (report.imageWidth || 4) / (report.imageHeight || 3);
   const W = BOARD_W;
   const H = BOARD_W / aspect;
@@ -32,7 +32,7 @@ function useBoard(report: ScoutReport) {
   return { W, H, toWorld };
 }
 
-const Board: React.FC<{ report: ScoutReport; W: number; H: number }> = ({ report, W, H }) => {
+export const Board: React.FC<{ report: ScoutReport; W: number; H: number }> = ({ report, W, H }) => {
   const tex = useTexture(report.imageDataUrl);
   tex.colorSpace = THREE.SRGBColorSpace;
   return (

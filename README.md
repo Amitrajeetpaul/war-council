@@ -31,6 +31,29 @@ Code: [server/adkCouncil.ts](server/adkCouncil.ts) (ADK `ParallelAgent`, `Sequen
 `LoopAgent` plus custom agents), streamed to the browser as server-sent events. If the ADK path
 fails, the app falls back to a direct-API council in [src/App.tsx](src/App.tsx).
 
+### Rule engine (deterministic, no AI)
+[src/rules/](src/rules) holds the game rules in code: which defenses hit air or ground, what each troop targets,
+a base analysis that ranks the four sides from easiest to hardest, a reference-plan composer, a validator with
+13 checks, and an automatic repair step. The agents receive its facts and reference plan, the Critic loop uses its
+verdicts, and every plan is corrected before Falcon writes the raid script. The plan card shows what it checked.
+Capacity numbers change with game versions, so they come from the player (Army capacity / Spell capacity fields),
+not from hard-coded tables.
+
+**Measured (reproduce with the scripts):**
+| Test | Result |
+|------|--------|
+| Rule-composed plans passing every hard rule (`npx tsx scripts/eval-rules.ts 1000`) | 1000/1000 |
+| Injected agent mistakes detected / repaired (same script) | 96% / 100% |
+| Real agents, first draft passes all hard rules (`scripts/eval-agents.ts`, 5 cases) | 80% (was 20% before housing numbers were added to the prompt) |
+| Real agents, after the Critic loop / after rule correction (5 cases) | 100% / 100% |
+
+These measure rule compliance on generated bases, not whether a plan would win a real battle. Five real-agent
+cases is a small sample.
+
+### Attack replay
+Step 3 opens an animated 3D replay of the plan: troops march along the planned path, spells land on time, defenses
+fire and towers fall, with a scrubber and live callouts. It is a visual walkthrough, not a prediction.
+
 ### Other screens
 Live Raid (timed callouts and emergency buttons), Village Planner, War Library (editable game
 knowledge with citations), a 3D / top-down war table, accounts with sync across devices.

@@ -15,6 +15,9 @@ import { runHawkScout } from '../utils/scout';
 import { warAudio } from '../utils/audio';
 
 const Plan3D = lazy(() => import('../components/Plan3D'));
+const AttackReplay = lazy(() => import('../components/AttackReplay'));
+
+type View = 'map' | 'base' | 'replay';
 
 const canUseWebGL = (): boolean => {
   try {
@@ -25,11 +28,11 @@ const canUseWebGL = (): boolean => {
   }
 };
 
-/** 2D / 3D switch for the base picture. */
-const ViewToggle: React.FC<{ is3d: boolean; onChange: (v: boolean) => void }> = ({ is3d, onChange }) => (
-  <div role="group" aria-label="View mode" className="inline-flex rounded-lg border-2 border-[#D9C7AE] overflow-hidden text-xs font-bold">
-    {[{ label: '2D map', v: false }, { label: '3D view', v: true }].map((o) => (
-      <button key={o.label} type="button" aria-pressed={is3d === o.v} onClick={() => onChange(o.v)} className={`px-3 py-1.5 ${is3d === o.v ? 'bg-[#1A1C30] text-white' : 'bg-[#FFFBF4] text-[#59473A]'}`}>
+/** Switch between the flat map, the 3D enemy base, and the animated attack replay. */
+const ViewToggle: React.FC<{ view: View; options: Array<{ id: View; label: string }>; onChange: (v: View) => void }> = ({ view, options, onChange }) => (
+  <div role="group" aria-label="View mode" className="inline-flex flex-wrap rounded-lg border-2 border-[#8B5E34] overflow-hidden text-xs font-bold">
+    {options.map((o) => (
+      <button key={o.id} type="button" aria-pressed={view === o.id} onClick={() => onChange(o.id)} className={`px-3 py-1.5 ${view === o.id ? 'bg-[#2A1B0E] text-[#F6E7BE]' : 'bg-[#F5E8CB] text-[#59473A]'}`}>
         {o.label}
       </button>
     ))}
@@ -145,12 +148,17 @@ export const GuidedScreen: React.FC<Props> = (p) => {
   const [localError, setLocalError] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
   const [showReasoning, setShowReasoning] = useState(false);
-  const [is3d, setIs3d] = useState(false);
+  const [view, setView] = useState<View>('map');
   const webgl = React.useMemo(() => canUseWebGL() && !p.lowGraphics, [p.lowGraphics]);
   const [planRequested, setPlanRequested] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
   const player = p.playerData;
+  const planKey = p.plan?.id;
+  useEffect(() => {
+    if (planKey && !p.isRunning && webgl) setView('replay');
+    if (!planKey) setView('map');
+  }, [planKey, p.isRunning]); // eslint-disable-line react-hooks/exhaustive-deps
   const step: 1 | 2 | 3 = !p.report ? 1 : planRequested || p.plan ? 3 : 2;
 
   const loadFile = useCallback(async (file: File | Blob) => {
@@ -401,9 +409,9 @@ export const GuidedScreen: React.FC<Props> = (p) => {
           <div className="lg:col-span-3 ceramic-panel rounded-2xl p-5 space-y-3">
             <h2 className="font-display text-lg font-bold">2. Check what we found</h2>
             <p className="text-sm text-[#59473A]">Each numbered circle is a building the scout spotted. If one is wrong, remove it in the list.</p>
-            {webgl && <ViewToggle is3d={is3d} onChange={setIs3d} />}
-            {is3d && webgl ? (
-              <Suspense fallback={<div className="h-[420px] rounded-xl bg-[#1A1C30] flex items-center justify-center text-[#F6EFE4] text-sm">Loading 3D view...</div>}>
+            {webgl && <ViewToggle view={view === 'replay' ? 'map' : view} options={[{ id: 'map', label: '2D map' }, { id: 'base', label: 'Enemy base in 3D' }]} onChange={setView} />}
+            {view === 'base' && webgl ? (
+              <Suspense fallback={<div className="h-[420px] rounded-xl bg-[#2A1B0E] flex items-center justify-center text-[#F6E7BE] text-sm">Loading 3D view...</div>}>
                 <Plan3D report={p.report} reducedMotion={p.reducedMotion} />
               </Suspense>
             ) : (
@@ -471,9 +479,19 @@ export const GuidedScreen: React.FC<Props> = (p) => {
             <div className="grid lg:grid-cols-5 gap-5">
               <div className="lg:col-span-3 order-2 lg:order-1 ceramic-panel rounded-2xl p-5 space-y-3">
                 <h2 className="font-display text-lg font-bold">3. Your attack plan</h2>
-                {webgl && <ViewToggle is3d={is3d} onChange={setIs3d} />}
-                {is3d && webgl ? (
-                  <Suspense fallback={<div className="h-[420px] rounded-xl bg-[#1A1C30] flex items-center justify-center text-[#F6EFE4] text-sm">Loading 3D view...</div>}>
+                {webgl && (
+                  <ViewToggle
+                    view={view}
+                    options={[{ id: 'replay', label: 'Attack replay' }, { id: 'base', label: 'Enemy base in 3D' }, { id: 'map', label: '2D plan' }]}
+                    onChange={setView}
+                  />
+                )}
+                {view === 'replay' && webgl ? (
+                  <Suspense fallback={<div className="h-[420px] rounded-xl bg-[#2A1B0E] flex items-center justify-center text-[#F6E7BE] text-sm">Loading replay...</div>}>
+                    <AttackReplay report={p.report} plan={p.plan} reducedMotion={p.reducedMotion} />
+                  </Suspense>
+                ) : view === 'base' && webgl ? (
+                  <Suspense fallback={<div className="h-[420px] rounded-xl bg-[#2A1B0E] flex items-center justify-center text-[#F6E7BE] text-sm">Loading 3D view...</div>}>
                     <Plan3D report={p.report} plan={p.plan} reducedMotion={p.reducedMotion} />
                   </Suspense>
                 ) : (
