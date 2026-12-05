@@ -2,6 +2,7 @@ import type { PlayerData, PlayerUnitEntry } from '../types/warCouncil';
 import { DEFAULT_PLAYER_DATA } from './villageCodeMap';
 import recording from './demoRecording.json';
 import recording2 from './demoRecording2.json';
+import recording3 from './demoRecording3.json';
 import { maxArmyCapacity, maxSpellCapacity } from '../rules/gameData';
 
 const u = (name: string, level: number): PlayerUnitEntry => ({
@@ -56,6 +57,26 @@ export const DEMO_TH12_PLAYER: PlayerData = {
   equipment: [],
 };
 
+/** Sample Town Hall 7 army for the third demo base (sample levels, not game-verified). */
+export const DEMO_TH7_PLAYER: PlayerData = {
+  ...DEFAULT_PLAYER_DATA,
+  townHall: 7,
+  playerName: 'Demo Commander',
+  lastUpdated: new Date().toISOString(),
+  sourceNote: 'Sample Town Hall 7 army for the live demo (editable, not game-verified)',
+  armyCapacity: maxArmyCapacity(7),
+  spellCapacity: maxSpellCapacity(7),
+  troops: [
+    u('Barbarian', 6), u('Archer', 6), u('Giant', 6), u('Goblin', 5), u('Wall Breaker', 5), u('Balloon', 5),
+    u('Wizard', 5), u('Healer', 3), u('Dragon', 3), u('Minion', 5), u('Hog Rider', 5),
+  ],
+  spells: [u('Lightning Spell', 5), u('Healing Spell', 5), u('Rage Spell', 3)],
+  siegeMachines: [],
+  heroes: [],
+  pets: [],
+  equipment: [],
+};
+
 type Recording = {
   report: import('../types/warCouncil').ScoutReport;
   plan: import('../types/warCouncil').AttackPlan;
@@ -75,6 +96,7 @@ export interface DemoBase {
 
 export const DEMOS: DemoBase[] = [
   { id: 'th5', label: 'Town Hall 5 base', blurb: 'A small early-game base', imageUrl: '/demo-base.jpg', player: DEMO_TH5_PLAYER, recording: recording as unknown as Recording },
+  { id: 'th7', label: 'Town Hall 7 base', blurb: 'A mid-level base', imageUrl: '/demo-base-3.jpg', player: DEMO_TH7_PLAYER, recording: recording3 as unknown as Recording },
   { id: 'th12', label: 'Town Hall 12 base', blurb: 'A large high-level base', imageUrl: '/demo-base-2.jpg', player: DEMO_TH12_PLAYER, recording: recording2 as unknown as Recording },
 ];
 

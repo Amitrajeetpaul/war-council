@@ -1,0 +1,817 @@
+{
+  "report": {
+    "imageDataUrl": "/demo-base-3.jpg",
+    "imageWidth": 800,
+    "imageHeight": 600,
+    "markers": [
+      {
+        "id": "th-1",
+        "type": "Town Hall",
+        "x": 0.5105,
+        "y": 0.4485,
+        "confidence": "Estimated",
+        "note": ""
+      },
+      {
+        "id": "cc-1",
+        "type": "Clan Castle range",
+        "x": 0.441,
+        "y": 0.511,
+        "confidence": "Estimated",
+        "note": ""
+      },
+      {
+        "id": "ad-1",
+        "type": "Air Defense",
+        "x": 0.482,
+        "y": 0.2345,
+        "confidence": "Estimated",
+        "note": ""
+      },
+      {
+        "id": "ad-2",
+        "type": "Air Defense",
+        "x": 0.271,
+        "y": 0.4535,
+        "confidence": "Estimated",
+        "note": ""
+      },
+      {
+        "id": "ad-3",
+        "type": "Air Defense",
+        "x": 0.712,
+        "y": 0.4575,
+        "confidence": "Estimated",
+        "note": ""
+      },
+      {
+        "id": "wt-1",
+        "type": "Wizard Tower",
+        "x": 0.487,
+        "y": 0.6525,
+        "confidence": "Estimated",
+        "note": ""
+      },
+      {
+        "id": "wt-2",
+        "type": "Wizard Tower",
+        "x": 0.543,
+        "y": 0.3925,
+        "confidence": "Estimated",
+        "note": ""
+      },
+      {
+        "id": "mortar-1",
+        "type": "Mortar",
+        "x": 0.349,
+        "y": 0.3075,
+        "confidence": "Estimated",
+        "note": ""
+      },
+      {
+        "id": "mortar-2",
+        "type": "Mortar",
+        "x": 0.617,
+        "y": 0.306,
+        "confidence": "Estimated",
+        "note": ""
+      },
+      {
+        "id": "mortar-3",
+        "type": "Mortar",
+        "x": 0.644,
+        "y": 0.6015,
+        "confidence": "Estimated",
+        "note": ""
+      },
+      {
+        "id": "at-1",
+        "type": "Archer Tower",
+        "x": 0.246,
+        "y": 0.29,
+        "confidence": "Estimated",
+        "note": ""
+      },
+      {
+        "id": "at-2",
+        "type": "Archer Tower",
+        "x": 0.721,
+        "y": 0.2885,
+        "confidence": "Estimated",
+        "note": ""
+      },
+      {
+        "id": "at-3",
+        "type": "Archer Tower",
+        "x": 0.261,
+        "y": 0.6435,
+        "confidence": "Estimated",
+        "note": ""
+      },
+      {
+        "id": "at-4",
+        "type": "Archer Tower",
+        "x": 0.7285,
+        "y": 0.6435,
+        "confidence": "Estimated",
+        "note": ""
+      },
+      {
+        "id": "cannon-1",
+        "type": "Cannon",
+        "x": 0.35,
+        "y": 0.391,
+        "confidence": "Estimated",
+        "note": ""
+      },
+      {
+        "id": "cannon-2",
+        "type": "Cannon",
+        "x": 0.651,
+        "y": 0.384,
+        "confidence": "Estimated",
+        "note": ""
+      },
+      {
+        "id": "cannon-3",
+        "type": "Cannon",
+        "x": 0.34,
+        "y": 0.5985,
+        "confidence": "Estimated",
+        "note": ""
+      },
+      {
+        "id": "cannon-4",
+        "type": "Cannon",
+        "x": 0.5755,
+        "y": 0.591,
+        "confidence": "Estimated",
+        "note": ""
+      },
+      {
+        "id": "cannon-5",
+        "type": "Cannon",
+        "x": 0.58,
+        "y": 0.771,
+        "confidence": "Estimated",
+        "note": ""
+      },
+      {
+        "id": "tesla-1",
+        "type": "Hidden Tesla",
+        "x": 0.489,
+        "y": 0.3835,
+        "confidence": "Estimated",
+        "note": ""
+      },
+      {
+        "id": "tesla-2",
+        "type": "Hidden Tesla",
+        "x": 0.514,
+        "y": 0.509,
+        "confidence": "Estimated",
+        "note": ""
+      },
+      {
+        "id": "storage-1",
+        "type": "Storage",
+        "x": 0.431,
+        "y": 0.3115,
+        "confidence": "Estimated",
+        "note": ""
+      },
+      {
+        "id": "storage-2",
+        "type": "Storage",
+        "x": 0.5625,
+        "y": 0.3115,
+        "confidence": "Estimated",
+        "note": ""
+      },
+      {
+        "id": "storage-3",
+        "type": "Storage",
+        "x": 0.3875,
+        "y": 0.584,
+        "confidence": "Estimated",
+        "note": ""
+      },
+      {
+        "id": "storage-4",
+        "type": "Storage",
+        "x": 0.5665,
+        "y": 0.5895,
+        "confidence": "Estimated",
+        "note": ""
+      },
+      {
+        "id": "sweeper-1",
+        "type": "Air Sweeper",
+        "x": 0.442,
+        "y": 0.3935,
+        "confidence": "Estimated",
+        "note": ""
+      },
+      {
+        "id": "other-1",
+        "type": "Other Defence",
+        "x": 0.4905,
+        "y": 0.5615,
+        "confidence": "Estimated",
+        "note": ""
+      }
+    ],
+    "weakSides": [
+      "Bottom south corner has exposed builder hut and potential entry funnel.",
+      "Air defenses are well spread but can be bypassed from the north flanks."
+    ],
+    "unclearAreas": [
+      "Trap and spring locations inside compartments are not visible.",
+      "Exact contents of Clan Castle are unknown."
+    ],
+    "citations": [
+      "def-cannon-early",
+      "def-archer-tower-early",
+      "def-mortar-early",
+      "def-wizard-tower-early",
+      "def-air-defense-early"
+    ],
+    "confirmedByUser": true
+  },
+  "plan": {
+    "id": "plan-v1-1796444437385",
+    "label": "Final Battle Plan",
+    "entry": "West",
+    "summary": "West-side ground raid utilizing Giants as tanks to crack the perimeter, followed by a concentrated Goblin swarm supported by Wizards and spells to secure storages.",
+    "army": [
+      {
+        "unit": "giant",
+        "name": "Giant",
+        "count": 12,
+        "level": 6
+      },
+      {
+        "unit": "wall_breaker",
+        "name": "Wall Breaker",
+        "count": 4,
+        "level": 5
+      },
+      {
+        "unit": "goblin",
+        "name": "Goblin",
+        "count": 100,
+        "level": 5
+      },
+      {
+        "unit": "wizard",
+        "name": "Wizard",
+        "count": 8,
+        "level": 5
+      }
+    ],
+    "spells": [
+      {
+        "unit": "rage",
+        "name": "Rage Spell",
+        "count": 2,
+        "level": 3
+      },
+      {
+        "unit": "healing",
+        "name": "Healing Spell",
+        "count": 1,
+        "level": 5
+      }
+    ],
+    "siegeMachine": "none",
+    "clanCastleTroops": "Requesting max level Giants for additional tank support.",
+    "heroRoles": [],
+    "paths": {
+      "westFunnel": [
+        [
+          0.15,
+          0.4
+        ],
+        [
+          0.15,
+          0.5
+        ]
+      ],
+      "main": [
+        [
+          0.2,
+          0.45
+        ],
+        [
+          0.4,
+          0.45
+        ]
+      ]
+    },
+    "spellDrops": [
+      {
+        "spell": "Rage Spell",
+        "x": 0.35,
+        "y": 0.45,
+        "t": 10
+      },
+      {
+        "spell": "Healing Spell",
+        "x": 0.45,
+        "y": 0.5,
+        "t": 20
+      }
+    ],
+    "backupPlan": "If the main west storage is heavily guarded, redirect the remaining Goblins toward the northern storage nodes using the existing tank path.",
+    "callouts": [
+      {
+        "t": 0,
+        "say": "Deploy Giants on the west flank."
+      },
+      {
+        "t": 4,
+        "say": "Send Wall Breakers to crack the wall."
+      },
+      {
+        "t": 8,
+        "say": "Swarm with Goblins and Wizards."
+      },
+      {
+        "t": 10,
+        "say": "Drop Rage Spell on the main path."
+      },
+      {
+        "t": 20,
+        "say": "Drop Healing Spell on the core swarm."
+      }
+    ],
+    "emergencies": {
+      "Funnel Failed": "Clear outer buildings immediately to fix troop pathing.",
+      "Hero in Danger": "No heroes active; keep Giants healthy.",
+      "Troops Drifting": "Deploy remaining Wizards to secure the flank.",
+      "Time Running Low": "Rush remaining Goblins toward the closest storage."
+    },
+    "riskZones": [
+      {
+        "x": 0.3875,
+        "y": 0.584,
+        "radius": 0.08,
+        "label": "Estimated risk zone: storage-3 trap pocket"
+      }
+    ],
+    "rules": {
+      "checks": [
+        {
+          "id": "units_unlocked",
+          "label": "Only units you have unlocked",
+          "severity": "hard",
+          "passed": true,
+          "detail": "All units are unlocked."
+        },
+        {
+          "id": "levels_ok",
+          "label": "Unit levels do not exceed yours",
+          "severity": "hard",
+          "passed": true,
+          "detail": "Levels match your village."
+        },
+        {
+          "id": "available_at_th",
+          "label": "Units and spells exist at your Town Hall",
+          "severity": "hard",
+          "passed": true,
+          "detail": "All units are available."
+        },
+        {
+          "id": "spells_unlocked",
+          "label": "Only spells you have unlocked",
+          "severity": "hard",
+          "passed": true,
+          "detail": "All spells are unlocked."
+        },
+        {
+          "id": "army_capacity",
+          "label": "Army fits your camps",
+          "severity": "hard",
+          "passed": true,
+          "detail": "200 of 200 housing space used."
+        },
+        {
+          "id": "spell_capacity",
+          "label": "Spells fit your Spell Factory",
+          "severity": "hard",
+          "passed": true,
+          "detail": "6 of 6 spell space used."
+        },
+        {
+          "id": "army_not_empty",
+          "label": "Army is not empty",
+          "severity": "hard",
+          "passed": true,
+          "detail": "200 housing space of troops."
+        },
+        {
+          "id": "entry_known",
+          "label": "Entry side is clear",
+          "severity": "hard",
+          "passed": true,
+          "detail": "Entry: west."
+        },
+        {
+          "id": "entry_weak",
+          "label": "Attacks one of the two weakest sides",
+          "severity": "hard",
+          "passed": true,
+          "detail": "Weakest sides for this ground army: north then west. Plan enters west."
+        },
+        {
+          "id": "goal_fit",
+          "label": "Army suits a loot attack",
+          "severity": "soft",
+          "passed": true,
+          "detail": "OK."
+        },
+        {
+          "id": "breaker_support",
+          "label": "Wall Breakers come with tanks",
+          "severity": "hard",
+          "passed": true,
+          "detail": "OK."
+        },
+        {
+          "id": "tank_present",
+          "label": "Ground army has a tank",
+          "severity": "soft",
+          "passed": true,
+          "detail": "OK."
+        },
+        {
+          "id": "paths_valid",
+          "label": "Army path starts at the entry edge",
+          "severity": "hard",
+          "passed": true,
+          "detail": "OK."
+        },
+        {
+          "id": "spell_drops_valid",
+          "label": "Spell drops are on the map",
+          "severity": "soft",
+          "passed": true,
+          "detail": "OK."
+        },
+        {
+          "id": "callouts_order",
+          "label": "Callouts are in time order",
+          "severity": "soft",
+          "passed": true,
+          "detail": "OK."
+        }
+      ],
+      "passed": 15,
+      "total": 15,
+      "fixes": [],
+      "rawFailed": 0,
+      "rawTotal": 15
+    }
+  },
+  "tortoise": {
+    "verdict": "APPROVED WITH RISKS",
+    "checks": [
+      {
+        "id": "chk-army-cap",
+        "label": "Army Housing Capacity",
+        "passed": false,
+        "severity": "risk",
+        "detail": "Cannot verify army capacity: no Confirmed Capacities entry found in War Library."
+      },
+      {
+        "id": "chk-spell-cap",
+        "label": "Spell Space Capacity",
+        "passed": false,
+        "severity": "risk",
+        "detail": "Cannot verify spell capacity: no Confirmed Capacities entry."
+      },
+      {
+        "id": "chk-unit-levels",
+        "label": "Unit Unlock & Exact Level Match",
+        "passed": true,
+        "severity": "pass",
+        "detail": "All planned troops and spells match player unlock status and exact levels."
+      },
+      {
+        "id": "chk-hero-avail",
+        "label": "Hero Availability",
+        "passed": true,
+        "severity": "pass",
+        "detail": "No hero conflicts detected."
+      },
+      {
+        "id": "chk-funnel",
+        "label": "Two-Edge Funnel Coverage",
+        "passed": false,
+        "severity": "risk",
+        "detail": "Only one or no funnel lane is defined — main army may drift."
+      }
+    ],
+    "summary": "Plan passes core math, but carries unverified risks: Army Housing Capacity, Spell Space Capacity, Two-Edge Funnel Coverage.",
+    "claims": [
+      {
+        "id": "claim-army-cap",
+        "level": "Unsure",
+        "statement": "Army housing space could not be verified against Confirmed rules.",
+        "reason": "No Confirmed Capacities entry exists.",
+        "agentId": "tortoise"
+      },
+      {
+        "id": "claim-spell-cap",
+        "level": "Unsure",
+        "statement": "Spell capacity could not be verified against Confirmed rules.",
+        "reason": "Missing Confirmed spellSpace for Rage Spell, Healing Spell.",
+        "agentId": "tortoise"
+      },
+      {
+        "id": "claim-unit-levels",
+        "level": "Verified",
+        "statement": "All army troops and spells match actual player levels.",
+        "reason": "Code-checked directly against Player Data.",
+        "agentId": "tortoise"
+      },
+      {
+        "id": "claim-hero-avail",
+        "level": "Verified",
+        "statement": "Assigned heroes are available for the planned attack.",
+        "reason": "Checked against player hero upgrade timers.",
+        "agentId": "lion"
+      },
+      {
+        "id": "claim-funnel-path",
+        "level": "Unsure",
+        "statement": "Funnel path is incomplete; drift risk is high.",
+        "reason": "Troop pathing is an informed tactical estimate, not a guaranteed battle simulation.",
+        "agentId": "fox"
+      }
+    ]
+  },
+  "messages": [
+    {
+      "id": "msg-adk-fox-0-1796444334182",
+      "agentId": "fox",
+      "stage": "specialists",
+      "round": "Opening position",
+      "text": "We will sweep in from the north to plunder the storages directly. Watch out for ad-1 and storage-1 along the path.",
+      "reasoningSummary": "Army: 30 Goblin (30) + 20 Giant (100) + 10 Wall Breaker (20) + 10 Wizard (40) = 200 housing. Spells: 3 Healing Spell (6).",
+      "contribution": "Planned precise funneling from the north flank to target resources efficiently.",
+      "citations": [
+        "strategy-early-giant-wb"
+      ],
+      "rejectedCitations": [
+        "storage-1",
+        "ad-1"
+      ],
+      "statusAfter": "Agrees",
+      "focusMarkerId": "th-1",
+      "timestamp": "2026-12-05T04:18:54.182Z"
+    },
+    {
+      "id": "msg-adk-lion-1-1796444334774",
+      "agentId": "lion",
+      "stage": "specialists",
+      "round": "Opening position",
+      "text": "Commander, since you have no heroes, prioritize solid troop roles with Giants shielding our Goblin raiders! We will strike fiercely from the north lane to seize their riches!",
+      "reasoningSummary": "Total housing: Giants (10 x 5 = 50) + Wall Breakers (4 x 2 = 8) + Goblins (120 x 1 = 120) + Wizards (5 x 4 = 20) = 198, within the 200 capacity limit. Spells: Healing (1 x 2 = 2) + Rage (2 x 2 = 4) = 6, within 6 capacity.",
+      "contribution": "Designed a focused loot-grabbing goblin knife strategy tailored for the north entry side.",
+      "citations": [],
+      "rejectedCitations": [],
+      "statusAfter": "Agrees",
+      "focusMarkerId": "cc-1",
+      "timestamp": "2026-12-05T04:18:54.774Z"
+    },
+    {
+      "id": "msg-adk-owl-2-1796444335698",
+      "agentId": "owl",
+      "stage": "specialists",
+      "round": "Opening position",
+      "text": "Executing a targeted Goblin raid from the north will efficiently secure storages. Let us time the spells precisely to protect our raiding forces.",
+      "reasoningSummary": "Giants: 4 x 5 = 20, Wall Breakers: 4 x 2 = 8, Goblins: 120 x 1 = 120, Archers: 32 x 1 = 32. Total housing = 180 (within 200 capacity). Spells: 3 x Healing Spell (2) = 6 space (within 6 capacity).",
+      "contribution": "Formulated a resource-focused loot strategy prioritizing storages using Giants, Wall Breakers, Goblins, and Archers.",
+      "citations": [
+        "strategy-early-giant-wb",
+        "strategy-early-mortar-range"
+      ],
+      "rejectedCitations": [],
+      "statusAfter": "Agrees",
+      "focusMarkerId": "ad-1",
+      "timestamp": "2026-12-05T04:18:55.698Z"
+    },
+    {
+      "id": "msg-adk-lion-3-1796444339609",
+      "agentId": "lion",
+      "stage": "disagreement",
+      "round": "Objections",
+      "text": "Owl's north entry plan brings solid tanks and wall breakers, but we must strike from the west or north flanks as ordered. Let us execute this raid with disciplined power!",
+      "reasoningSummary": "4*5 + 4*2 + 120*1 + 32*1 = 28 + 120 + 32 = 180 housing space used (within 200 capacity limit).",
+      "contribution": "Reviewing Owl's strategy against our tactical goals.",
+      "citations": [],
+      "rejectedCitations": [],
+      "statusAfter": "Objects",
+      "focusMarkerId": "ad-2",
+      "timestamp": "2026-12-05T04:18:59.609Z"
+    },
+    {
+      "id": "msg-adk-owl-4-1796444341293",
+      "agentId": "owl",
+      "stage": "disagreement",
+      "round": "Objections",
+      "text": "I object to Lion's plan because sending 4 Wall Breakers without a confirmed tank path violates our rules, and entering from the north conflicts with our best entry side. We must execute our goblin loot strategy strictly from the west.",
+      "reasoningSummary": "Objecting to Lion's north entry and improper Wall Breaker deployment. Total army composition and math remain fully compliant.",
+      "contribution": "Enforcing correct entry sides and safe Wall Breaker deployment for our goblin loot raid.",
+      "citations": [
+        "strategy-early-giant-wb"
+      ],
+      "rejectedCitations": [],
+      "statusAfter": "Objects",
+      "focusMarkerId": "ad-3",
+      "timestamp": "2026-12-05T04:19:01.293Z"
+    },
+    {
+      "id": "msg-adk-fox-5-1796444343334",
+      "agentId": "fox",
+      "stage": "disagreement",
+      "round": "Objections",
+      "text": "I disagree with the north entry point as the air and ground threats are higher there than the west. My strategy prioritizes the west side to access storages with a precise goblin funnel.",
+      "reasoningSummary": "12 Giants (60) + 4 Wall Breakers (8) + 100 Goblins (100) + 8 Wizards (32) = 200 total housing.",
+      "contribution": "I am shifting the focus to the west lane to exploit the lower splash damage threshold (1.2) compared to the north (3.3).",
+      "citations": [
+        "strategy-early-giant-wb",
+        "strategy-early-mortar-range"
+      ],
+      "rejectedCitations": [],
+      "statusAfter": "Objects",
+      "focusMarkerId": "wt-1",
+      "timestamp": "2026-12-05T04:19:03.334Z"
+    },
+    {
+      "id": "msg-adk-fox-6-1796444351078",
+      "agentId": "fox",
+      "stage": "specialists",
+      "round": "Reply to objections",
+      "text": "I will push for an eastern entry to prioritize loot extraction as indicated by the Rule Engine, bypassing the center-heavy defenses. This approach maximizes Goblin efficiency against the identified storage clusters.",
+      "reasoningSummary": "Army: 10 Giants (50) + 6 Wall Breakers (12) + 20 Wizards (80) + 50 Goblins (50) + 1 Rage Spell (2) + 2 Healing Spells (4) = 200/200 army, 6/6 spells.",
+      "contribution": "Execution of an east-side funnel using Giants as pathing anchors to divert defensive fire away from looting Goblins.",
+      "citations": [],
+      "rejectedCitations": [
+        "east",
+        "storage-1",
+        "storage-2",
+        "storage-3",
+        "storage-4"
+      ],
+      "statusAfter": "Agrees",
+      "focusMarkerId": "wt-2",
+      "timestamp": "2026-12-05T04:19:11.078Z"
+    },
+    {
+      "id": "msg-adk-lion-7-1796444351365",
+      "agentId": "lion",
+      "stage": "specialists",
+      "round": "Reply to objections",
+      "text": "I concede to the Council's wisdom and shift the entry point to the west. My strategy now focuses on proper tanking to ensure our Goblins reach the loot safely.",
+      "reasoningSummary": "12 Giants (60) + 4 Wall Breakers (8) + 100 Goblins (100) + 8 Wizards (32) = 200 housing. Spells: 2 Rage (4) + 1 Heal (2) = 6 capacity.",
+      "contribution": "Focusing on the west flank to avoid the north's heavy splash clusters and maximize storage access.",
+      "citations": [
+        "troop-giant-early",
+        "troop-wall-breaker-early"
+      ],
+      "rejectedCitations": [],
+      "statusAfter": "Agrees",
+      "focusMarkerId": "mortar-1",
+      "timestamp": "2026-12-05T04:19:11.365Z"
+    },
+    {
+      "id": "msg-adk-owl-8-1796444351539",
+      "agentId": "owl",
+      "stage": "specialists",
+      "round": "Reply to objections",
+      "text": "I accept the west entry shift to better align with the Rule Engine's findings on splash density. My revised plan ensures Giants lead the Wall Breakers to secure access to the western storage nodes.",
+      "reasoningSummary": "Total army capacity: 4 Giants (20) + 4 Wall Breakers (8) + 120 Goblins (120) + 26 Archers (26) = 174/200. Spells: 3 Healing (6/6).",
+      "contribution": "Focusing on the west flank minimizes the splash threat from the central mortar/wizard tower cluster while targeting storage-3 and the western storage zones.",
+      "citations": [
+        "strategy-early-mortar-range",
+        "strategy-early-giant-wb"
+      ],
+      "rejectedCitations": [],
+      "statusAfter": "Agrees",
+      "focusMarkerId": "mortar-2",
+      "timestamp": "2026-12-05T04:19:11.540Z"
+    },
+    {
+      "id": "msg-adk-jackal-9-1796444424483",
+      "agentId": "jackal",
+      "stage": "plan",
+      "round": "Jackal's plan",
+      "text": "I have consolidated the council's recommendations to execute a disciplined west-flank raid, leveraging superior tanking for our Goblins. This approach prioritizes lower splash density to ensure our loot-grabbers reach their targets.",
+      "reasoningSummary": "12 Giants (60) + 4 Wall Breakers (8) + 100 Goblins (100) + 8 Wizards (32) = 200/200 total housing. Spells: 2 Rage (4) + 1 Healing (2) = 6/6 capacity.",
+      "contribution": "Implementing a west-side entry that uses heavy tanking to mitigate splash damage while funneling Wizards and Goblins into the core storage compartments.",
+      "citations": [
+        "strategy-early-mortar-range",
+        "strategy-early-giant-wb",
+        "troop-giant-early",
+        "troop-wall-breaker-early"
+      ],
+      "rejectedCitations": [],
+      "statusAfter": "Agrees",
+      "focusMarkerId": "mortar-3",
+      "timestamp": "2026-12-05T04:20:24.483Z"
+    },
+    {
+      "id": "msg-adk-fox-10-1796444427565",
+      "agentId": "fox",
+      "stage": "specialists",
+      "round": "Vote on the plan",
+      "text": "The west entry works since west is an approved goal side and the Wall Breakers are properly tanked by Giants. My funnel paths are verified.",
+      "reasoningSummary": "12 Giants (60) + 4 Wall Breakers (8) + 100 Goblins (100) + 8 Wizards (32) = 200/200 total housing. Spells: 2 Rage (4) + 1 Healing (2) = 6/6 capacity.",
+      "contribution": "Approved the west entry funnel and pathing lanes for the Goblin loot raid.",
+      "citations": [
+        "strategy-early-giant-wb"
+      ],
+      "rejectedCitations": [],
+      "statusAfter": "Agrees",
+      "focusMarkerId": "at-1",
+      "timestamp": "2026-12-05T04:20:27.565Z"
+    },
+    {
+      "id": "msg-adk-lion-11-1796444427880",
+      "agentId": "lion",
+      "stage": "specialists",
+      "round": "Vote on the plan",
+      "text": "As you have no heroes, prioritize deploying your Giants and Wizards to pave the way for the goblin loot raid.",
+      "reasoningSummary": "12 Giants (60) + 4 Wall Breakers (8) + 100 Goblins (100) + 8 Wizards (32) = 200/200 housing. Spells: 2 Rage (4) + 1 Healing (2) = 6/6 capacity.",
+      "contribution": "Confirmed the west entry flank and unit housing math for maximum resource looting.",
+      "citations": [
+        "troop-giant-early",
+        "troop-wall-breaker-early"
+      ],
+      "rejectedCitations": [],
+      "statusAfter": "Agrees",
+      "focusMarkerId": "at-2",
+      "timestamp": "2026-12-05T04:20:27.880Z"
+    },
+    {
+      "id": "msg-adk-owl-12-1796444429865",
+      "agentId": "owl",
+      "stage": "specialists",
+      "round": "Vote on the plan",
+      "text": "The west entry uses valid troop counts totaling 200 housing and 6 spell capacity. Drop the Rage at t=10s and Healing at t=20s to sustain the Giants.",
+      "reasoningSummary": "12 Giants (60) + 4 Wall Breakers (8) + 100 Goblins (100) + 8 Wizards (32) = 200 housing. Spells: 2 Rage (4) + 1 Healing (2) = 6 capacity.",
+      "contribution": "Verified army housing limits and synchronized spell drop timing at 10 and 20 seconds.",
+      "citations": [
+        "strategy-early-mortar-range",
+        "strategy-early-giant-wb"
+      ],
+      "rejectedCitations": [],
+      "statusAfter": "Agrees",
+      "focusMarkerId": "at-3",
+      "timestamp": "2026-12-05T04:20:29.865Z"
+    },
+    {
+      "id": "msg-adk-porcupine-13-1796444434217",
+      "agentId": "porcupine",
+      "stage": "critique",
+      "round": "Critic",
+      "text": "Solid west-side goblin raid with correct tanking and math. Watch out for hidden traps near the storage nodes.",
+      "reasoningSummary": "12 Giants (60) + 4 Wall Breakers (8) + 100 Goblins (100) + 8 Wizards (32) = 200 housing. Spells: 2 Rage (4) + 1 Healing (2) = 6 capacity.",
+      "contribution": "Approved funnel and risk profile.",
+      "citations": [],
+      "rejectedCitations": [
+        "storage-3",
+        "storage-1"
+      ],
+      "statusAfter": "Agrees",
+      "focusMarkerId": "at-4",
+      "timestamp": "2026-12-05T04:20:34.217Z"
+    },
+    {
+      "id": "msg-tortoise-1796444437388",
+      "agentId": "tortoise",
+      "stage": "verdict",
+      "text": "APPROVED WITH RISKS: Plan passes core math, but carries unverified risks: Army Housing Capacity, Spell Space Capacity, Two-Edge Funnel Coverage.",
+      "reasoningSummary": "Army Housing Capacity: Cannot verify army capacity: no Confirmed Capacities entry found in War Library. Spell Space Capacity: Cannot verify spell capacity: no Confirmed Capacities entry. Unit Unlock & Exact Level Match: All planned troops and spells match player unlock status and exact levels. Hero Availability: No hero conflicts detected. Two-Edge Funnel Coverage: Only one or no funnel lane is defined — main army may drift.",
+      "contribution": "Final deterministic verdict: APPROVED WITH RISKS",
+      "citations": [],
+      "statusAfter": "Agrees",
+      "timestamp": "2026-12-05T04:20:37.388Z"
+    },
+    {
+      "id": "msg-falcon-1796444437388",
+      "agentId": "falcon",
+      "stage": "callouts",
+      "text": "West approach confirmed. Giants leading the assault.",
+      "reasoningSummary": "Army: 12 Giants (72) + 4 Wall Breakers (8) + 100 Goblins (100) + 8 Wizards (32) = 212... wait. Recalculating: 12x5=60, 4x2=8, 100x1=100, 8x4=32. Total housing sum is 200.",
+      "contribution": "Armed Blueprint Replay and Live Raid voice script.",
+      "citations": [],
+      "statusAfter": "Agrees",
+      "timestamp": "2026-12-05T04:20:37.388Z"
+    }
+  ],
+  "recordedAt": "2026-12-05T04:20:37.392Z"
+}
