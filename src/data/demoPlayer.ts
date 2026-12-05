@@ -1,6 +1,8 @@
 import type { PlayerData, PlayerUnitEntry } from '../types/warCouncil';
 import { DEFAULT_PLAYER_DATA } from './villageCodeMap';
 import recording from './demoRecording.json';
+import recording2 from './demoRecording2.json';
+import { maxArmyCapacity, maxSpellCapacity } from '../rules/gameData';
 
 const u = (name: string, level: number): PlayerUnitEntry => ({
   key: name.toLowerCase().replace(/\s+/g, '_'),
@@ -34,21 +36,58 @@ export const DEMO_TH5_PLAYER: PlayerData = {
   equipment: [],
 };
 
-export const DEMO_BASE_IMAGE = '/demo-base.jpg';
+/** Sample Town Hall 12 army for the second demo base (sample levels, not game-verified). */
+export const DEMO_TH12_PLAYER: PlayerData = {
+  ...DEFAULT_PLAYER_DATA,
+  townHall: 12,
+  playerName: 'Demo Commander',
+  lastUpdated: new Date().toISOString(),
+  sourceNote: 'Sample Town Hall 12 army for the live demo (editable, not game-verified)',
+  armyCapacity: maxArmyCapacity(12),
+  spellCapacity: maxSpellCapacity(12),
+  troops: [
+    u('Barbarian', 8), u('Archer', 8), u('Giant', 9), u('Wall Breaker', 8), u('Balloon', 7), u('Wizard', 8),
+    u('Healer', 5), u('Dragon', 6), u('P.E.K.K.A', 6), u('Minion', 7), u('Hog Rider', 8), u('Valkyrie', 6), u('Golem', 5),
+  ],
+  spells: [u('Lightning Spell', 7), u('Healing Spell', 7), u('Rage Spell', 5), u('Jump Spell', 3), u('Freeze Spell', 6)],
+  siegeMachines: [],
+  heroes: [],
+  pets: [],
+  equipment: [],
+};
 
-/** The stored result for the demo photo, so the demo never depends on the network or API quota. */
-export const DEMO_RECORDING = recording as unknown as {
+type Recording = {
   report: import('../types/warCouncil').ScoutReport;
   plan: import('../types/warCouncil').AttackPlan;
   tortoise: import('../types/warCouncil').TortoiseCheckResult;
   messages: import('../types/warCouncil').CouncilMessage[];
 };
 
-export const hasDemoRecording = () =>
-  Array.isArray(DEMO_RECORDING?.messages) && DEMO_RECORDING.messages.length > 0 && Boolean(DEMO_RECORDING.plan);
+export interface DemoBase {
+  id: string;
+  label: string;
+  blurb: string;
+  imageUrl: string;
+  player: PlayerData;
+  /** The stored result for this photo, so the demo never depends on the network or API quota. */
+  recording: Recording;
+}
 
-/** Open the app with ?record to run the demo live and re-record it (local dev only). */
+export const DEMOS: DemoBase[] = [
+  { id: 'th5', label: 'Town Hall 5 base', blurb: 'A small early-game base', imageUrl: '/demo-base.jpg', player: DEMO_TH5_PLAYER, recording: recording as unknown as Recording },
+  { id: 'th12', label: 'Town Hall 12 base', blurb: 'A large high-level base', imageUrl: '/demo-base-2.jpg', player: DEMO_TH12_PLAYER, recording: recording2 as unknown as Recording },
+];
+
+export const getDemo = (id?: string | null): DemoBase => DEMOS.find((d) => d.id === id) ?? DEMOS[0];
+
+export const hasDemoRecording = (d: DemoBase) =>
+  Array.isArray(d.recording?.messages) && d.recording.messages.length > 0 && Boolean(d.recording.plan);
+
+/** Open the app with ?record&demo=<id> to run a demo live and re-record it (local dev only). */
 export const isRecordMode = () =>
   typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('record');
 
-export const shouldReplayDemo = () => hasDemoRecording() && !isRecordMode();
+export const shouldReplayDemo = (d: DemoBase) => hasDemoRecording(d) && !isRecordMode();
+
+/** Demos that are ready to show (recorded), or all of them while recording. */
+export const availableDemos = () => (isRecordMode() ? DEMOS : DEMOS.filter(hasDemoRecording));

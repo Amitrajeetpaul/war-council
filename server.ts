@@ -109,11 +109,14 @@ export async function startServer() {
   // Local-only: lets the app save one real Gemini run as the offline demo recording.
   if (!process.env.VERCEL && process.env.NODE_ENV !== 'production') {
     app.post('/api/dev/record-demo', (req, res) => {
+      const files: Record<string, string> = { th5: 'demoRecording.json', th12: 'demoRecording2.json' };
+      const file = files[String(req.body?.demoId)] ?? files.th5;
+      const { demoId: _omit, ...body } = req.body ?? {};
       fs.writeFileSync(
-        path.resolve(process.cwd(), 'src/data/demoRecording.json'),
-        JSON.stringify({ ...req.body, recordedAt: new Date().toISOString() }, null, 2)
+        path.resolve(process.cwd(), 'src/data', file),
+        JSON.stringify({ ...body, recordedAt: new Date().toISOString() }, null, 2)
       );
-      res.json({ ok: true });
+      res.json({ ok: true, file });
     });
   }
   // Protect paid Gemini endpoints from abuse.

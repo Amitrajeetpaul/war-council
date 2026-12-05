@@ -199,6 +199,8 @@ const Battle: React.FC<{ report: ScoutReport; plan: AttackPlan; clock: React.Mut
 
 export default function AttackReplay({ report, plan, reducedMotion }: { report: ScoutReport; plan: AttackPlan; reducedMotion?: boolean }) {
   const { ref, active } = useActiveFrames<HTMLDivElement>();
+  const aspect = (report.imageWidth || 4) / (report.imageHeight || 3);
+  const camDist = 0.68 * Math.max(10, 10 / aspect);
   const clock = useRef<Clock>({ t: 0, playing: !reducedMotion, speed: 1 });
   const [t, setT] = useState(0);
   const [playing, setPlaying] = useState(!reducedMotion);
@@ -225,7 +227,7 @@ export default function AttackReplay({ report, plan, reducedMotion }: { report: 
   return (
     <div ref={ref} className="space-y-2">
       <div className="relative w-full h-[420px] rounded-xl overflow-hidden bg-[#2A1B0E]">
-        <Canvas camera={{ position: [0, 6.6, 6.8], fov: 45 }} dpr={[1, 1.5]} frameloop={active ? 'always' : 'never'} gl={{ alpha: true }} style={{ background: 'transparent' }}>
+        <Canvas camera={{ position: [0, camDist * 0.97, camDist], fov: 45 }} dpr={[1, 1.5]} frameloop={active ? 'always' : 'never'} gl={{ alpha: true }} style={{ background: 'transparent' }}>
           <Battle report={report} plan={plan} clock={clock} />
         </Canvas>
         {/* Callout bubble */}

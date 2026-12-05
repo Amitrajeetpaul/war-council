@@ -11,7 +11,7 @@ import { AgentAvatar } from '../components/AgentAvatar';
 import { ErrorBoundary } from '../components/ErrorBoundary';
 import { ManualPlacer } from '../components/ManualPlacer';
 import { AGENTS } from '../data/agents';
-import { DEMO_BASE_IMAGE, DEMO_RECORDING, shouldReplayDemo } from '../data/demoPlayer';
+import { getDemo, shouldReplayDemo, type DemoBase } from '../data/demoPlayer';
 import { CONFIDENCE_PLAIN, MARKER_GLOSSARY } from '../data/markerGlossary';
 import { fileToCompressedDataUrl } from '../utils/image';
 import { runHawkScout } from '../utils/scout';
@@ -45,6 +45,10 @@ const ViewToggle: React.FC<{ view: View; options: Array<{ id: View; label: strin
 );
 
 interface Props {
+  /** Sample bases the visitor can choose from in demo mode. */
+  demos?: DemoBase[];
+  demoId?: string;
+  onChangeDemo?: (id: string) => void;
   /** A screenshot dropped on the Home page (data URL). */
   initialImage?: string | null;
   onConsumeInitialImage?: () => void;
@@ -242,6 +246,7 @@ export const GuidedScreen: React.FC<Props> = (p) => {
   const [planRequested, setPlanRequested] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
+  const demo = getDemo(p.demoId);
   const player = p.playerData;
   const planKey = p.plan?.id;
   useEffect(() => {
@@ -278,7 +283,8 @@ export const GuidedScreen: React.FC<Props> = (p) => {
   useEffect(() => {
     if (p.mode !== 'demo' || p.report) return;
     let cancelled = false;
-    fetch(DEMO_BASE_IMAGE)
+    setImage(null);
+    fetch(demo.imageUrl)
       .then((r) => r.blob())
       .then(async (b) => {
         if (!cancelled) await loadFile(new File([b], 'demo-base.jpg', { type: b.type || 'image/jpeg' }));
@@ -287,7 +293,7 @@ export const GuidedScreen: React.FC<Props> = (p) => {
     return () => {
       cancelled = true;
     };
-  }, [p.mode, p.report, loadFile]);
+  }, [p.mode, p.report, loadFile, demo.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // When a report is restored (e.g. coming back from War Room), show its image.
   useEffect(() => {
@@ -310,11 +316,11 @@ export const GuidedScreen: React.FC<Props> = (p) => {
     setScanning(true);
     setLocalError(null);
     try {
-      if (p.mode === 'demo' && shouldReplayDemo()) {
+      if (p.mode === 'demo' && shouldReplayDemo(demo)) {
         // Demo base: same steps and pacing, always available (no network needed).
         await new Promise((res) => setTimeout(res, 2600));
         warAudio.playApprove();
-        p.onReport({ ...DEMO_RECORDING.report, imageDataUrl: image.url, imageWidth: image.w, imageHeight: image.h, confirmedByUser: false });
+        p.onReport({ ...demo.recording.report, imageDataUrl: image.url, imageWidth: image.w, imageHeight: image.h, confirmedByUser: false });
         return;
       }
       const r = await runHawkScout({
@@ -418,6 +424,22 @@ export const GuidedScreen: React.FC<Props> = (p) => {
               />
             </div>
           ) : (<>
+          {p.mode === 'demo' && (p.demos?.length ?? 0) > 1 && (
+            <div className="lg:col-span-5 ceramic-panel rounded-2xl p-4">
+              <div className="font-display font-bold mb-2">Choose a sample base</div>
+              <div role="group" aria-label="Sample base" className="grid grid-cols-2 gap-3">
+                {p.demos!.map((d) => (
+                  <button key={d.id} type="button" aria-pressed={d.id === demo.id} onClick={() => p.onChangeDemo?.(d.id)} className={`flex items-center gap-3 rounded-xl border-2 p-2 text-left ${d.id === demo.id ? 'bg-[#2A1B0E] text-[#F6E7BE] border-[#2A1B0E]' : 'bg-white border-[#D9C7AE]'}`}>
+                    <img src={d.imageUrl} alt="" className="w-16 h-16 rounded-lg object-cover shrink-0" />
+                    <span>
+                      <span className="block text-sm font-bold">{d.label}</span>
+                      <span className={`block text-xs ${d.id === demo.id ? 'text-[#F6E7BE]/80' : 'text-[#59473A]'}`}>{d.blurb}</span>
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
           <div className="lg:col-span-3 ceramic-panel rounded-2xl p-5 space-y-3">
             <h2 className="font-display text-lg font-bold">1. Show the enemy base</h2>
             <div
@@ -455,7 +477,7 @@ export const GuidedScreen: React.FC<Props> = (p) => {
             <h2 className="font-display text-lg font-bold">Your Town Hall level</h2>
             {p.mode === 'demo' ? (
               <p className="text-sm text-[#59473A]">
-                The demo uses a <b>Town Hall 5</b> sample army (Barbarians, Archers, Giants, Wall Breakers, Goblins, Balloons). Your real data is not touched.
+                The demo uses a sample <b>Town Hall {demo.player.townHall}</b> army. Your real data is not touched.
               </p>
             ) : (
               <label className="block text-sm font-semibold">

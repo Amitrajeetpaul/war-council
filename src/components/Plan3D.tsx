@@ -207,11 +207,14 @@ const Scene: React.FC<{ report: ScoutReport; plan?: AttackPlan | null; animate: 
 export default function Plan3D({ report, plan, reducedMotion }: { report: ScoutReport; plan?: AttackPlan | null; reducedMotion?: boolean }) {
   const { ref, active } = useActiveFrames<HTMLDivElement>();
   const animate = !reducedMotion && active;
+  // Back the camera off for tall boards so the whole base stays in view.
+  const aspect = (report.imageWidth || 4) / (report.imageHeight || 3);
+  const camDist = 0.68 * Math.max(10, 10 / aspect);
   return (
     <div ref={ref} className="relative w-full h-[420px] rounded-xl overflow-hidden bg-[#2A1B0E]">
       {/* Renders continuously only while visible and animating; otherwise on demand (e.g. when you orbit). */}
       <Canvas
-        camera={{ position: [0, 6.6, 6.8], fov: 45 }}
+        camera={{ position: [0, camDist * 0.97, camDist], fov: 45 }}
         dpr={[1, 1.5]}
         frameloop={animate ? 'always' : 'demand'}
         gl={{ alpha: true, powerPreference: 'default' }}

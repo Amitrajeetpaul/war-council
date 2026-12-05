@@ -13,7 +13,7 @@ const BlueprintReplayScreen = lazy(() => import('./screens/BlueprintReplayScreen
 const LiveRaidScreen = lazy(() => import('./screens/LiveRaidScreen').then((m) => ({ default: m.LiveRaidScreen })));
 const VillagePlannerScreen = lazy(() => import('./screens/VillagePlannerScreen').then((m) => ({ default: m.VillagePlannerScreen })));
 const WarLibraryScreen = lazy(() => import('./screens/WarLibraryScreen').then((m) => ({ default: m.WarLibraryScreen })));
-import { DEMO_TH5_PLAYER, DEMO_RECORDING, shouldReplayDemo } from './data/demoPlayer';
+import { getDemo, shouldReplayDemo, availableDemos } from './data/demoPlayer';
 
 
 
@@ -943,7 +943,7 @@ export default function App() {
         fetch('/api/dev/record-demo', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ report: { ...scoutReport, imageDataUrl: '/demo-base.jpg' }, plan, tortoise: tCheck, messages: stream }),
+          body: JSON.stringify({ demoId, report: { ...scoutReport, imageDataUrl: demo.imageUrl }, plan, tortoise: tCheck, messages: stream }),
         }).catch(() => {});
       }
       setVisibleMessageCount((c) => Math.max(1, c));
@@ -968,6 +968,11 @@ export default function App() {
   };
 
   const [guidedMode, setGuidedMode] = useState<'my' | 'demo'>('my');
+  const [demoId, setDemoId] = useState<string>(() => {
+    const q = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('demo') : null;
+    return getDemo(q).id;
+  });
+  const demo = getDemo(demoId);
   const [pendingImage, setPendingImage] = useState<string | null>(null);
   const [debateMode, setDebateMode] = useState<'rules' | 'quick' | 'deep'>('deep');
   const [aiAvailable, setAiAvailable] = useState(true);
@@ -1032,7 +1037,7 @@ export default function App() {
     setTortoiseAttackResult(null);
     setCouncilMessages([]);
     setVisibleMessageCount(0);
-    const msgs = DEMO_RECORDING.messages;
+    const msgs = demo.recording.messages;
     let rejected = false;
     for (let i = 0; i < msgs.length; i++) {
       setCouncilProgress(label[msgs[i].stage] ?? 'The council is debating...');
@@ -1047,11 +1052,11 @@ export default function App() {
         window.setTimeout(() => setShowSandstorm(false), 1600);
       }
     }
-    setActivePlan(DEMO_RECORDING.plan);
-    setTortoiseAttackResult(DEMO_RECORDING.tortoise);
+    setActivePlan(demo.recording.plan);
+    setTortoiseAttackResult(demo.recording.tortoise);
     setIsRunningCouncil(false);
     setCouncilProgress('');
-    if (DEMO_RECORDING.tortoise.verdict === 'APPROVED') warAudio.playApprove();
+    if (demo.recording.tortoise.verdict === 'APPROVED') warAudio.playApprove();
   };
 
   const resetCouncilState = () => {
@@ -1328,12 +1333,18 @@ export default function App() {
 
         {screen === 'guided' && (
           <GuidedScreen
+            demos={availableDemos()}
+            demoId={demo.id}
+            onChangeDemo={(id) => {
+              setDemoId(id);
+              resetCouncilState();
+            }}
             initialImage={pendingImage}
             onConsumeInitialImage={() => setPendingImage(null)}
             reducedMotion={reducedMotion}
             lowGraphics={lowGraphics}
             mode={guidedMode}
-            playerData={guidedMode === 'demo' ? DEMO_TH5_PLAYER : playerData}
+            playerData={guidedMode === 'demo' ? demo.player : playerData}
             onUpdateTownHall={(th) => setPlayerData({ ...playerData, townHall: th })}
             onUpdatePlayer={(patch) => setPlayerData({ ...playerData, ...patch })}
             onImportPlayer={importPlayerByTag}
@@ -1375,7 +1386,7 @@ export default function App() {
               }
             }}
             onRunCouncil={(o) =>
-              guidedMode === 'demo' && shouldReplayDemo() ? playDemoRecording() : handleRunRealAttackCouncil(o)
+              guidedMode === 'demo' && shouldReplayDemo(demo) ? playDemoRecording() : handleRunRealAttackCouncil(o)
             }
             isRunning={isRunningCouncil}
             progress={councilProgress}
