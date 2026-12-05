@@ -1,5 +1,5 @@
 import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Volume2, VolumeX, Sparkles, Monitor, Castle, Cloud, CloudOff, LogOut, Loader2, Check, Home, Crosshair, Swords, Radio, Hammer, BookOpen } from 'lucide-react';
+import { Volume2, VolumeX, Sparkles, Monitor, Settings, Castle, Cloud, CloudOff, LogOut, Loader2, Check, Home, Crosshair, Swords, Radio, Hammer, BookOpen } from 'lucide-react';
 import { AuthModal } from './components/AuthModal';
 import { CanyonBackdrop } from './components/CanyonBackdrop';
 import { useCloudSync } from './hooks/useCloudSync';
@@ -64,7 +64,7 @@ import {
   validateCitations,
 } from './utils/retrieval';
 import { runTortoiseAttackChecks } from './utils/tortoiseChecks';
-import { normalizeAttackPlanFromApi, runAttackCouncilStage, runCouncilAgent, streamAdkCouncil, type AgentTurn } from './utils/api';
+import { syncOfficialPlayerApi, normalizeAttackPlanFromApi, runAttackCouncilStage, runCouncilAgent, streamAdkCouncil, type AgentTurn } from './utils/api';
 import { warAudio } from './utils/audio';
 import { buildContext, composeBaselinePlan, repairPlan } from './rules/engine';
 import { loadOutcomes, makeOutcome, saveOutcomes, selectPlaybook, toJsonl, upsertOutcome, type Outcome } from './utils/playbook';
@@ -90,6 +90,19 @@ export default function App() {
   const [playerData, setPlayerData] = useState<PlayerData>(() => loadPlayerData());
   const [villageData, setVillageData] = useState<VillageData>(() => loadVillageData());
   const [codeMap, setCodeMap] = useState<VillageCodeMap>(() => loadVillageCodeMap());
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  useEffect(() => {
+    if (!settingsOpen) return;
+    const close = (e: Event) => {
+      if (e instanceof KeyboardEvent ? e.key === 'Escape' : !(e.target as HTMLElement).closest?.('[data-settings]')) setSettingsOpen(false);
+    };
+    window.addEventListener('keydown', close);
+    window.addEventListener('pointerdown', close);
+    return () => {
+      window.removeEventListener('keydown', close);
+      window.removeEventListener('pointerdown', close);
+    };
+  }, [settingsOpen]);
   const [outcomes, setOutcomes] = useState<Outcome[]>(() => loadOutcomes());
   useEffect(() => saveOutcomes(outcomes), [outcomes]);
 
@@ -1061,6 +1074,24 @@ export default function App() {
     window.scrollTo({ top: 0 });
   };
 
+  /** Fill the player's Town Hall, troops, spells and heroes from the official API by player tag. */
+  const importPlayerByTag = async (tag: string): Promise<string> => {
+    const r = await syncOfficialPlayerApi(tag);
+    setPlayerData((p) => ({
+      ...p,
+      playerTag: r.playerTag,
+      playerName: r.playerName,
+      townHall: r.townHall ?? p.townHall,
+      troops: r.troops.length ? r.troops : p.troops,
+      spells: r.spells.length ? r.spells : p.spells,
+      heroes: r.heroes.length ? r.heroes : p.heroes,
+      equipment: r.equipment.length ? r.equipment : p.equipment,
+      lastUpdated: new Date().toISOString(),
+      sourceNote: 'Imported from the official Clash of Clans API',
+    }));
+    return `${r.playerName || 'Player'}: Town Hall ${r.townHall ?? '?'}, ${r.troops.length} troops, ${r.spells.length} spells, ${r.heroes.length} heroes.`;
+  };
+
   const handleOpenCitation = (entryId: string) => {
     warAudio.playClick();
     setHighlightedEntryId(entryId);
@@ -1133,6 +1164,35 @@ export default function App() {
         </nav>
 
         <div className="shrink-0 flex items-center gap-2">
+          <div className="relative" data-settings>
+            <button
+              type="button"
+              onClick={() => setSettingsOpen((o) => !o)}
+              aria-label="Settings"
+              aria-haspopup="true"
+              aria-expanded={settingsOpen}
+              className="p-2 rounded-xl bg-[#FFFBF4] border-2 border-[#D9C7AE] text-[#59473A]"
+            >
+              <Settings className="w-4 h-4" />
+            </button>
+            {settingsOpen && (
+              <div role="menu" className="absolute right-0 top-full mt-2 w-64 ceramic-panel rounded-xl p-3 space-y-1 z-40">
+                {[
+                  { label: 'Sound effects', on: !muted, toggle: () => setMuted((m) => !m) },
+                  { label: 'Music', on: musicOn, toggle: toggleMusic },
+                  { label: 'Reduce motion', on: reducedMotion, toggle: () => setReducedMotion((r) => !r) },
+                  { label: '3D graphics', on: !lowGraphics, toggle: () => setLowGraphics((g) => !g) },
+                ].map((row) => (
+                  <div key={row.label} className="flex items-center justify-between gap-3 py-1">
+                    <span className="text-sm font-semibold text-[#2A1E14]">{row.label}</span>
+                    <button type="button" role="switch" aria-checked={row.on} aria-label={row.label} onClick={row.toggle} className={`relative w-12 h-7 rounded-full border-2 transition-colors ${row.on ? 'bg-[#157370] border-[#0F5F5C]' : 'bg-[#D9C7AE] border-[#B9A27E]'}`}>
+                      <span className={`absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-all ${row.on ? 'left-[22px]' : 'left-0.5'}`} />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
           {sync.user ? (
             <div className="flex items-center gap-1.5">
               <span
@@ -1276,6 +1336,7 @@ export default function App() {
             playerData={guidedMode === 'demo' ? DEMO_TH5_PLAYER : playerData}
             onUpdateTownHall={(th) => setPlayerData({ ...playerData, townHall: th })}
             onUpdatePlayer={(patch) => setPlayerData({ ...playerData, ...patch })}
+            onImportPlayer={importPlayerByTag}
             debateMode={debateMode}
             onChangeDebateMode={setDebateMode}
             aiAvailable={aiAvailable}
@@ -1480,57 +1541,8 @@ export default function App() {
       </main>
 
       {/* Quiet Utility Footer for Mute, Reduced Motion & Low Graphics (2D Fallback) */}
-      <footer className="relative z-10 bg-[#F3E4C4]/85 backdrop-blur-md border-t-2 border-[#B08440]/70 px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs text-[#59473A]">
-        <div>
-          WAR COUNCIL · Advisory Strategy Assistant · Kingdom Edition
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setMuted((m) => !m)}
-            className="px-2.5 py-1 rounded-lg bg-[#FFFBF4] border border-[#D9C7AE] font-semibold text-[#1A1C30] flex items-center gap-1.5"
-          >
-            {muted ? <VolumeX className="w-3.5 h-3.5 text-[#B93829]" /> : <Volume2 className="w-3.5 h-3.5 text-[#1A8885]" />}
-            {muted ? 'Audio Muted' : 'Audio On'}
-          </button>
-
-          <button
-            type="button"
-            onClick={toggleMusic}
-            aria-pressed={musicOn}
-            className={`px-2.5 py-1 rounded-lg border font-semibold flex items-center gap-1.5 ${
-              musicOn ? 'bg-[#1A1C30] text-[#F6EFE4] border-[#1A1C30]' : 'bg-[#FFFBF4] text-[#1A1C30] border-[#D9C7AE]'
-            }`}
-          >
-            {musicOn ? 'Music: On' : 'Music: Off'}
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setReducedMotion((r) => !r)}
-            className={`px-2.5 py-1 rounded-lg border font-semibold flex items-center gap-1.5 ${
-              reducedMotion
-                ? 'bg-[#1A1C30] text-[#F6EFE4] border-[#1A1C30]'
-                : 'bg-[#FFFBF4] text-[#1A1C30] border-[#D9C7AE]'
-            }`}
-          >
-            <Sparkles className="w-3.5 h-3.5" />
-            {reducedMotion ? 'Reduced Motion: On' : 'Reduced Motion: Off'}
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setLowGraphics((g) => !g)}
-            className={`px-2.5 py-1 rounded-lg border font-semibold flex items-center gap-1.5 ${
-              lowGraphics
-                ? 'bg-[#1A1C30] text-[#F6EFE4] border-[#1A1C30]'
-                : 'bg-[#FFFBF4] text-[#1A1C30] border-[#D9C7AE]'
-            }`}
-          >
-            <Monitor className="w-3.5 h-3.5" />
-            {lowGraphics ? 'Low Graphics (2D): On' : '3D Graphics: On'}
-          </button>
-        </div>
+      <footer className="relative z-10 bg-[#F3E4C4]/85 backdrop-blur-md border-t-2 border-[#B08440]/70 px-4 sm:px-6 py-2.5 text-xs text-[#59473A]">
+        WAR COUNCIL · Advisory Strategy Assistant · Kingdom Edition · Sound, music, motion and 3D options are in Settings (top right).
       </footer>
 
       <AuthModal open={authOpen} onClose={() => setAuthOpen(false)} onSuccess={sync.signedIn} />

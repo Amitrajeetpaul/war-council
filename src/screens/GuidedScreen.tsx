@@ -54,6 +54,8 @@ interface Props {
   playerData: PlayerData;
   onUpdateTownHall?: (th: number | null) => void;
   onUpdatePlayer?: (patch: Partial<PlayerData>) => void;
+  /** Fills the player's data from the official API by player tag; returns a short summary. */
+  onImportPlayer?: (tag: string) => Promise<string>;
   debateMode?: 'rules' | 'quick' | 'deep';
   onChangeDebateMode?: (m: 'rules' | 'quick' | 'deep') => void;
   /** False when the server has no Gemini key: scanning and debates are unavailable. */
@@ -233,6 +235,9 @@ export const GuidedScreen: React.FC<Props> = (p) => {
   const [showReasoning, setShowReasoning] = useState(false);
   const [view, setView] = useState<View>('map');
   const [placing, setPlacing] = useState(false);
+  const [tag, setTag] = useState('');
+  const [tagBusy, setTagBusy] = useState(false);
+  const [tagMsg, setTagMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const webgl = React.useMemo(() => canUseWebGL() && !p.lowGraphics, [p.lowGraphics]);
   const [planRequested, setPlanRequested] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -489,6 +494,34 @@ export const GuidedScreen: React.FC<Props> = (p) => {
                 <p className="col-span-2 text-xs font-normal text-[#59473A] -mt-1">
                   Optional. Read them from your Army Camps and Spell Factory so the rules can check the plan fits.
                 </p>
+                {p.onImportPlayer && (
+                  <div className="col-span-2">
+                    <label htmlFor="player-tag" className="text-sm font-semibold block mb-1">Fill from my village (player tag)</label>
+                    <div className="flex gap-2">
+                      <input id="player-tag" value={tag} onChange={(e) => setTag(e.target.value)} placeholder="#2PP" autoCapitalize="characters" className="flex-1 min-w-0 rounded-xl border-2 border-[#D9C7AE] bg-white px-3 py-2" />
+                      <button
+                        type="button"
+                        disabled={!tag.trim() || tagBusy}
+                        onClick={async () => {
+                          setTagBusy(true);
+                          setTagMsg(null);
+                          try {
+                            setTagMsg({ ok: true, text: await p.onImportPlayer!(tag) });
+                          } catch (e) {
+                            setTagMsg({ ok: false, text: e instanceof Error ? e.message : 'Import failed.' });
+                          } finally {
+                            setTagBusy(false);
+                          }
+                        }}
+                        className="px-4 py-2 rounded-xl border-2 border-[#8B5E34] bg-[#F5E8CB] font-bold text-sm disabled:opacity-50"
+                      >
+                        {tagBusy ? 'Loading...' : 'Import'}
+                      </button>
+                    </div>
+                    {tagMsg && <p role="status" className={`text-xs mt-1 font-semibold ${tagMsg.ok ? 'text-[#157370]' : 'text-[#B93829]'}`}>{tagMsg.text}</p>}
+                    <p className="text-xs text-[#59473A] mt-1">Your tag is in the game under your profile. This fills your Town Hall, troop, spell and hero levels so you do not type them.</p>
+                  </div>
+                )}
                 <div className="col-span-2">
                   <div className="text-sm font-semibold mb-1">What is your goal?</div>
                   <div role="group" aria-label="Attack goal" className="grid grid-cols-3 gap-2">

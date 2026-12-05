@@ -66,6 +66,17 @@ not from hard-coded tables.
 These measure rule compliance on generated bases, not whether a plan would win a real battle. Five real-agent
 cases is a small sample.
 
+### Scout accuracy (measured honestly)
+`scripts/eval-scout.ts` scores the scout against human-labelled images from the CC BY 4.0 Find This Base dataset
+(large Town Hall 13 bases, a hard case). A find counts only if the position is within 5% of the image.
+
+| Scout version | Right place, any type | Right place and type | Town Hall |
+|---|---|---|---|
+| Original (0-1 coordinates) | 11% recall, 72% precision | 2% | 28% |
+| Gemini's native box format + real per-Town-Hall defense counts in the prompt | 40% recall, 63% precision | 7% | 47% |
+
+Finding the right building *type* is still the weakest part. Always check the scan in step 2, or place buildings by hand.
+
 ### Weak points
 After scanning your own base, step 2 shows **Where this base is weak**: lightly defended sides, anti-air gaps, sides with
 little splash damage, a Town Hall near an edge, exposed storages, and defenses the scan did not find compared with what

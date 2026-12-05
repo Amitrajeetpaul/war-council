@@ -273,3 +273,10 @@ header button[aria-label="War Council home"] {
   font-weight: 800;
   letter-spacing: normal;
 }
+
+/* Checkboxes and radios big enough to tap */
+input[type='checkbox'], input[type='radio'] {
+  width: 20px;
+  height: 20px;
+  accent-color: #157370;
+}

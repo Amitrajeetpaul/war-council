@@ -6,6 +6,7 @@ import { fileURLToPath } from 'url';
 import { GoogleGenAI, Type } from '@google/genai';
 import { createApiRouter } from './server/routes.ts';
 import { runAdkAttackCouncil } from './server/adkCouncil.ts';
+import { defenseCountAt } from './src/rules/gameData.ts';
 import { rateLimit } from './server/auth.ts';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -146,7 +147,15 @@ export async function startServer() {
         'You are HAWK, the War Council Scout. Analyze the attached strategy base screenshot.',
         'Detect every visible defence and key building and label each with the closest matching type from this list: Town Hall, Scattershot, Inferno Tower, Air Defense, Eagle Artillery, Monolith, X-Bow, Air Sweeper, Cannon, Mortar, Archer Tower, Wizard Tower, Bomb Tower, Hidden Tesla, Storage, Clan Castle range, Other Defence.',
         'This may be a low-level (early Town Hall 3-8) base: if you see Cannons, Mortars, Archer Towers, Wizard Towers or Air Defenses, mark each one individually. Mark Gold/Elixir/Dark Elixir Storages as Storage. Estimate the Clan Castle trigger centre. Do not invent defences that are not visible.',
-        'Return normalized x and y coordinates between 0.0 and 1.0 (0,0 = top-left; 1,1 = bottom-right).',
+        'For every building return box_2d as [ymin, xmin, ymax, xmax], integers from 0 to 1000, relative to the WHOLE image (including any black borders). 0,0 is the top-left corner and 1000,1000 the bottom-right. Make each box tight around ONE building.',
+        'COMPLETENESS MATTERS: a full base has 30 to 60 buildings and defenses. Return ONE marker per building, never merge or summarise, and do not stop early. First fill "inventory" with how many of each type you can see, then return one marker for every counted item.',
+        (() => {
+          const th = typeof townHall === 'number' ? townHall : null;
+          if (th === null) return '';
+          const names = ['Cannon', 'Archer Tower', 'Mortar', 'Wizard Tower', 'Air Defense', 'Bomb Tower', 'Hidden Tesla', 'X-Bow', 'Inferno Tower', 'Scattershot', 'Eagle Artillery', 'Air Sweeper', 'Monolith'];
+          const counts = names.map((n) => [n, defenseCountAt(n, th)] as const).filter(([, c]) => c > 0).map(([n, c]) => `${n} ${c}`);
+          return counts.length ? `For reference, a Town Hall ${th} base has at most these numbers of each defense (real game data): ${counts.join(', ')}. Look carefully for each one; if you find fewer, say so in unclearAreas instead of inventing them.` : '';
+        })(),
         'Mark visible buildings with confidence "Estimated" and uncertain spots as "Unsure" (never "Verified" before user confirmation).',
         'List weak sides and unclear areas (e.g., hidden trap pockets you cannot see).',
         wrapUntrustedData('townHall', townHall),
@@ -166,6 +175,14 @@ export async function startServer() {
           responseSchema: {
             type: Type.OBJECT,
             properties: {
+              inventory: {
+                type: Type.ARRAY,
+                items: {
+                  type: Type.OBJECT,
+                  properties: { type: { type: Type.STRING }, count: { type: Type.INTEGER } },
+                  required: ['type', 'count'],
+                },
+              },
               markers: {
                 type: Type.ARRAY,
                 items: {
@@ -173,12 +190,11 @@ export async function startServer() {
                   properties: {
                     id: { type: Type.STRING },
                     type: { type: Type.STRING },
-                    x: { type: Type.NUMBER },
-                    y: { type: Type.NUMBER },
+                    box_2d: { type: Type.ARRAY, items: { type: Type.INTEGER } },
                     confidence: { type: Type.STRING },
                     note: { type: Type.STRING },
                   },
-                  required: ['id', 'type', 'x', 'y', 'confidence'],
+                  required: ['id', 'type', 'box_2d', 'confidence'],
                 },
               },
               weakSides: { type: Type.ARRAY, items: { type: Type.STRING } },
@@ -193,6 +209,18 @@ export async function startServer() {
 
       const text = (response.text ?? '').trim();
       const data = JSON.parse(text);
+      // Convert Gemini's native boxes ([ymin,xmin,ymax,xmax] on a 0..1000 grid) to the centre point the app uses.
+      if (Array.isArray(data.markers)) {
+        data.markers = data.markers
+          .map((m: any) => {
+            const b = Array.isArray(m.box_2d) ? m.box_2d.map(Number) : null;
+            if (b && b.length === 4 && b.every((n: number) => Number.isFinite(n))) {
+              return { ...m, x: Math.max(0, Math.min(1, (b[1] + b[3]) / 2000)), y: Math.max(0, Math.min(1, (b[0] + b[2]) / 2000)) };
+            }
+            return typeof m.x === 'number' && typeof m.y === 'number' ? m : null;
+          })
+          .filter(Boolean);
+      }
       return res.json(data);
     } catch (err) {
       const message =
@@ -973,11 +1001,12 @@ export async function startServer() {
 
     try {
       const upstream = await fetch(
-        `https://api.clashofclans.com/v1/players/%23${encodeURIComponent(rawTag)}`,
+        `${(process.env.COC_API_BASE || 'https://api.clashofclans.com/v1').replace(/\/$/, '')}/players/%23${encodeURIComponent(rawTag)}`,
         {
           headers: {
             Authorization: `Bearer ${apiKey}`,
             Accept: 'application/json',
+            ...(process.env.COC_PROXY_SECRET ? { 'X-Proxy-Secret': process.env.COC_PROXY_SECRET } : {}),
           },
         }
       );
