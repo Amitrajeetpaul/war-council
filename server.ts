@@ -1,4 +1,7 @@
 import 'dotenv/config';
+import dotenv from 'dotenv';
+// Also read .env.local (where `vercel env pull` and local keys live). Existing environment variables win.
+dotenv.config({ path: '.env.local' });
 import express from 'express';
 import fs from 'fs';
 import path from 'path';
