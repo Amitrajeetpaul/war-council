@@ -424,22 +424,6 @@ export const GuidedScreen: React.FC<Props> = (p) => {
               />
             </div>
           ) : (<>
-          {p.mode === 'demo' && (p.demos?.length ?? 0) > 1 && (
-            <div className="lg:col-span-5 ceramic-panel rounded-2xl p-4">
-              <div className="font-display font-bold mb-2">Choose a sample base</div>
-              <div role="group" aria-label="Sample base" className="grid grid-cols-2 gap-3">
-                {p.demos!.map((d) => (
-                  <button key={d.id} type="button" aria-pressed={d.id === demo.id} onClick={() => p.onChangeDemo?.(d.id)} className={`flex items-center gap-3 rounded-xl border-2 p-2 text-left ${d.id === demo.id ? 'bg-[#2A1B0E] text-[#F6E7BE] border-[#2A1B0E]' : 'bg-white border-[#D9C7AE]'}`}>
-                    <img src={d.imageUrl} alt="" className="w-16 h-16 rounded-lg object-cover shrink-0" />
-                    <span>
-                      <span className="block text-sm font-bold">{d.label}</span>
-                      <span className={`block text-xs ${d.id === demo.id ? 'text-[#F6E7BE]/80' : 'text-[#59473A]'}`}>{d.blurb}</span>
-                    </span>
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
           <div className="lg:col-span-3 ceramic-panel rounded-2xl p-5 space-y-3">
             <h2 className="font-display text-lg font-bold">1. Show the enemy base</h2>
             <div
@@ -468,6 +452,22 @@ export const GuidedScreen: React.FC<Props> = (p) => {
               )}
             </div>
             <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp" className="hidden" onChange={(e) => { if (e.target.files?.[0]) loadFile(e.target.files[0]); e.target.value = ''; }} />
+            {p.mode === 'demo' && (p.demos?.length ?? 0) > 1 && (
+              <div className="flex items-center gap-2 text-xs text-[#59473A] pt-1">
+                <label htmlFor="sample-base" className="font-semibold">Sample base:</label>
+                <select
+                  id="sample-base"
+                  value={demo.id}
+                  onChange={(e) => p.onChangeDemo?.(e.target.value)}
+                  className="rounded-lg border-2 border-[#D9C7AE] bg-white px-2 py-1 text-xs font-semibold text-[#2A1E14]"
+                >
+                  {p.demos!.map((d) => (
+                    <option key={d.id} value={d.id}>{d.label}</option>
+                  ))}
+                </select>
+              </div>
+            )}
+
             {image && p.mode === 'my' && (
               <button type="button" onClick={() => fileRef.current?.click()} className="text-xs font-bold underline text-[#59473A]">Choose a different screenshot</button>
             )}

@@ -1,262 +1,483 @@
 {
   "report": {
     "imageDataUrl": "/demo-base-2.jpg",
-    "imageWidth": 651,
-    "imageHeight": 921,
+    "imageWidth": 921,
+    "imageHeight": 651,
     "markers": [
       {
-        "id": "th-1",
+        "id": "th-12",
         "type": "Town Hall",
-        "x": 0.5615,
-        "y": 0.493,
+        "x": 0.484,
+        "y": 0.438,
         "confidence": "Estimated",
         "note": ""
       },
       {
-        "id": "it-1",
+        "id": "inf-1",
         "type": "Inferno Tower",
-        "x": 0.7965,
-        "y": 0.414,
+        "x": 0.487,
+        "y": 0.633,
         "confidence": "Estimated",
         "note": ""
       },
       {
-        "id": "it-2",
+        "id": "inf-2",
         "type": "Inferno Tower",
-        "x": 0.2405,
-        "y": 0.5455,
+        "x": 0.4965,
+        "y": 0.31,
+        "confidence": "Estimated",
+        "note": ""
+      },
+      {
+        "id": "inf-3",
+        "type": "Inferno Tower",
+        "x": 0.627,
+        "y": 0.6765,
         "confidence": "Estimated",
         "note": ""
       },
       {
         "id": "ea-1",
         "type": "Eagle Artillery",
-        "x": 0.2625,
-        "y": 0.3485,
+        "x": 0.4235,
+        "y": 0.169,
+        "confidence": "Estimated",
+        "note": ""
+      },
+      {
+        "id": "cc-1",
+        "type": "Clan Castle range",
+        "x": 0.45,
+        "y": 0.5045,
+        "confidence": "Estimated",
+        "note": ""
+      },
+      {
+        "id": "at-1",
+        "type": "Archer Tower",
+        "x": 0.7175,
+        "y": 0.384,
+        "confidence": "Estimated",
+        "note": ""
+      },
+      {
+        "id": "at-2",
+        "type": "Archer Tower",
+        "x": 0.776,
+        "y": 0.806,
+        "confidence": "Estimated",
+        "note": ""
+      },
+      {
+        "id": "at-3",
+        "type": "Archer Tower",
+        "x": 0.2515,
+        "y": 0.425,
+        "confidence": "Estimated",
+        "note": ""
+      },
+      {
+        "id": "at-4",
+        "type": "Archer Tower",
+        "x": 0.3055,
+        "y": 0.467,
+        "confidence": "Estimated",
+        "note": ""
+      },
+      {
+        "id": "at-5",
+        "type": "Archer Tower",
+        "x": 0.7695,
+        "y": 0.461,
+        "confidence": "Estimated",
+        "note": ""
+      },
+      {
+        "id": "wiz-1",
+        "type": "Wizard Tower",
+        "x": 0.303,
+        "y": 0.684,
+        "confidence": "Estimated",
+        "note": ""
+      },
+      {
+        "id": "wiz-2",
+        "type": "Wizard Tower",
+        "x": 0.721,
+        "y": 0.6815,
+        "confidence": "Estimated",
+        "note": ""
+      },
+      {
+        "id": "wiz-3",
+        "type": "Wizard Tower",
+        "x": 0.4275,
+        "y": 0.3085,
+        "confidence": "Estimated",
+        "note": ""
+      },
+      {
+        "id": "wiz-4",
+        "type": "Wizard Tower",
+        "x": 0.611,
+        "y": 0.3025,
+        "confidence": "Estimated",
+        "note": ""
+      },
+      {
+        "id": "ad-1",
+        "type": "Air Defense",
+        "x": 0.2345,
+        "y": 0.606,
+        "confidence": "Estimated",
+        "note": ""
+      },
+      {
+        "id": "ad-2",
+        "type": "Air Defense",
+        "x": 0.368,
+        "y": 0.3875,
+        "confidence": "Estimated",
+        "note": ""
+      },
+      {
+        "id": "ad-3",
+        "type": "Air Defense",
+        "x": 0.644,
+        "y": 0.384,
+        "confidence": "Estimated",
+        "note": ""
+      },
+      {
+        "id": "ad-4",
+        "type": "Air Defense",
+        "x": 0.821,
+        "y": 0.5965,
+        "confidence": "Estimated",
+        "note": ""
+      },
+      {
+        "id": "can-1",
+        "type": "Cannon",
+        "x": 0.244,
+        "y": 0.6735,
+        "confidence": "Estimated",
+        "note": ""
+      },
+      {
+        "id": "can-2",
+        "type": "Cannon",
+        "x": 0.559,
+        "y": 0.3825,
+        "confidence": "Estimated",
+        "note": ""
+      },
+      {
+        "id": "can-3",
+        "type": "Cannon",
+        "x": 0.432,
+        "y": 0.801,
+        "confidence": "Estimated",
+        "note": ""
+      },
+      {
+        "id": "can-4",
+        "type": "Cannon",
+        "x": 0.686,
+        "y": 0.7995,
+        "confidence": "Estimated",
+        "note": ""
+      },
+      {
+        "id": "mor-1",
+        "type": "Mortar",
+        "x": 0.507,
+        "y": 0.9405,
+        "confidence": "Estimated",
+        "note": ""
+      },
+      {
+        "id": "mor-2",
+        "type": "Mortar",
+        "x": 0.363,
+        "y": 0.601,
+        "confidence": "Estimated",
+        "note": ""
+      },
+      {
+        "id": "mor-3",
+        "type": "Mortar",
+        "x": 0.3615,
+        "y": 0.9445,
+        "confidence": "Estimated",
+        "note": ""
+      },
+      {
+        "id": "mor-4",
+        "type": "Mortar",
+        "x": 0.654,
+        "y": 0.9445,
         "confidence": "Estimated",
         "note": ""
       },
       {
         "id": "xb-1",
         "type": "X-Bow",
-        "x": 0.381,
-        "y": 0.481,
+        "x": 0.623,
+        "y": 0.479,
         "confidence": "Estimated",
         "note": ""
       },
       {
         "id": "xb-2",
         "type": "X-Bow",
-        "x": 0.678,
-        "y": 0.4705,
+        "x": 0.492,
+        "y": 0.675,
+        "confidence": "Estimated",
+        "note": ""
+      },
+      {
+        "id": "xb-3",
+        "type": "X-Bow",
+        "x": 0.355,
+        "y": 0.479,
+        "confidence": "Estimated",
+        "note": ""
+      },
+      {
+        "id": "xb-4",
+        "type": "X-Bow",
+        "x": 0.3645,
+        "y": 0.6785,
+        "confidence": "Estimated",
+        "note": ""
+      },
+      {
+        "id": "bt-1",
+        "type": "Bomb Tower",
+        "x": 0.559,
+        "y": 0.6775,
+        "confidence": "Estimated",
+        "note": ""
+      },
+      {
+        "id": "bt-2",
+        "type": "Bomb Tower",
+        "x": 0.559,
+        "y": 0.4815,
         "confidence": "Estimated",
         "note": ""
       },
       {
         "id": "as-1",
         "type": "Air Sweeper",
-        "x": 0.354,
-        "y": 0.565,
+        "x": 0.4815,
+        "y": 0.531,
         "confidence": "Estimated",
         "note": ""
       },
       {
         "id": "as-2",
         "type": "Air Sweeper",
-        "x": 0.467,
-        "y": 0.537,
+        "x": 0.4825,
+        "y": 0.3745,
         "confidence": "Estimated",
         "note": ""
       },
       {
-        "id": "sto-1",
+        "id": "stor-1",
         "type": "Storage",
-        "x": 0.284,
-        "y": 0.817,
+        "x": 0.173,
+        "y": 0.556,
         "confidence": "Estimated",
         "note": ""
       },
       {
-        "id": "sto-2",
+        "id": "stor-2",
         "type": "Storage",
-        "x": 0.465,
-        "y": 0.8775,
+        "x": 0.6995,
+        "y": 0.5595,
         "confidence": "Estimated",
         "note": ""
       },
       {
-        "id": "sto-3",
+        "id": "stor-3",
         "type": "Storage",
-        "x": 0.525,
-        "y": 0.879,
+        "x": 0.1105,
+        "y": 0.3975,
         "confidence": "Estimated",
         "note": ""
       },
       {
-        "id": "sto-4",
+        "id": "stor-4",
         "type": "Storage",
-        "x": 0.4005,
-        "y": 0.9295,
+        "x": 0.051,
+        "y": 0.5485,
         "confidence": "Estimated",
         "note": ""
       },
       {
-        "id": "sto-5",
+        "id": "stor-5",
         "type": "Storage",
-        "x": 0.513,
-        "y": 0.8335,
+        "x": 0.694,
+        "y": 0.226,
         "confidence": "Estimated",
         "note": ""
       },
       {
-        "id": "sto-6",
+        "id": "stor-6",
         "type": "Storage",
-        "x": 0.589,
-        "y": 0.8285,
+        "x": 0.761,
+        "y": 0.275,
         "confidence": "Estimated",
         "note": ""
       },
       {
-        "id": "sto-7",
+        "id": "stor-7",
         "type": "Storage",
-        "x": 0.6665,
-        "y": 0.815,
+        "x": 0.82,
+        "y": 0.3055,
         "confidence": "Estimated",
         "note": ""
       },
       {
-        "id": "sto-8",
+        "id": "stor-8",
         "type": "Storage",
-        "x": 0.753,
-        "y": 0.813,
+        "x": 0.876,
+        "y": 0.351,
         "confidence": "Estimated",
         "note": ""
       },
       {
-        "id": "sto-9",
+        "id": "stor-9",
         "type": "Storage",
-        "x": 0.5985,
-        "y": 0.8735,
+        "x": 0.879,
+        "y": 0.437,
         "confidence": "Estimated",
         "note": ""
       },
       {
-        "id": "sto-10",
+        "id": "stor-10",
         "type": "Storage",
-        "x": 0.6765,
-        "y": 0.861,
+        "x": 0.88,
+        "y": 0.523,
         "confidence": "Estimated",
         "note": ""
       },
       {
-        "id": "sto-11",
+        "id": "stor-11",
         "type": "Storage",
-        "x": 0.769,
-        "y": 0.6915,
+        "x": 0.9345,
+        "y": 0.5935,
         "confidence": "Estimated",
         "note": ""
       },
       {
-        "id": "sto-12",
+        "id": "stor-12",
         "type": "Storage",
-        "x": 0.786,
-        "y": 0.75,
+        "x": 0.168,
+        "y": 0.4285,
         "confidence": "Estimated",
         "note": ""
       },
       {
-        "id": "sto-13",
+        "id": "stor-13",
         "type": "Storage",
-        "x": 0.7055,
-        "y": 0.7605,
+        "x": 0.1605,
+        "y": 0.513,
         "confidence": "Estimated",
         "note": ""
       },
       {
-        "id": "sto-14",
+        "id": "stor-14",
         "type": "Storage",
-        "x": 0.2975,
-        "y": 0.161,
+        "x": 0.11,
+        "y": 0.6445,
         "confidence": "Estimated",
         "note": ""
       },
       {
-        "id": "sto-15",
+        "id": "stor-15",
         "type": "Storage",
-        "x": 0.421,
-        "y": 0.1695,
+        "x": 0.169,
+        "y": 0.7415,
         "confidence": "Estimated",
         "note": ""
       },
       {
-        "id": "sto-16",
+        "id": "stor-16",
         "type": "Storage",
-        "x": 0.5445,
-        "y": 0.1585,
+        "x": 0.8085,
+        "y": 0.5945,
         "confidence": "Estimated",
         "note": ""
       },
       {
-        "id": "sto-17",
-        "type": "Storage",
-        "x": 0.6655,
-        "y": 0.1585,
+        "id": "tes-1",
+        "type": "Hidden Tesla",
+        "x": 0.32,
+        "y": 0.4035,
         "confidence": "Estimated",
         "note": ""
       },
       {
-        "id": "sto-18",
-        "type": "Storage",
-        "x": 0.484,
-        "y": 0.232,
+        "id": "tes-2",
+        "type": "Hidden Tesla",
+        "x": 0.7005,
+        "y": 0.405,
         "confidence": "Estimated",
         "note": ""
       },
       {
-        "id": "sto-19",
-        "type": "Storage",
-        "x": 0.4235,
-        "y": 0.667,
+        "id": "tes-3",
+        "type": "Hidden Tesla",
+        "x": 0.269,
+        "y": 0.804,
         "confidence": "Estimated",
         "note": ""
       },
       {
-        "id": "sto-20",
-        "type": "Storage",
-        "x": 0.4865,
-        "y": 0.751,
+        "id": "tes-4",
+        "type": "Hidden Tesla",
+        "x": 0.6495,
+        "y": 0.802,
         "confidence": "Estimated",
         "note": ""
       },
       {
-        "id": "sto-21",
-        "type": "Storage",
-        "x": 0.388,
-        "y": 0.7945,
+        "id": "tes-5",
+        "type": "Hidden Tesla",
+        "x": 0.7665,
+        "y": 0.7145,
         "confidence": "Estimated",
         "note": ""
       }
     ],
     "weakSides": [
-      "Eastern flank holds fewer active defensive structures.",
-      "Northern perimeter storage clusters lack heavy protection."
+      "South-Eastern flank has multiple storages exposed outside walls.",
+      "North-Western side lacks heavily layered compartmentalization."
     ],
     "unclearAreas": [
-      "Exact hidden trap layouts inside core compartment remain ambiguous."
+      "Exact placement of Giant Bombs and Spring Traps inside interior alleyways cannot be visually confirmed.",
+      "Hidden Tesla exact identities are obscured until triggered."
     ],
     "citations": [
       "defence-inferno-tower-sample",
+      "def-wizard-tower-early",
+      "def-archer-tower-early",
+      "defence-scattershot-sample",
       "defence-air-defense-L1",
+      "def-air-defense-early",
       "def-cannon-early",
       "def-mortar-early"
     ],
     "confirmedByUser": true
   },
   "plan": {
-    "id": "plan-v3-1796442965352",
+    "id": "plan-v2-1796443490252",
     "label": "Revised Battle Plan",
-    "entry": "South side",
-    "summary": "Main southern push with Golems as shields, Wall Breaker wall-cracking, and Wizards for core penetration.",
+    "entry": "North side",
+    "summary": "High-efficiency ground push from the north using 3 Golems and 3 Giants as the primary tank core for P.E.K.K.A and Wizard support.",
     "army": [
       {
         "unit": "golem",
@@ -265,141 +486,152 @@
         "level": 5
       },
       {
+        "unit": "giant",
+        "name": "Giant",
+        "count": 3,
+        "level": 9
+      },
+      {
+        "unit": "wall_breaker",
+        "name": "Wall Breaker",
+        "count": 5,
+        "level": 8
+      },
+      {
         "unit": "p.e.k.k.a",
         "name": "P.E.K.K.A",
         "count": 4,
         "level": 6
       },
       {
-        "unit": "wall_breaker",
-        "name": "Wall Breaker",
-        "count": 8,
-        "level": 8
-      },
-      {
         "unit": "wizard",
         "name": "Wizard",
-        "count": 16,
-        "level": 8
-      },
-      {
-        "unit": "archer",
-        "name": "Archer",
-        "count": 10,
+        "count": 15,
         "level": 8
       }
     ],
     "spells": [
       {
-        "unit": "rage_spell",
+        "unit": "rage",
         "name": "Rage Spell",
         "count": 2,
         "level": 5
       },
       {
-        "unit": "jump_spell",
-        "name": "Jump Spell",
-        "count": 1,
-        "level": 3
+        "unit": "healing",
+        "name": "Healing Spell",
+        "count": 2,
+        "level": 7
       },
       {
-        "unit": "freeze_spell",
+        "unit": "freeze",
         "name": "Freeze Spell",
-        "count": 5,
+        "count": 3,
         "level": 6
       }
     ],
-    "siegeMachine": "none",
-    "clanCastleTroops": "Ask your clan for Giants or Valkyries.",
+    "siegeMachine": "None",
+    "clanCastleTroops": "Request 40 housing space of high-level Wizards or Giants.",
     "heroRoles": [],
     "paths": {
       "westFunnel": [
         [
-          0.4,
-          0.85
+          0.3,
+          0.1
         ],
         [
-          0.45,
-          0.7
+          0.4,
+          0.2
         ]
       ],
       "eastFunnel": [
         [
           0.6,
-          0.85
+          0.1
         ],
         [
-          0.65,
-          0.7
+          0.5,
+          0.2
         ]
       ],
       "main": [
         [
-          0.5,
-          0.95
+          0.48,
+          0.1
         ],
         [
-          0.5,
-          0.7
-        ],
-        [
-          0.5,
-          0.5
+          0.48,
+          0.44
         ]
       ]
     },
     "spellDrops": [
       {
-        "spell": "Jump Spell",
-        "x": 0.5,
-        "y": 0.6,
-        "t": 20
+        "spell": "Rage Spell",
+        "x": 0.48,
+        "y": 0.35,
+        "t": 10
       },
       {
-        "spell": "Rage Spell",
-        "x": 0.56,
-        "y": 0.5,
-        "t": 30
+        "spell": "Healing Spell",
+        "x": 0.48,
+        "y": 0.45,
+        "t": 15
+      },
+      {
+        "spell": "Freeze Spell",
+        "x": 0.49,
+        "y": 0.31,
+        "t": 20
       }
     ],
-    "backupPlan": "If the core penetration stalls, use Freeze spells on Inferno Towers and deploy Archers to pick off peripheral buildings.",
+    "backupPlan": "If the main funnel stalls, deploy remaining Wizards to clear outer buildings and prevent the core units from pathing wide.",
     "callouts": [
       {
         "t": 0,
-        "say": "Deploy Golems south to tank incoming fire."
+        "say": "Deploy Golems and Giants north now."
       },
       {
-        "t": 5,
-        "say": "Drop Wall Breakers once Golems engage."
+        "t": 3,
+        "say": "Send Wall Breakers under tank cover."
+      },
+      {
+        "t": 6,
+        "say": "Release P.E.K.K.A.s and Wizards immediately."
+      },
+      {
+        "t": 10,
+        "say": "Rage spell on the core now."
       },
       {
         "t": 15,
-        "say": "Wizards follow to create the core funnel."
+        "say": "Drop healing spell for sustaining troops."
       },
       {
         "t": 20,
-        "say": "Jump spell down at 0.5, 0.6."
-      },
-      {
-        "t": 30,
-        "say": "Rage spells deployed on the core."
+        "say": "Freeze Inferno Towers on my signal."
       }
     ],
     "emergencies": {
-      "Funnel Failed": "Drop remaining Archers to clear side buildings.",
+      "Funnel Failed": "Deploy remaining Wizards on the exterior flanks.",
       "Hero in Danger": "Not applicable; no heroes deployed.",
-      "Troops Drifting": "Use Freeze on Inferno Towers to focus core.",
-      "Time Running Low": "Deploy all remaining Wizards and Archers immediately."
+      "Troops Drifting": "Deploy Wizards to clear side buildings quickly.",
+      "Time Running Low": "Rush remaining Wizards toward the Town Hall."
     },
     "riskZones": [
       {
-        "x": 0.56,
-        "y": 0.49,
+        "x": 0.48,
+        "y": 0.44,
+        "radius": 0.1,
+        "label": "Estimated risk zone: Core TH12 and Inferno Tower"
+      },
+      {
+        "x": 0.42,
+        "y": 0.17,
         "radius": 0.08,
-        "label": "Estimated Town Hall and Inferno core trap zone"
+        "label": "Estimated risk zone: Eagle Artillery"
       }
     ],
-    "criticReason": "A single Healer provides negligible healing value for heavy tanks like Golems and P.E.K.K.As under Inferno fire. The funneling pathing relies on unsupported assumptions regarding wall breaker AI and exterior storage placement.",
     "rules": {
       "checks": [
         {
@@ -435,7 +667,7 @@
           "label": "Army fits your camps",
           "severity": "hard",
           "passed": true,
-          "detail": "280 of 280 housing space used."
+          "detail": "275 of 280 housing space used."
         },
         {
           "id": "spell_capacity",
@@ -449,21 +681,21 @@
           "label": "Army is not empty",
           "severity": "hard",
           "passed": true,
-          "detail": "280 housing space of troops."
+          "detail": "275 housing space of troops."
         },
         {
           "id": "entry_known",
           "label": "Entry side is clear",
           "severity": "hard",
           "passed": true,
-          "detail": "Entry: south."
+          "detail": "Entry: north."
         },
         {
           "id": "entry_weak",
           "label": "Attacks one of the two weakest sides",
           "severity": "hard",
           "passed": true,
-          "detail": "Weakest sides for this ground army: south then north. Plan enters south."
+          "detail": "Weakest sides for this ground army: north then west. Plan enters north."
         },
         {
           "id": "goal_fit",
@@ -567,7 +799,7 @@
         "id": "claim-spell-cap",
         "level": "Unsure",
         "statement": "Spell capacity could not be verified against Confirmed rules.",
-        "reason": "Missing Confirmed spellSpace for Rage Spell, Jump Spell, Freeze Spell.",
+        "reason": "Missing Confirmed spellSpace for Rage Spell, Healing Spell, Freeze Spell.",
         "agentId": "tortoise"
       },
       {
@@ -595,296 +827,280 @@
   },
   "messages": [
     {
-      "id": "msg-adk-fox-0-1796442753841",
+      "id": "msg-adk-fox-0-1796443427917",
       "agentId": "fox",
       "stage": "specialists",
       "round": "Opening position",
-      "text": "Striking from the south minimizes ground and air threats. We will breach cleanly and avoid drift.",
-      "reasoningSummary": "Army: 3 Golem (90) + 12 Wizard (48) + 10 Wall Breaker (20) + 2 P.E.K.K.A (50) + 4 Healer (56) + 3 Hog Rider (15) = 279 capacity. Spells: 2 Rage (4) + 1 Jump (2) + 5 Freeze (5) = 11 spell capacity.",
-      "contribution": "I have mapped out the southern funnel lanes to prevent troop drift away from the core.",
+      "text": "Striking the north lane cleanly bypasses heavy core defenses for a swift trophy win. My proposed path funnels giants and PEKKAs straight to the town hall.",
+      "reasoningSummary": "Army: 2 Golems (60) + 3 PEKKAs (75) + 12 Wizards (48) + 10 Wall Breakers (20) + 12 Archers (12) + 2 Healers (28) + 6 Hog Riders (30) = 273 housing (under 280). Spells: 2 Rage (4) + 2 Freeze (2) + 2 Healing (4) = 10 housing (under 11).",
+      "contribution": "Provided precise north entry funnel lanes and troop pathing.",
       "citations": [],
       "rejectedCitations": [
-        "th-1",
-        "it-2",
-        "xb-1",
-        "as-1",
-        "sto-2",
-        "sto-3",
-        "sto-4",
-        "sto-5",
-        "sto-9",
-        "sto-10",
-        "sto-20",
-        "sto-21"
+        "th-12",
+        "ea-1",
+        "as-2",
+        "stor-3",
+        "stor-4"
       ],
       "statusAfter": "Agrees",
-      "focusMarkerId": "th-1",
-      "timestamp": "2026-12-05T03:52:33.842Z"
+      "focusMarkerId": "th-12",
+      "timestamp": "2026-12-05T04:03:47.917Z"
     },
     {
-      "id": "msg-adk-lion-1-1796442754052",
+      "id": "msg-adk-owl-1-1796443428858",
+      "agentId": "owl",
+      "stage": "specialists",
+      "round": "Opening position",
+      "text": "The northern flank presents the lightest ground threat, allowing us to push directly for the Town Hall with a clean P.E.K.K.A and Giant assault.",
+      "reasoningSummary": "Total army housing: 3 Golems (90) + 4 P.E.K.K.A (100) + 10 Wizards (40) + 10 Wall Breakers (20) + 6 Giants (30) = 280 capacity. Total spell housing: 2 Rage (4) + 2 Healing (4) + 3 Freeze (3) = 11 spell capacity.",
+      "contribution": "Calculated precise unit and spell counts adhering strictly to the 280 army limit and 11 spell limit, utilizing the north entry point.",
+      "citations": [
+        "strategy-early-giant-wb",
+        "spell-freeze-sample"
+      ],
+      "rejectedCitations": [],
+      "statusAfter": "Agrees",
+      "focusMarkerId": "inf-1",
+      "timestamp": "2026-12-05T04:03:48.858Z"
+    },
+    {
+      "id": "msg-adk-lion-2-1796443431937",
       "agentId": "lion",
       "stage": "specialists",
       "round": "Opening position",
-      "text": "Listen up commander, since you have no heroes on the field, we must rely on solid troop roles to secure that Town Hall! I propose we smash straight through the south side with an armored P.E.K.K.A and Wizard punch.",
-      "reasoningSummary": "Total army housing: 4 Golems (120) + 4 P.E.K.K.As (100) + 10 Wizards (40) + 10 Wall Breakers (20) = 280 capacity. Spells: 2 Rage (4) + 3 Freeze (3) + 2 Healing (4) = 11 spell capacity.",
-      "contribution": "As Hero Commander, I advise using robust tank and splash roles since no heroes are available to lead the charge.",
+      "text": "Commander, since you have no heroes summoned, focus on heavy troop roles to break through the north! Let's strike from the north side using Golems as tanks and Wall Breakers behind them.",
+      "reasoningSummary": "Army: 3 Golem (90) + 12 Dragon (240 limit check: 3*30 + 8*20 = 250 < 280? Wait, let's do: 2 Golem (60) + 10 Dragon (200) + 5 Wall Breaker (10) = 270. Spells: 2 Rage (4) + 1 Freeze (1) + 3 Healing (6) = 11). Total housing: 270.",
+      "contribution": "Providing a robust ground-air hybrid strike force tailored for a secure northern assault.",
       "citations": [],
-      "rejectedCitations": [
-        "th-1"
-      ],
+      "rejectedCitations": [],
       "statusAfter": "Agrees",
-      "focusMarkerId": "it-1",
-      "timestamp": "2026-12-05T03:52:34.053Z"
+      "focusMarkerId": "inf-2",
+      "timestamp": "2026-12-05T04:03:51.937Z"
     },
     {
-      "id": "msg-adk-owl-2-1796442756258",
-      "agentId": "owl",
-      "stage": "specialists",
-      "round": "Opening position",
-      "text": "The southern approach is the most efficient for securing the Town Hall. I propose a heavy Golem-Wizard push to create a funnel, followed by P.E.K.K.A support to breach the core.",
-      "reasoningSummary": "Army: 3 Golems (90) + 10 Wall Breakers (20) + 20 Wizards (80) + 4 P.E.K.K.A (100) = 290? Adjustment: 2 Golems (60) + 6 Wall Breakers (12) + 20 Wizards (80) + 5 P.E.K.K.A (125) = 277 total housing used.",
-      "contribution": "I provide the mathematical pathing for troop deployment and spell timing to maximize success at the southern gate.",
-      "citations": [],
-      "rejectedCitations": [
-        "th-1",
-        "it-1",
-        "it-2",
-        "sto-2",
-        "sto-3"
-      ],
-      "statusAfter": "Agrees",
-      "focusMarkerId": "it-2",
-      "timestamp": "2026-12-05T03:52:36.258Z"
-    },
-    {
-      "id": "msg-adk-owl-3-1796442760150",
-      "agentId": "owl",
-      "stage": "specialists",
+      "id": "msg-adk-lion-3-1796443437504",
+      "agentId": "lion",
+      "stage": "disagreement",
       "round": "Objections",
-      "text": "I agree with the south entry strategy as it minimizes incoming threat. However, the proposed army compositions must be verified against current capacity constraints.",
-      "reasoningSummary": "Army (3 Golems at 30=90, 10 Wall Breakers at 2=20, 2 P.E.K.K.As at 25=50, 12 Wizards at 4=48, 4 Healers at 14=56) totals 264 housing. Spells (1 Jump at 2, 2 Rage at 2=4) total 6 housing. Both are within the 280 army and 11 spell capacities.",
-      "contribution": "Focus on the southern entry point at coordinates (0.56, 0.49) to reach the Town Hall directly. Prioritize the use of Freeze spells on Inferno Tower it-2 to protect your high-housing troops.",
+      "text": "I must object to Fox's troop composition and lack of spell utility, Commander! We need precise spell support for our northern push.",
+      "reasoningSummary": "2 Golems (60) + 10 Wall Breakers (20) + 3 P.E.K.K.A (75) + 12 Wizards (48) + 2 Healers (28) + 6 Hog Riders (30) = 261 housing space, which fits within 280 capacity.",
+      "contribution": "Reviewing troop counts and enforcing spell integration for the northern entry.",
       "citations": [],
       "rejectedCitations": [
-        "th-1",
-        "it-2",
-        "sto-2"
+        "th-12"
       ],
-      "statusAfter": "Agrees",
+      "statusAfter": "Objects",
+      "focusMarkerId": "inf-3",
+      "timestamp": "2026-12-05T04:03:57.504Z"
+    },
+    {
+      "id": "msg-adk-owl-4-1796443438795",
+      "agentId": "owl",
+      "stage": "disagreement",
+      "round": "Objections",
+      "text": "I must object to lion's proposal for sending unsupported Dragons from the north without proper pathing tanks or adequate wall clearing. For a quick trophy push aiming for the core, we must utilize disciplined ground tanks and precise wall breakers.",
+      "reasoningSummary": "Objecting to lion's air composition due to lack of ground setup and pathing control.",
+      "contribution": "Evaluated other generals' plans against mathematical threat levels and housing constraints.",
+      "citations": [],
+      "rejectedCitations": [],
+      "statusAfter": "Objects",
       "focusMarkerId": "ea-1",
-      "timestamp": "2026-12-05T03:52:40.150Z"
+      "timestamp": "2026-12-05T04:03:58.795Z"
     },
     {
-      "id": "msg-adk-fox-4-1796442760216",
+      "id": "msg-adk-fox-5-1796443443680",
       "agentId": "fox",
       "stage": "disagreement",
       "round": "Objections",
-      "text": "I agree with the core push, but the lack of funnel management on the outer storage clusters is a major tactical oversight. Precise clearing of the south storages is required to stop the main force from drifting toward the edge compartments.",
-      "reasoningSummary": "Army: 3 Golems (90), 4 P.E.K.K.As (100), 12 Wizards (48), 6 Wall Breakers (12), 10 Archers (10), 20 Goblins (20). Total = 280 housing. Spells: 2 Rage (4), 2 Jump (4), 3 Freeze (3). Total = 11 spell space.",
-      "contribution": "I have mapped the south entry path to avoid the storage drift and ensure the P.E.K.K.A core-push stays centered on th-1.",
+      "text": "I object to Owl's plan because sending 10 Wall Breakers is excessive and clogs the capacity. We will use a precise strike from the north entry.",
+      "reasoningSummary": "1 Golem(30) + 4 Giants(20) + 3 Wall Breakers(6) + 4 P.E.K.K.A(100) + 15 Wizards(60) + 4 Healers(56) = 272 housing space, within the 280 limit.",
+      "contribution": "Optimized funneling lanes and troop pathing from the north entry side.",
       "citations": [],
       "rejectedCitations": [
-        "th-1",
-        "sto-2",
-        "sto-3"
+        "th-12",
+        "ea-1"
       ],
       "statusAfter": "Objects",
-      "focusMarkerId": "xb-1",
-      "timestamp": "2026-12-05T03:52:40.216Z"
+      "focusMarkerId": "cc-1",
+      "timestamp": "2026-12-05T04:04:03.680Z"
     },
     {
-      "id": "msg-adk-lion-5-1796442761139",
-      "agentId": "lion",
-      "stage": "disagreement",
-      "round": "Objections",
-      "text": "I agree with the council's focus on the south, as it is the most viable path. However, I must object to the inclusion of Heroes in the proposed plans since our current intel indicates no heroes are active for this deployment.",
-      "reasoningSummary": "2 Golems (60) + 10 Wall Breakers (20) + 2 P.E.K.K.As (50) + 16 Wizards (64) + 4 Healers (56) + 30 capacity for cleanup = 280 capacity.",
-      "contribution": "For a successful push, swap the suggested hero-reliant path for a heavy ground force of Golems and P.E.K.K.As to punch through the south.",
-      "citations": [],
-      "rejectedCitations": [
-        "th-1",
-        "it-1",
-        "it-2",
-        "sto-2",
-        "sto-3"
-      ],
-      "statusAfter": "Objects",
-      "focusMarkerId": "xb-2",
-      "timestamp": "2026-12-05T03:52:41.140Z"
-    },
-    {
-      "id": "msg-adk-fox-6-1796442766437",
-      "agentId": "fox",
-      "stage": "specialists",
-      "round": "Reply to objections",
-      "text": "I concede the point regarding hero deployment. My updated plan replaces heroes with additional Valkyries to maintain core pressure.",
-      "reasoningSummary": "Army Composition: 3 Golems (90) + 10 Wall Breakers (20) + 2 P.E.K.K.As (50) + 12 Wizards (48) + 4 Healers (56) + 2 Valkyries (16) = 280/280 housing. Spells: 2 Jump (4) + 3 Rage (6) + 1 Freeze (1) = 11/11 housing.",
-      "contribution": "Focus on the southern entry to leverage low air and ground threats, using Golems as a shield while Valkyries clear the compartment.",
-      "citations": [],
-      "rejectedCitations": [
-        "th-1",
-        "it-1",
-        "south"
-      ],
-      "statusAfter": "Agrees",
-      "focusMarkerId": "as-1",
-      "timestamp": "2026-12-05T03:52:46.437Z"
-    },
-    {
-      "id": "msg-adk-owl-7-1796442766669",
+      "id": "msg-adk-owl-6-1796443446823",
       "agentId": "owl",
       "stage": "specialists",
       "round": "Reply to objections",
-      "text": "I have adjusted the strategy to integrate Goblins for edge-storage clearance. I have also removed all references to heroes in accordance with the feedback.",
-      "reasoningSummary": "2 Golems (60) + 10 Wall Breakers (20) + 20 Wizards (80) + 4 P.E.K.K.A (100) + 10 Goblins (10) = 270 total capacity. Spells: 1 Jump (2) + 2 Rage (4) + 5 Freeze (5) = 11 total capacity.",
-      "contribution": "Added a cleanup phase with Goblins for sto-2/sto-3. Eliminated hero deployment from the execution order.",
-      "citations": [],
-      "rejectedCitations": [
-        "storage-sto-2",
-        "storage-sto-3",
-        "it-1",
-        "it-2"
+      "text": "I concede to the objection regarding Wall Breakers and will reduce their count to 3 behind our tanks. My math confirms the revised army housing remains safely at 280.",
+      "reasoningSummary": "Army: 3 Golems (90) + 6 Giants (30) + 3 Wall Breakers (6) + 4 P.E.K.K.A (100) + 10 Wizards (40) = 276 housing space, within the 280 limit.",
+      "contribution": "Adjusted Wall Breaker count from 10 to 3 while keeping proper tank sequencing as requested.",
+      "citations": [
+        "strategy-early-giant-wb"
       ],
+      "rejectedCitations": [],
       "statusAfter": "Agrees",
-      "focusMarkerId": "as-2",
-      "timestamp": "2026-12-05T03:52:46.669Z"
+      "focusMarkerId": "at-1",
+      "timestamp": "2026-12-05T04:04:06.823Z"
     },
     {
-      "id": "msg-adk-lion-8-1796442767671",
+      "id": "msg-adk-lion-7-1796443447507",
       "agentId": "lion",
       "stage": "specialists",
       "round": "Reply to objections",
-      "text": "I concede to the strategy of precise Wall Breaker placement to ensure my force drives straight to the core. We will prioritize these openings at the southern storage gaps to prevent any unnecessary troop drift.",
-      "reasoningSummary": "4 Golems (120 housing) + 4 P.E.K.K.As (100 housing) + 10 Wizards (40 housing) + 10 Wall Breakers (20 housing) = 280 capacity. Spells: 2 Rage (4 housing) + 3 Heal (6 housing) + 1 Freeze (1 housing) = 11 housing.",
-      "contribution": "I will direct the deployment of tanks from the south to maintain steady pressure on the Inferno Towers and Town Hall.",
+      "text": "Commander Owl is right, so we must pair our Golems with Wall Breakers for a clean entry from the north! Let's crush this base together!",
+      "reasoningSummary": "Total army housing: 2 Golems (60) + 6 Wall Breakers (12) + 8 Dragons (160) + 3 Wizards (12) + 4 Balloons (20) = 264 housing space (within 280 capacity). Spells: 2 Rage Spells (4) + 2 Healing Spells (4) + 3 Freeze Spells (3) = 11 spell space (within 11 capacity).",
+      "contribution": "Provided a balanced army composition utilizing Golems as tanks from the north entry alongside Wall Breakers, Dragons, and support units.",
       "citations": [],
       "rejectedCitations": [
-        "th-1",
-        "it-2",
-        "storage-sto-2",
-        "storage-sto-3"
+        "th-12",
+        "ea-1"
       ],
       "statusAfter": "Agrees",
-      "focusMarkerId": "sto-1",
-      "timestamp": "2026-12-05T03:52:47.672Z"
+      "focusMarkerId": "at-2",
+      "timestamp": "2026-12-05T04:04:07.507Z"
     },
     {
-      "id": "msg-adk-jackal-9-1796442805054",
+      "id": "msg-adk-fox-8-1796443447672",
+      "agentId": "fox",
+      "stage": "specialists",
+      "round": "Reply to objections",
+      "text": "I concede to the objection and have added the necessary spell support for the push. Our north entry will now be fully backed by Rage, Healing, and Freeze spells.",
+      "reasoningSummary": "Army: 2 Golem (60) + 8 Wall Breaker (16) + 3 P.E.K.K.A (75) + 12 Wizard (48) + 2 Healer (28) + 10 Hog Rider (50) = 277 housing. Spells: 2 Rage (4) + 2 Healing (4) + 1 Freeze (1) = 9 spell capacity.",
+      "contribution": "Added spell support and refined troop counts to respect the 280 army capacity and 11 spell capacity limits while entering from the north.",
+      "citations": [],
+      "rejectedCitations": [
+        "th-12",
+        "ea-1",
+        "as-2"
+      ],
+      "statusAfter": "Agrees",
+      "focusMarkerId": "at-3",
+      "timestamp": "2026-12-05T04:04:07.672Z"
+    },
+    {
+      "id": "msg-adk-jackal-9-1796443458195",
       "agentId": "jackal",
       "stage": "plan",
       "round": "Jackal's plan",
-      "text": "I have consolidated the council's suggestions by adopting a robust tank-heavy South-entry approach, removing all hero references. We will utilize Goblins for essential funneling at the southern storages before executing the main P.E.K.K.A push.",
-      "reasoningSummary": "3 Golems (90) + 4 P.E.K.K.As (100) + 10 Wall Breakers (20) + 10 Wizards (40) + 15 Goblins (15) + 3 Archers (3) + 3 Barbarians (3) + 1 Healer (14) = 285? Adjusted: 3 Golems (90) + 4 P.E.K.K.As (100) + 8 Wall Breakers (16) + 10 Wizards (40) + 15 Goblins (15) + 5 Archers (5) + 2 Barbarians (2) + 1 Healer (14) = 282? Corrected to: 3 Golems (90) + 4 P.E.K.K.As (100) + 8 Wall Breakers (16) + 10 Wizards (40) + 10 Goblins (10) + 6 Archers (6) + 2 Barbarians (2) + 1 Healer (16) = 280 housing. Spells: 2 Rage (4) + 1 Jump (2) + 5 Freeze (5) = 11 spell capacity.",
-      "contribution": "Combined precision funneling with high-survivability tank composition for a direct strike on th-1.",
-      "citations": [],
+      "text": "I have selected Owl's refined ground assault plan, as it provides the most disciplined and tank-heavy approach for a consistent trophy push from the north. This plan effectively balances housing efficiency with the necessary spell support to neutralize core defenses.",
+      "reasoningSummary": "Army: 3 Golem (90) + 6 Giant (30) + 3 Wall Breaker (6) + 4 P.E.K.K.A (100) + 10 Wizard (40) = 266 housing space. Spells: 2 Rage (4) + 2 Healing (4) + 3 Freeze (3) = 11 spell space.",
+      "contribution": "Integrated the requested spell suite into a proven, high-survivability ground composition.",
+      "citations": [
+        "strategy-early-giant-wb"
+      ],
       "rejectedCitations": [
-        "th-1",
-        "it-1",
-        "it-2",
-        "sto-2",
-        "sto-3"
+        "th-12"
       ],
       "statusAfter": "Agrees",
-      "focusMarkerId": "sto-2",
-      "timestamp": "2026-12-05T03:53:25.054Z"
+      "focusMarkerId": "at-4",
+      "timestamp": "2026-12-05T04:04:18.195Z"
     },
     {
-      "id": "msg-adk-fox-10-1796442824392",
+      "id": "msg-adk-lion-10-1796443460210",
+      "agentId": "lion",
+      "stage": "disagreement",
+      "round": "Vote on the plan",
+      "text": "The north entry is solid, but you have 14 housing space left in your army that should be used for extra support. Adding 7 extra Wizards will provide the necessary firepower to clear the core defenses faster.",
+      "reasoningSummary": "Current army uses 266/280 housing. Adding 7 Wizards (28 housing) brings it to 294, so I recommend dropping 3 Giants (15 housing) to keep it at 279/280.",
+      "contribution": "Optimized the army density by filling unused capacity with additional Wizards for higher DPS output.",
+      "citations": [],
+      "rejectedCitations": [
+        "th-12",
+        "ea-1"
+      ],
+      "statusAfter": "Objects",
+      "focusMarkerId": "at-5",
+      "timestamp": "2026-12-05T04:04:20.210Z"
+    },
+    {
+      "id": "msg-adk-owl-11-1796443460930",
+      "agentId": "owl",
+      "stage": "specialists",
+      "round": "Vote on the plan",
+      "text": "The army composition and entry strategy are mathematically sound for the north sector. I approve this plan as it fits within the capacity and targets the identified weaknesses.",
+      "reasoningSummary": "3 Golems (90) + 6 Giants (30) + 3 Wall Breakers (6) + 4 P.E.K.K.A.s (100) + 10 Wizards (40) = 266 total housing used out of 280 capacity. Spells: 2 Rage (4) + 2 Healing (4) + 3 Freeze (3) = 11 spell space used out of 11 capacity.",
+      "contribution": "Verified troop and spell counts against provided TH12 capacity constraints.",
+      "citations": [
+        "strategy-early-giant-wb"
+      ],
+      "rejectedCitations": [
+        "th-12"
+      ],
+      "statusAfter": "Agrees",
+      "focusMarkerId": "wiz-1",
+      "timestamp": "2026-12-05T04:04:20.930Z"
+    },
+    {
+      "id": "msg-adk-fox-12-1796443462533",
       "agentId": "fox",
       "stage": "disagreement",
       "round": "Vote on the plan",
-      "text": "The Golems and P.E.K.K.As provide a solid core, but a single Healer for this army is inefficient and will likely drift. I suggest swapping the Healer for more funnel support to ensure your main force stays on the path.",
-      "reasoningSummary": "3 Golems (90) + 4 P.E.K.K.As (100) + 8 Wall Breakers (16) + 10 Wizards (40) + 10 Goblins (10) + 6 Archers (6) + 2 Barbarians (2) + 1 Healer (14) = 280 housing.",
-      "contribution": "Focusing the funnel to prevent drift into the high-threat zones.",
-      "citations": [],
+      "text": "The north entry is precise, but three Wall Breakers are insufficient to guarantee a breach into the layered compartments. Increase the Wall Breaker count to five to ensure the main push reaches the core.",
+      "reasoningSummary": "Current army is 266 housing. Adding 2 Wall Breakers (4 housing) brings the total to 270, which fits within the 280 capacity.",
+      "contribution": "Strengthened the wall-breaking capability to ensure the tank core reaches the TH-12 quickly.",
+      "citations": [
+        "strategy-early-giant-wb"
+      ],
       "rejectedCitations": [
-        "th-1",
-        "it-1",
-        "it-2",
-        "sto-2",
-        "sto-3"
+        "th-12"
       ],
       "statusAfter": "Objects",
-      "focusMarkerId": "sto-3",
-      "timestamp": "2026-12-05T03:53:44.392Z"
+      "focusMarkerId": "wiz-2",
+      "timestamp": "2026-12-05T04:04:22.533Z"
     },
     {
-      "id": "msg-adk-porcupine-11-1796442840019",
+      "id": "msg-adk-porcupine-13-1796443466373",
       "agentId": "porcupine",
       "stage": "critique",
       "round": "Critic",
-      "text": "Bringing a single Healer with a ground army of Golems and P.E.K.K.As is a total waste of housing. Furthermore, sending Wall Breakers without proper upfront tanking creates an Estimated risk zone at the exterior walls.",
-      "reasoningSummary": "3 Golem(90) + 4 P.E.K.K.A(100) + 8 Wall Breaker(16) + 10 Wizard(40) + 10 Goblin(10) + 6 Archer(6) + 2 Barbarian(2) + 1 Healer(14) = 280 housing. Spells: 2 Rage(4) + 1 Jump(2) + 5 Freeze(5) = 11 spell capacity.",
-      "contribution": "Rejected plan: A single Healer provides negligible healing value for heavy tanks like Golems and P.E.K.K.As under Inferno fire. The funneling pathing relies on unsupported assumptions regarding wall breaker AI and exterior storage placement.",
-      "citations": [],
-      "rejectedCitations": [
-        "th-1",
-        "it-1",
-        "it-2",
-        "sto-2",
-        "sto-3"
-      ],
-      "statusAfter": "Objects",
-      "focusMarkerId": "sto-4",
-      "timestamp": "2026-12-05T03:54:00.019Z"
-    },
-    {
-      "id": "msg-adk-jackal-12-1796442852131",
-      "agentId": "jackal",
-      "stage": "revision",
-      "round": "Revision 1",
-      "text": "I have removed the unviable Healer and locked-out Goblin units, replacing them with Wizards and Archers for clean funneling. Golems will absorb damage upfront before Wall Breakers open the southern compartments.",
-      "reasoningSummary": "3 Golems (90) + 4 P.E.K.K.As (100) + 8 Wall Breakers (16) + 16 Wizards (64) + 10 Archers (10) = 280 housing. Spells: 2 Rage (4) + 1 Jump (2) + 5 Freeze (5) = 11 spell capacity.",
-      "contribution": "Delivered revision 1.",
-      "citations": [],
-      "rejectedCitations": [
-        "th-1",
-        "it-1",
-        "it-2",
-        "storage-sto-2",
-        "storage-sto-3"
-      ],
-      "statusAfter": "Agrees",
-      "focusMarkerId": "sto-5",
-      "timestamp": "2026-12-05T03:54:12.131Z"
-    },
-    {
-      "id": "msg-adk-jackal-13-1796442956734",
-      "agentId": "jackal",
-      "stage": "revision",
-      "round": "Revision 2",
-      "text": "The revised battle plan is finalized and fully compliant with all constraints. Awaiting deployment orders.",
-      "reasoningSummary": "All constraints satisfied. Army housing at 280, spells at 11, valid units only.",
-      "contribution": "Delivered revision 2.",
-      "citations": [],
-      "rejectedCitations": [
-        "th-1"
-      ],
-      "statusAfter": "Agrees",
-      "focusMarkerId": "sto-6",
-      "timestamp": "2026-12-05T03:55:56.734Z"
-    },
-    {
-      "id": "msg-adk-porcupine-14-1796442958590",
-      "agentId": "porcupine",
-      "stage": "critique",
-      "round": "Critic",
-      "text": "The army math checks out and Golems are leading the charge for the Wall Breakers. This south entry plan is solid enough to proceed.",
-      "reasoningSummary": "3 Golem(90) + 4 P.E.K.K.A(100) + 8 Wall Breaker(16) + 16 Wizard(64) + 10 Archer(10) = 280 housing. Spells: 2 Rage(4) + 1 Jump(2) + 5 Freeze(5) = 11 spell capacity.",
+      "text": "The north entry point is the optimal path for a ground assault given the current defensive layout. The troop distribution is efficient and respects all capacity constraints.",
+      "reasoningSummary": "The army housing sum is 266/280 and spell housing is 11/11. The plan demonstrates a clear funneling strategy and uses tanks effectively to reach the center.",
       "contribution": "Approved funnel and risk profile.",
       "citations": [],
       "rejectedCitations": [
-        "th-1",
-        "it-1",
-        "it-2"
+        "th-12",
+        "ea-1",
+        "inf-2"
       ],
       "statusAfter": "Agrees",
-      "focusMarkerId": "sto-7",
-      "timestamp": "2026-12-05T03:55:58.591Z"
+      "focusMarkerId": "wiz-3",
+      "timestamp": "2026-12-05T04:04:26.373Z"
     },
     {
-      "id": "msg-tortoise-1796442965355",
+      "id": "msg-adk-jackal-14-1796443481896",
+      "agentId": "jackal",
+      "stage": "revision",
+      "round": "Revision 1",
+      "text": "I have adjusted the troop composition to incorporate the council's recommendations for increased wall-breaking capability and higher damage output. This revised North-entry assault now maximizes housing efficiency while ensuring core access.",
+      "reasoningSummary": "Army: 3 Golems (90) + 3 Giants (15) + 5 Wall Breakers (10) + 4 P.E.K.K.A (100) + 17 Wizards (68) = 283 housing (corrected: 3 Golems 90 + 3 Giants 15 + 5 Wall Breakers 10 + 4 P.E.K.K.A 100 + 15 Wizards 60 = 275). Spells: 2 Rage (4) + 2 Healing (4) + 3 Freeze (3) = 11 spell space.",
+      "contribution": "Delivered revision 1.",
+      "citations": [],
+      "rejectedCitations": [
+        "th-12",
+        "ea-1"
+      ],
+      "statusAfter": "Agrees",
+      "focusMarkerId": "wiz-4",
+      "timestamp": "2026-12-05T04:04:41.896Z"
+    },
+    {
+      "id": "msg-adk-porcupine-15-1796443486359",
+      "agentId": "porcupine",
+      "stage": "critique",
+      "round": "Critic",
+      "text": "The revised troop composition correctly optimizes the 280 housing capacity while strengthening wall-breaching capability. This is a sound approach for a focused northern push.",
+      "reasoningSummary": "Housing: (3*30) + (3*5) + (5*2) + (4*25) + (15*4) = 90 + 15 + 10 + 100 + 60 = 275. Spells: (2*2) + (2*2) + (3*1) = 11 housing. All limits are respected.",
+      "contribution": "Approved funnel and risk profile.",
+      "citations": [],
+      "rejectedCitations": [
+        "th-12",
+        "ea-1",
+        "inf-2"
+      ],
+      "statusAfter": "Agrees",
+      "focusMarkerId": "ad-1",
+      "timestamp": "2026-12-05T04:04:46.360Z"
+    },
+    {
+      "id": "msg-tortoise-1796443490255",
       "agentId": "tortoise",
       "stage": "verdict",
       "text": "APPROVED WITH RISKS: Plan passes core math, but carries unverified risks: Army Housing Capacity, Spell Space Capacity.",
@@ -892,19 +1108,19 @@
       "contribution": "Final deterministic verdict: APPROVED WITH RISKS",
       "citations": [],
       "statusAfter": "Agrees",
-      "timestamp": "2026-12-05T03:56:05.355Z"
+      "timestamp": "2026-12-05T04:04:50.255Z"
     },
     {
-      "id": "msg-falcon-1796442965355",
+      "id": "msg-falcon-1796443490255",
       "agentId": "falcon",
       "stage": "callouts",
-      "text": "The southern approach is locked. Deploy Golems first to shield your Wall Breakers.",
-      "reasoningSummary": "Army: 3 Golem(90) + 4 PEKKA(100) + 8 WB(16) + 16 Wizard(64) + 10 Archer(10) = 280 housing. Spells: 2 Rage(4) + 1 Jump(2) + 5 Freeze(5) = 11 housing.",
+      "text": "Deployment confirmed. Focus on the North entry for maximum impact.",
+      "reasoningSummary": "Army housing total is 275 of 280. Spell housing total is 11 of 11.",
       "contribution": "Armed Blueprint Replay and Live Raid voice script.",
       "citations": [],
       "statusAfter": "Agrees",
-      "timestamp": "2026-12-05T03:56:05.355Z"
+      "timestamp": "2026-12-05T04:04:50.255Z"
     }
   ],
-  "recordedAt": "2026-12-05T03:56:05.361Z"
+  "recordedAt": "2026-12-05T04:04:50.257Z"
 }
